@@ -4,37 +4,32 @@ import {
   createContext,
   useContext,
   useEffect,
-  useId,
   useRef,
   useState,
   type ReactNode,
 } from "react";
-import { XMarkIcon } from "@heroicons/react/24/outline";
 
+import { RoadmapDialogsContext } from "@/components/roadmap/roadmap-dialogs-context";
+import { RoadmapDialogHost } from "@/components/roadmap/roadmap-dialog-host";
+import type { RoadmapBarItem } from "@/components/roadmap/roadmap-types";
 import { cn } from "@/lib/utils";
-import {
-  BAR_H,
-  STATUS_STYLES,
-  type RoadmapStatus,
-} from "@/lib/roadmap/roadmap-data";
+import { BAR_H, STATUS_STYLES } from "@/lib/roadmap/roadmap-data";
 
-export type RoadmapBarItem = {
-  id: string;
-  title: string;
-  status: RoadmapStatus;
-  leftPct: number;
-  widthPct: number;
-  top: number;
-  groupName: string;
-  rangeLabel: string;
-  detail: string[];
-  dependencies: string[];
-  owner?: string;
-};
+export type { RoadmapBarItem } from "@/components/roadmap/roadmap-types";
 
 const RoadmapSelectContext = createContext<(bar: RoadmapBarItem) => void>(
   () => {},
 );
+
+const RoadmapMilestoneContext = createContext<{
+  openSecurityMeeting: () => void;
+}>({
+  openSecurityMeeting: () => {},
+});
+
+export function useRoadmapMilestone() {
+  return useContext(RoadmapMilestoneContext);
+}
 
 type HoverState = {
   hoveredId: string | null;
@@ -75,9 +70,8 @@ export type RoadmapArrowhead = {
   top: number;
 };
 
-// Wraps the whole chart so the dialog renders as a sibling of the box (kept
-// sharp), while the box itself is blurred via CSS when a task is selected,
-// matching the focus effect used in the architecture diagram.
+// Wraps the whole chart. Dialogs render inside .roadmap-box (sharp overlay);
+// the chart layer is blurred via CSS when a dialog is open.
 export function RoadmapInteractive({
   children,
   relations = {},
@@ -86,15 +80,17 @@ export function RoadmapInteractive({
   relations?: Record<string, string[]>;
 }) {
   const [selected, setSelected] = useState<RoadmapBarItem | null>(null);
+  const [securityMeetingOpen, setSecurityMeetingOpen] = useState(false);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const scopeRef = useRef<HTMLDivElement>(null);
+  const dialogOpen = selected !== null || securityMeetingOpen;
 
   // Forward wheel gestures outside the chart box to the gantt scroller on both
   // axes. The page uses ScrollLock, so scrolling over the legend or padding
   // must still pan the chart vertically and/or horizontally as appropriate.
   useEffect(() => {
     function onWheel(event: WheelEvent) {
-      if (selected) return;
+      if (selected || securityMeetingOpen) return;
 
       const scroller = scopeRef.current?.querySelector<HTMLElement>(
         "[data-roadmap-scroll]",
@@ -126,7 +122,7 @@ export function RoadmapInteractive({
     window.addEventListener("wheel", onWheel, { passive: false, capture: true });
     return () =>
       window.removeEventListener("wheel", onWheel, { capture: true });
-  }, [selected]);
+  }, [selected, securityMeetingOpen]);
 
   // On mount, scroll the chart so the "today" marker sits in the middle of the
   // visible area instead of starting pinned to the left edge.
@@ -146,21 +142,37 @@ export function RoadmapInteractive({
   }, []);
 
   return (
-    <RoadmapSelectContext.Provider value={setSelected}>
-      <RoadmapRelationsContext.Provider value={relations}>
-        <RoadmapHoverContext.Provider value={{ hoveredId, setHoveredId }}>
-          <div
-            ref={scopeRef}
-            className="roadmap-scope flex h-full flex-col gap-4"
-            data-dialog-open={selected ? "true" : undefined}
-          >
-            {children}
-          </div>
-        </RoadmapHoverContext.Provider>
-      </RoadmapRelationsContext.Provider>
-      <RoadmapTaskDialog bar={selected} onClose={() => setSelected(null)} />
-    </RoadmapSelectContext.Provider>
+    <RoadmapDialogsContext.Provider
+      value={{
+        selected,
+        securityMeetingOpen,
+        closeTask: () => setSelected(null),
+        closeSecurityMeeting: () => setSecurityMeetingOpen(false),
+      }}
+    >
+      <RoadmapSelectContext.Provider value={setSelected}>
+        <RoadmapMilestoneContext.Provider
+          value={{ openSecurityMeeting: () => setSecurityMeetingOpen(true) }}
+        >
+          <RoadmapRelationsContext.Provider value={relations}>
+            <RoadmapHoverContext.Provider value={{ hoveredId, setHoveredId }}>
+              <div
+                ref={scopeRef}
+                className="roadmap-scope flex h-full flex-col gap-4"
+                data-dialog-open={dialogOpen ? "true" : undefined}
+              >
+                {children}
+              </div>
+            </RoadmapHoverContext.Provider>
+          </RoadmapRelationsContext.Provider>
+        </RoadmapMilestoneContext.Provider>
+      </RoadmapSelectContext.Provider>
+    </RoadmapDialogsContext.Provider>
   );
+}
+
+export function RoadmapDialogLayer() {
+  return <RoadmapDialogHost />;
 }
 
 export function RoadmapBars({ bars }: { bars: RoadmapBarItem[] }) {
@@ -299,134 +311,5 @@ export function RoadmapConnectors({
         );
       })}
     </>
-  );
-}
-
-function RoadmapTaskDialog({
-  bar,
-  onClose,
-}: {
-  bar: RoadmapBarItem | null;
-  onClose: () => void;
-}) {
-  const titleId = useId();
-  const dialogRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!bar) {
-      return;
-    }
-
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        onClose();
-      }
-    }
-
-    document.addEventListener("keydown", onKeyDown);
-    const frame = requestAnimationFrame(() => dialogRef.current?.focus());
-
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      cancelAnimationFrame(frame);
-    };
-  }, [bar, onClose]);
-
-  if (!bar) {
-    return null;
-  }
-
-  const styles = STATUS_STYLES[bar.status];
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-6">
-      <button
-        type="button"
-        tabIndex={-1}
-        aria-label="Cerrar"
-        className="absolute inset-0"
-        onClick={onClose}
-      />
-
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        tabIndex={-1}
-        className="relative z-10 w-full max-w-lg rounded-2xl border border-foreground/10 bg-white p-6 shadow-xl shadow-foreground/10 outline-none"
-      >
-        <div className="mb-5 flex items-start justify-between gap-4">
-          <div className="space-y-2">
-            <h2
-              id={titleId}
-              className="text-lg font-semibold tracking-tight text-foreground"
-            >
-              {bar.title}
-            </h2>
-            <div className="flex flex-wrap items-center gap-2">
-              <span
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium",
-                  styles.bar,
-                )}
-              >
-                <span className={cn("h-1.5 w-1.5 rounded-full", styles.dot)} />
-                {styles.label}
-              </span>
-              {bar.owner ? (
-                <span className="inline-flex items-center rounded-full border border-foreground/15 bg-foreground/5 px-2 py-0.5 text-xs font-medium text-foreground/70">
-                  Owner: {bar.owner}
-                </span>
-              ) : null}
-            </div>
-          </div>
-          <button
-            type="button"
-            aria-label="Cerrar"
-            onClick={onClose}
-            className="rounded-full p-1.5 text-foreground/40 transition-colors hover:bg-foreground/5 hover:text-foreground"
-          >
-            <XMarkIcon className="h-5 w-5" />
-          </button>
-        </div>
-
-        <dl className="space-y-3 text-sm">
-          <div className="flex gap-3">
-            <dt className="w-24 shrink-0 text-foreground/45">Área</dt>
-            <dd className="text-foreground">{bar.groupName}</dd>
-          </div>
-          <div className="flex gap-3">
-            <dt className="w-24 shrink-0 text-foreground/45">Período</dt>
-            <dd className="text-foreground">{bar.rangeLabel}</dd>
-          </div>
-          {bar.dependencies.length > 0 ? (
-            <div className="flex gap-3">
-              <dt className="w-24 shrink-0 text-foreground/45">Depende de</dt>
-              <dd className="text-foreground">
-                {bar.dependencies.join(", ")}
-              </dd>
-            </div>
-          ) : null}
-        </dl>
-
-        <div className="mt-4 border-t border-foreground/10 pt-4">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-foreground/45">
-            Subtareas
-          </p>
-          <ul className="space-y-2 text-sm leading-relaxed text-foreground/70">
-            {bar.detail.map((item, index) => (
-              <li key={index} className="flex gap-2.5">
-                <span
-                  aria-hidden="true"
-                  className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-foreground/30"
-                />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-    </div>
   );
 }

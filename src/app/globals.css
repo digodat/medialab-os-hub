@@ -276,9 +276,10 @@
     filter 0.25s ease,
     opacity 0.25s ease;
 }
-.roadmap-scope[data-dialog-open] .roadmap-box {
+.roadmap-scope[data-dialog-open] [data-roadmap-chart] {
   filter: blur(3px);
   opacity: 0.45;
+  pointer-events: none;
 }
 
 /* Transitions.dev — Success check.

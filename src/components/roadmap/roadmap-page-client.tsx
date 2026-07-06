@@ -21,16 +21,22 @@ const RoadmapGantt = dynamic(
 type RoadmapPageClientProps = {
   timeline: Timeline;
   todayOffset: number | null;
+  meetingOffset: number | null;
 };
 
 export function RoadmapPageClient({
   timeline,
   todayOffset,
+  meetingOffset,
 }: RoadmapPageClientProps) {
   return (
     <div className="flex h-full min-h-0 flex-col gap-4">
       <ScrollLock />
-      <RoadmapGantt timeline={timeline} todayOffset={todayOffset} />
+      <RoadmapGantt
+        timeline={timeline}
+        todayOffset={todayOffset}
+        meetingOffset={meetingOffset}
+      />
     </div>
   );
 }

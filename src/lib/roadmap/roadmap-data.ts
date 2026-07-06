@@ -603,6 +603,13 @@ export function weekOffsetOf(date: Date, totalWeeks: number): number | null {
   return offset;
 }
 
+// Fixed milestone marker: first security meeting on 1 Jul (timeline year).
+export const SECURITY_MEETING_LABEL = "1ra Reu Seguridad";
+
+export function securityMeetingOffset(totalWeeks: number): number | null {
+  return weekOffsetOf(new Date(TIMELINE_START.year, 6, 1), totalWeeks);
+}
+
 export type LaneLayout = {
   laneOf: Map<string, number>;
   laneCount: number;

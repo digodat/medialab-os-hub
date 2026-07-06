@@ -5,7 +5,9 @@ import { useLayoutEffect, useRef, useState } from "react";
 import {
   RoadmapBars,
   RoadmapConnectors,
+  RoadmapDialogLayer,
   RoadmapInteractive,
+  useRoadmapMilestone,
   type RoadmapArrowhead,
   type RoadmapBarItem,
   type RoadmapConnector,
@@ -17,6 +19,7 @@ import {
   packLanes,
   ROADMAP_EPICS,
   ROADMAP_GROUPS,
+  SECURITY_MEETING_LABEL,
   STATUS_STYLES,
   WEEKS_PER_MONTH,
   type RoadmapEpic,
@@ -30,6 +33,7 @@ import {
 // Row height adapts to the box height so swimlanes fill the viewport without a
 // blank band at the bottom. Dependency connectors use week-units on X and px on Y.
 const HEADER_H = 56;
+const MILESTONE_H = 56;
 const MIN_ROW_H = 48;
 const MAX_ROW_H = 80;
 const GROUP_PAD = 20;
@@ -44,7 +48,7 @@ const TOTAL_LANE_COUNT = ROADMAP_GROUPS.reduce((total, group) => {
 }, 0);
 
 function computeRowHeight(bodyHeight: number): number {
-  const padding = ROADMAP_GROUPS.length * GROUP_PAD * 2;
+  const padding = MILESTONE_H + ROADMAP_GROUPS.length * GROUP_PAD * 2;
   const rowH = Math.floor((bodyHeight - padding) / TOTAL_LANE_COUNT);
   return Math.max(MIN_ROW_H, Math.min(MAX_ROW_H, rowH));
 }
@@ -69,7 +73,7 @@ function buildLayout(totalWeeks: number, rowH: number) {
   const pct = (weeks: number) => (weeks / totalWeeks) * 100;
   const groups: PositionedGroup[] = [];
   const byId = new Map<string, EpicAnchor>();
-  let cursorY = 0;
+  let cursorY = MILESTONE_H;
 
   for (const group of ROADMAP_GROUPS) {
     const groupEpics = ROADMAP_EPICS.filter((epic) => epic.group === group.id);
@@ -102,11 +106,52 @@ function buildLayout(totalWeeks: number, rowH: number) {
 type RoadmapGanttProps = {
   timeline: Timeline;
   todayOffset: number | null;
+  meetingOffset: number | null;
 };
 
-export function RoadmapGantt({ timeline, todayOffset }: RoadmapGanttProps) {
+function SecurityMeetingBadge({
+  left,
+  hovered,
+  onHoverChange,
+}: {
+  left: string;
+  hovered: boolean;
+  onHoverChange: (hovered: boolean) => void;
+}) {
+  const { openSecurityMeeting } = useRoadmapMilestone();
+
+  return (
+    <div
+      className="absolute top-0 z-10"
+      style={{ left, height: MILESTONE_H }}
+    >
+      <button
+        type="button"
+        className={cn(
+          "absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 cursor-pointer whitespace-nowrap rounded bg-blue-600 px-1.5 py-0.5 text-[10px] font-medium text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/50",
+          hovered &&
+            "scale-125 shadow-[0_2px_12px_rgb(37_99_235_/_0.5)]",
+        )}
+        onClick={openSecurityMeeting}
+        onMouseEnter={() => onHoverChange(true)}
+        onMouseLeave={() => onHoverChange(false)}
+      >
+        {SECURITY_MEETING_LABEL}
+      </button>
+    </div>
+  );
+}
+
+export function RoadmapGantt({
+  timeline,
+  todayOffset,
+  meetingOffset,
+}: RoadmapGanttProps) {
   const boxRef = useRef<HTMLDivElement>(null);
   const [rowH, setRowH] = useState(MIN_ROW_H);
+  const [hoveredMarker, setHoveredMarker] = useState<"today" | "security" | null>(
+    null,
+  );
 
   useLayoutEffect(() => {
     const box = boxRef.current;
@@ -132,6 +177,9 @@ export function RoadmapGantt({ timeline, todayOffset }: RoadmapGanttProps) {
 
   const { totalWeeks } = timeline;
   const pct = (weeks: number) => (weeks / totalWeeks) * 100;
+  const markerLeft = (offset: number) => `${(offset / totalWeeks) * 100}%`;
+  const isTodayHovered = hoveredMarker === "today";
+  const isSecurityHovered = hoveredMarker === "security";
   const { groups, byId, totalHeight } = buildLayout(totalWeeks, rowH);
 
   const minGridWidth = SIDEBAR_W + totalWeeks * WEEK_MIN_W;
@@ -230,9 +278,13 @@ export function RoadmapGantt({ timeline, todayOffset }: RoadmapGanttProps) {
           header row and sidebar column stay pinned via position: sticky. */}
       <div
         ref={boxRef}
-        className="roadmap-box min-h-0 flex-1 overflow-hidden rounded-2xl border border-foreground/10 bg-white/45 backdrop-blur-sm"
+        className="roadmap-box relative min-h-0 flex-1 overflow-hidden rounded-2xl border border-foreground/10 bg-white/45 backdrop-blur-sm"
       >
-        <div className="h-full w-full overflow-auto" data-roadmap-scroll>
+        <div
+          className="h-full w-full overflow-auto transition-[filter,opacity] duration-[250ms] ease-out"
+          data-roadmap-chart
+          data-roadmap-scroll
+        >
           <div
             className="grid"
             style={{
@@ -275,10 +327,19 @@ export function RoadmapGantt({ timeline, todayOffset }: RoadmapGanttProps) {
                   </div>
                 ))}
               </div>
+
             </div>
 
             {/* Sidebar: swimlane names, aligned with the timeline bands */}
             <div className="sticky left-0 z-20 border-r border-foreground/10 bg-white/85 backdrop-blur-sm">
+              <div
+                className="flex flex-col justify-center border-b border-foreground/10 px-5"
+                style={{ height: MILESTONE_H }}
+              >
+                <span className="text-sm font-semibold text-foreground">
+                  Hitos
+                </span>
+              </div>
               {groups.map((group, index) => (
                 <div
                   key={group.id}
@@ -300,6 +361,12 @@ export function RoadmapGantt({ timeline, todayOffset }: RoadmapGanttProps) {
 
             {/* Body: gridlines, bands, today marker, connectors and bars */}
             <div className="relative">
+              <div
+                aria-hidden
+                className="absolute top-0 right-0 left-0 z-0 border-b border-foreground/10 bg-white/25"
+                style={{ height: MILESTONE_H }}
+              />
+
               {/* Week gridlines (light) */}
               {timeline.weeks.map((week) =>
                 week.index === 0 ? null : (
@@ -337,20 +404,71 @@ export function RoadmapGantt({ timeline, todayOffset }: RoadmapGanttProps) {
                   acc.top += group.height;
                   return acc;
                 },
-                { top: 0, nodes: [] },
+                { top: MILESTONE_H, nodes: [] },
               ).nodes}
 
-              {/* Today marker */}
+              {/* Milestone lines — full chart height */}
               {todayOffset !== null && (
                 <div
-                  data-roadmap-today
-                  className="absolute top-0 bottom-0 z-0 w-px bg-brand/60"
-                  style={{ left: `${(todayOffset / totalWeeks) * 100}%` }}
+                  className="pointer-events-none absolute top-0 bottom-0 z-0"
+                  style={{ left: markerLeft(todayOffset) }}
                 >
-                  <span className="absolute -top-px left-1/2 -translate-x-1/2 rounded bg-brand px-1.5 py-0.5 text-[10px] font-medium text-white">
+                  <div
+                    aria-hidden
+                    className={cn(
+                      "absolute top-0 bottom-0 left-1/2 w-px -translate-x-1/2 bg-brand/60",
+                      isTodayHovered &&
+                        "w-[3px] bg-brand shadow-[0_0_8px_color-mix(in_srgb,var(--brand)_40%,transparent)]",
+                    )}
+                  />
+                </div>
+              )}
+
+              {meetingOffset !== null && (
+                <div
+                  className="pointer-events-none absolute top-0 bottom-0 z-0"
+                  style={{ left: markerLeft(meetingOffset) }}
+                >
+                  <div
+                    aria-hidden
+                    className={cn(
+                      "absolute top-0 bottom-0 left-1/2 w-px -translate-x-1/2 bg-blue-600/60",
+                      isSecurityHovered &&
+                        "w-[3px] bg-blue-600 shadow-[0_0_8px_rgb(37_99_235_/_0.4)]",
+                    )}
+                  />
+                </div>
+              )}
+
+              {/* Milestone badges — Hitos row only */}
+              {todayOffset !== null && (
+                <div
+                  className="absolute top-0 z-10"
+                  style={{ left: markerLeft(todayOffset), height: MILESTONE_H }}
+                >
+                  <span
+                    data-roadmap-today
+                    className={cn(
+                      "absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 cursor-default rounded bg-brand px-1.5 py-0.5 text-[10px] font-medium text-white",
+                      isTodayHovered &&
+                        "scale-125 shadow-[0_2px_12px_color-mix(in_srgb,var(--brand)_50%,transparent)]",
+                    )}
+                    onMouseEnter={() => setHoveredMarker("today")}
+                    onMouseLeave={() => setHoveredMarker(null)}
+                  >
                     Hoy
                   </span>
                 </div>
+              )}
+
+              {meetingOffset !== null && (
+                <SecurityMeetingBadge
+                  left={markerLeft(meetingOffset)}
+                  hovered={isSecurityHovered}
+                  onHoverChange={(hovered) =>
+                    setHoveredMarker(hovered ? "security" : null)
+                  }
+                />
               )}
 
               {/* Dependency connectors + arrowheads (hover-aware client layer) */}
@@ -366,6 +484,7 @@ export function RoadmapGantt({ timeline, todayOffset }: RoadmapGanttProps) {
             </div>
           </div>
         </div>
+        <RoadmapDialogLayer />
       </div>
     </RoadmapInteractive>
   );
