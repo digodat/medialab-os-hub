@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { Quicksand, Geist_Mono } from "next/font/google";
+import { Quicksand } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 
@@ -9,13 +9,8 @@ const quicksand = Quicksand({
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
 const helveticaNowMonks = localFont({
-  src: "./fonts/HelveticaNowforMonks-ExtXBd.otf",
+  src: "./fonts/HelveticaNowforMonks-ExtXBd.woff2",
   variable: "--font-helvetica-monks",
   display: "swap",
 });
@@ -33,7 +28,7 @@ export default function RootLayout({
   return (
     <html
       lang="es"
-      className={`${quicksand.variable} ${geistMono.variable} ${helveticaNowMonks.variable} h-full`}
+      className={`${quicksand.variable} ${helveticaNowMonks.variable} h-full`}
     >
       <body className="min-h-full antialiased">
         <Suspense fallback={children}>

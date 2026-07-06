@@ -1,4 +1,4 @@
-import { ArchitectureDiagram } from "@/components/architecture/architecture-diagram";
+import { ArchitectureDiagramDynamic } from "@/components/architecture/architecture-diagram-dynamic";
 
 export const metadata = {
   title: "Arquitectura — Medialab OS Hub",
@@ -7,7 +7,7 @@ export const metadata = {
 export default function ArchitecturePage() {
   return (
     <div className="pt-3 pb-16">
-      <ArchitectureDiagram />
+      <ArchitectureDiagramDynamic />
     </div>
   );
 }

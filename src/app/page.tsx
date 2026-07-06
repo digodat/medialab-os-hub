@@ -1,10 +1,11 @@
 import Link from "next/link";
 import Image from "next/image";
+import falabellaLogo from "../../public/logos/falabella-home.png";
+import monksLogo from "../../public/logos/monks-home.webp";
+import screen4Screenshot from "../../public/landing/screen4.webp";
 import {
-  CpuChipIcon,
   Bars3BottomLeftIcon,
   ShieldCheckIcon,
-  BookOpenIcon,
   BoltIcon,
   GlobeAltIcon,
   CheckBadgeIcon,
@@ -16,15 +17,9 @@ import {
 } from "@heroicons/react/24/outline";
 import { CoreAnimation } from "@/components/landing/core-animation";
 import { CoverageDiagram } from "@/components/landing/coverage-diagram";
+import { HomeSectionsGrid } from "@/components/landing/home-sections-grid";
 import { OssTerm } from "@/components/landing/oss-term";
 import { ScrollHint } from "@/components/landing/scroll-hint";
-
-const SECTIONS = [
-  { href: "/architecture", Icon: CpuChipIcon,         label: "Arquitectura" },
-  { href: "/roadmap",      Icon: Bars3BottomLeftIcon,  label: "Hoja de Ruta" },
-  { href: "/security",     Icon: ShieldCheckIcon,     label: "Seguridad" },
-  { href: "/knowledge",    Icon: BookOpenIcon,         label: "Conocimiento" },
-];
 
 const MEDIA_PLATFORMS = "Google Ads, Meta, TikTok y DV 360";
 
@@ -125,38 +120,25 @@ export default function HomePage() {
           </div>
           <div className="-mt-[18vh] grid w-full shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2 md:gap-3 opacity-85">
             <Image
-              src="/logos/Falabella.svg.png"
+              src={falabellaLogo}
               alt="Falabella"
-              width={1280}
-              height={500}
+              priority
+              sizes="(max-width: 768px) 110px, 130px"
               className="h-10 w-auto justify-self-end mr-5 md:h-12"
             />
             <span className="text-sm text-foreground/50">×</span>
             <Image
-              src="/logos/Monks_Logo.png"
+              src={monksLogo}
               alt="Monks"
-              width={820}
-              height={249}
+              priority
+              sizes="(max-width: 768px) 140px, 160px"
               className="h-10 w-auto justify-self-start md:h-12"
             />
           </div>
         </div>
 
         <div className="shrink-0 mx-auto w-3/4 max-w-[75vw] mb-[16vh]">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
-            {SECTIONS.map(({ href, Icon, label }) => (
-              <Link
-                key={href}
-                href={href}
-                className="group flex flex-col items-center justify-center p-4 md:p-5 border-2 border-foreground/10 hover:border-brand/50 transition-all duration-300 rounded-xl bg-white/60 backdrop-blur-sm shadow-md shadow-foreground/5 hover:shadow-lg hover:shadow-foreground/10"
-              >
-                <Icon className="h-5 w-5 text-foreground/70 group-hover:text-brand mb-2 transition-colors" />
-                <span className="text-xs font-bold tracking-widest text-foreground/70 group-hover:text-foreground transition-colors uppercase">
-                  {label}
-                </span>
-              </Link>
-            ))}
-          </div>
+          <HomeSectionsGrid />
         </div>
 
         <div className="absolute bottom-6 left-1/2 -translate-x-1/2">
@@ -248,10 +230,10 @@ export default function HomePage() {
 
           <figure className="mt-12 overflow-hidden rounded-xl border-2 border-brand/70 bg-white shadow-sm shadow-foreground/5">
             <Image
-              src="/landing/screen4.png"
+              src={screen4Screenshot}
               alt="Captura de pantalla de MediaLab OS con la vista de campañas OSS"
-              width={2994}
-              height={1624}
+              width={1440}
+              height={781}
               className="h-auto w-full"
               sizes="(max-width: 1440px) 100vw, 1440px"
             />

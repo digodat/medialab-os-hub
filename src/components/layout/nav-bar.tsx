@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { prefetchArchitectureDiagramChunk } from "@/lib/architecture/prefetch-diagram-chunk";
 
 const NAV_LINKS = [
   { href: "/", label: "Inicio" },
@@ -55,10 +56,17 @@ export function NavBar() {
         <nav className="hidden lg:flex items-center gap-7">
           {NAV_LINKS.map(({ href, label }) => {
             const isActive = matchesHref(pathname, href);
+            const prefetchDiagram = href === "/architecture";
             return (
               <Link
                 key={href}
                 href={href}
+                onMouseEnter={
+                  prefetchDiagram ? prefetchArchitectureDiagramChunk : undefined
+                }
+                onFocus={
+                  prefetchDiagram ? prefetchArchitectureDiagramChunk : undefined
+                }
                 className={`grid text-sm tracking-tight transition-colors duration-200 ${
                   isActive
                     ? "text-brand"

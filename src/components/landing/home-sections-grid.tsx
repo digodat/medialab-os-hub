@@ -1,0 +1,45 @@
+"use client";
+
+import Link from "next/link";
+import {
+  CpuChipIcon,
+  Bars3BottomLeftIcon,
+  ShieldCheckIcon,
+  BookOpenIcon,
+} from "@heroicons/react/24/outline";
+import { prefetchArchitectureDiagramChunk } from "@/lib/architecture/prefetch-diagram-chunk";
+
+const SECTIONS = [
+  { href: "/architecture", Icon: CpuChipIcon, label: "Arquitectura" },
+  { href: "/roadmap", Icon: Bars3BottomLeftIcon, label: "Hoja de Ruta" },
+  { href: "/security", Icon: ShieldCheckIcon, label: "Seguridad" },
+  { href: "/knowledge", Icon: BookOpenIcon, label: "Conocimiento" },
+] as const;
+
+export function HomeSectionsGrid() {
+  return (
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+      {SECTIONS.map(({ href, Icon, label }) => {
+        const prefetchDiagram = href === "/architecture";
+        return (
+          <Link
+            key={href}
+            href={href}
+            onMouseEnter={
+              prefetchDiagram ? prefetchArchitectureDiagramChunk : undefined
+            }
+            onFocus={
+              prefetchDiagram ? prefetchArchitectureDiagramChunk : undefined
+            }
+            className="group flex flex-col items-center justify-center p-4 md:p-5 border-2 border-foreground/10 hover:border-brand/50 transition-all duration-300 rounded-xl bg-white/60 backdrop-blur-sm shadow-md shadow-foreground/5 hover:shadow-lg hover:shadow-foreground/10"
+          >
+            <Icon className="h-5 w-5 text-foreground/70 group-hover:text-brand mb-2 transition-colors" />
+            <span className="text-xs font-bold tracking-widest text-foreground/70 group-hover:text-foreground transition-colors uppercase">
+              {label}
+            </span>
+          </Link>
+        );
+      })}
+    </div>
+  );
+}
