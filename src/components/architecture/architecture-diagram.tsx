@@ -103,7 +103,14 @@ type BrandsData = {
   title: string;
   description: string;
   brands: { name: string; logo: string }[];
+  /** Keep every brand pill on one row (no wrap). */
+  singleRow?: boolean;
+  /** Show logos only (no labels or pill chrome). */
+  iconsOnly?: boolean;
 };
+
+const groupHeaderClass =
+  "text-[11px] font-bold uppercase tracking-wide text-foreground/45";
 
 // Invisible handles on all four sides so edges can attach from any direction
 const HANDLE_SIDES = [
@@ -294,16 +301,31 @@ function BrandsNode({ id, data, selected }: NodeProps) {
       )}
     >
       <NodeHandles />
-      <div className="flex flex-wrap items-center justify-center gap-1.5">
-        {d.brands.map((b) => (
-          <span
-            key={b.name}
-            className="flex items-center gap-1.5 rounded-full border border-foreground/10 bg-white/80 px-2.5 py-1 text-[10px] font-semibold tracking-tight text-foreground/70"
-          >
-            <img src={b.logo} alt="" className="h-3.5 w-auto object-contain" />
-            {b.name}
-          </span>
-        ))}
+      <div
+        className={cn(
+          "flex items-center justify-center",
+          d.iconsOnly ? "gap-3" : "gap-1.5",
+          d.singleRow ? "flex-nowrap" : "flex-wrap",
+        )}
+      >
+        {d.brands.map((b) =>
+          d.iconsOnly ? (
+            <img
+              key={b.name}
+              src={b.logo}
+              alt={b.name}
+              className="h-8 w-auto object-contain"
+            />
+          ) : (
+            <span
+              key={b.name}
+              className="flex items-center gap-1.5 rounded-full border border-foreground/10 bg-white/80 px-2.5 py-1 text-[10px] font-semibold tracking-tight text-foreground/70"
+            >
+              <img src={b.logo} alt="" className="h-3.5 w-auto object-contain" />
+              {b.name}
+            </span>
+          ),
+        )}
       </div>
     </div>
   );
@@ -314,7 +336,7 @@ function GroupNode({ data }: NodeProps) {
   return (
     <div className="flex h-full w-full flex-col">
       {d.eyebrow ? (
-        <p className="mb-2 shrink-0 text-center text-xs font-semibold tracking-wide text-foreground/45">
+        <p className={cn("mb-2 shrink-0 text-center", groupHeaderClass)}>
           {d.eyebrow}
         </p>
       ) : null}
@@ -323,7 +345,7 @@ function GroupNode({ data }: NodeProps) {
             scheduler triggering every function inside it). */}
         <Handle id="top-t" type="target" position={Position.Top} className={handleClass} />
         {d.title ? (
-          <span className="absolute left-4 top-3 text-[11px] font-bold uppercase tracking-wide text-foreground/45">
+          <span className={cn("absolute left-4 top-3", groupHeaderClass)}>
             {d.title}
           </span>
         ) : null}
@@ -338,7 +360,7 @@ function LabelNode({ id, data, selected }: NodeProps) {
   const interactive = !!d.description;
   const hoveredId = useHoveredId();
 
-  // Interactive labels (Cloud Run, Cloud SQL, ...) render as platform buttons,
+  // Interactive labels (GKE, Cloud SQL, ...) render as platform buttons,
   // matching the rest of the nodes but with the light gray background. Plain
   // labels keep the lightweight header look.
   if (!interactive) {
@@ -441,27 +463,28 @@ const NODES: Node[] = [
 
   // Lane headers
   {
-    id: "l_cloudrun",
+    id: "l_gke",
     type: "label",
-    // Centered at the top inside the UI box (g_ui: x40 w272 -> x101 for w150).
-    position: { x: 101, y: 142 },
+    // Vertically centered in the UI header band (dashed top ~y142 → SSO/IAP at y188).
+    position: { x: 101, y: 147 },
     data: {
-      title: "Cloud Run",
-      logo: "/logos/cloud-run.svg",
+      title: "GKE",
+      subtitle: "Kubernetes",
+      logo: "/logos/google-kubernetes-engine.svg",
       description:
-        "Servicio serverless que aloja la UI de MediaLab OS. Escala automáticamente según la demanda y solo cobra por el uso real.",
-      rationaleTitle: "¿Por qué Cloud Run?",
+        "Google Kubernetes Engine (GKE): clúster de Kubernetes que aloja la UI de MediaLab OS.",
+      rationaleTitle: "¿Por qué GKE?",
       rationale:
-        "Lo elegimos sobre una VM o GKE porque escala a cero y cobra solo por request, sin servidores ni clústeres que mantener. Para una herramienta interna de tráfico intermitente evita el costo fijo de Compute Engine y la complejidad operativa de Kubernetes.",
+        "Decisión de negocio de Falabella para alinear la plataforma con su estándar operativo: la UI deja de correr en Cloud Run y pasa a GKE. El clúster, el despliegue y la operación están a cargo del equipo de infraestructura de Falabella; la aplicación mantiene la misma imagen Docker y lógica de negocio.",
     },
     draggable: false,
-    style: boxStyle(150, 32, 142),
+    style: boxStyle(150, 36, 147),
   },
   {
     id: "l_cloudsql",
     type: "label",
-    // Centered at the top inside the SQL box (g_sql: x372 w232 -> x403 for w170).
-    position: { x: 403, y: 146 },
+    // Same header band as GKE (dashed top ~y142 → first table row at y188).
+    position: { x: 403, y: 147 },
     data: {
       title: "Cloud SQL",
       subtitle: "(PostgreSQL)",
@@ -473,10 +496,10 @@ const NODES: Node[] = [
         "En vez de auto-gestionar PostgreSQL en una VM, nos da backups, alta disponibilidad y parches automáticos. Frente a Firestore mantenemos un modelo relacional, que encaja mejor con los datos estructurados y los joins que necesita la plataforma.",
     },
     draggable: false,
-    style: boxStyle(170, 32, 146),
+    style: boxStyle(170, 36, 147),
   },
 
-  // Edge lane — vertical stack left of Cloud Run, then into SSO/IAP
+  // Edge lane — vertical stack left of GKE, then into SSO/IAP
   {
     id: "usuarios",
     type: "service",
@@ -498,10 +521,10 @@ const NODES: Node[] = [
       title: "HTTPS Load Balancer",
       logo: "/logos/cloud-load-balancing.svg",
       description:
-        "Punto de entrada HTTPS hacia Cloud Run. Termina TLS, distribuye el tráfico al servicio y habilita Cloud Armor e IAP en el backend.",
+        "Punto de entrada HTTPS hacia el backend en GKE. Termina TLS, distribuye el tráfico al servicio y habilita Cloud Armor e IAP en el backend.",
       rationaleTitle: "¿Por qué un Load Balancer?",
       rationale:
-        "Es el patrón estándar en GCP para producción con Cloud Run + IAP + WAF: sin load balancer no se monta Cloud Armor en el borde. En producción el acceso no usa la URL automática de Cloud Run (*.run.app), sino el dominio del load balancer con WAF e IAP.",
+        "Es el patrón estándar en GCP para producción con GKE + IAP + WAF: sin load balancer no se monta Cloud Armor en el borde. En producción el acceso no usa una URL directa al clúster, sino el dominio del load balancer con WAF e IAP.",
     },
     style: boxStyle(188, 44, 90),
   },
@@ -572,7 +595,7 @@ const NODES: Node[] = [
       description:
         "Publica campañas hacia Google Ads, Meta y TikTok usando la Service Account. El sistema opera tres mercados independientes (Chile, Colombia y Perú): cada país tiene sus propias credenciales de plataforma (MCC, cuentas de ads y Merchant Center), y el envío resuelve el mercado correcto según la campaña. Cada envío genera un job auditable con seguimiento paso a paso del progreso.",
     },
-    style: boxStyle(228, 44, 338),
+    style: boxStyle(228, 40, 338),
   },
   {
     id: "backend",
@@ -582,71 +605,71 @@ const NODES: Node[] = [
       title: "Captura de Datos",
       Icon: ServerStackIcon,
       description:
-        "Capa de backend de la aplicación. La lógica de negocio vive en las API routes de Next.js (patrón BFF, alrededor de 47 endpoints) que orquestan OSS, las plataformas de publicidad, Cloud Storage y la base de datos; no hay un servicio backend separado. Se autentica ante los servicios de GCP mediante la Service Account.",
+        "Obtiene desde la base de datos las campañas pendientes de implementar y las prepara para mostrarlas en la UI con el contexto que el equipo necesita para operar. También consulta, por cada campaña, la predicción de consumo calculada previamente para anticipar si tenderá a un sobreconsumo o a un bajo consumo antes de que se publique.",
     },
     style: boxStyle(228, 40, 392),
   },
 
-  // Lane B — Cloud SQL tables
+  // Lane B — Cloud SQL tables (rows aligned with lane A for horizontal edges)
   {
     id: "tbl_usuarios",
     type: "service",
-    position: { x: 388, y: 182 },
+    position: { x: 388, y: 188 },
     data: {
       title: "Tabla Usuarios",
       Icon: TableCellsIcon,
       description:
         "Almacena las cuentas del equipo, roles y permisos. La consulta el SSO / IAP para autorizar el acceso.",
     },
-    style: boxStyle(200, 38, 182),
+    style: boxStyle(200, 40, 188),
   },
   {
     id: "tbl_actividades",
     type: "service",
-    position: { x: 388, y: 228 },
+    position: { x: 388, y: 238 },
     data: {
       title: "Tabla Actividades",
       Icon: TableCellsIcon,
       description:
         "Registro de las acciones realizadas en la plataforma. Alimentada por los Logs de Actividades de la UI.",
     },
-    style: boxStyle(200, 38, 228),
+    style: boxStyle(200, 40, 238),
   },
   {
     id: "tbl_alertas",
     type: "service",
-    position: { x: 388, y: 274 },
+    position: { x: 388, y: 288 },
     data: {
       title: "Tabla Alertas",
       Icon: TableCellsIcon,
       description:
         "Estado y configuración de las alertas. La escribe y lee la Lógica de Alertas de la UI.",
     },
-    style: boxStyle(200, 38, 274),
+    style: boxStyle(200, 40, 288),
   },
   {
     id: "tbl_camp_oss",
     type: "service",
-    position: { x: 388, y: 322 },
+    position: { x: 388, y: 338 },
     data: {
       title: "Tabla campañas OSS",
       Icon: TableCellsIcon,
       description:
         "Datos de campañas extraídos desde OSS por las Cloud Functions.",
     },
-    style: boxStyle(200, 40, 322),
+    style: boxStyle(200, 40, 338),
   },
   {
     id: "tbl_camp_plat",
     type: "service",
-    position: { x: 388, y: 370 },
+    position: { x: 388, y: 392 },
     data: {
       title: "Tabla campañas plataformas",
       Icon: TableCellsIcon,
       description:
         "Métricas de performance por plataforma (Google Ads, Meta, TikTok) consolidadas para la UI.",
     },
-    style: boxStyle(200, 40, 370),
+    style: boxStyle(200, 40, 392),
   },
 
   // Top — Cloud Scheduler (triggers the functions)
@@ -766,7 +789,7 @@ const NODES: Node[] = [
   {
     id: "secret_manager",
     type: "service",
-    position: { x: 415, y: 470 },
+    position: { x: 415, y: 494 },
     data: {
       title: "Secret Manager",
       subtitle: "dev tokens, secrets",
@@ -777,31 +800,33 @@ const NODES: Node[] = [
       rationale:
         "Centralizamos tokens y credenciales acá en lugar de variables de entorno o archivos en el repo. Ofrece versionado, control de acceso por IAM y auditoría de cada lectura del secreto.",
     },
-    style: boxStyle(158, 64, 470),
+    style: boxStyle(158, 64, 494),
   },
   {
     id: "service_account",
     type: "service",
-    position: { x: 625, y: 474 },
+    position: { x: 625, y: 498 },
     data: {
       title: "Service Account",
       logo: "/logos/iam.svg",
       description:
-        "Identidad de servicio que conecta la UI, las Cloud Functions y Secret Manager con permisos acotados.",
+        "Identidad de servicio que conecta la UI en GKE (vía Workload Identity), las Cloud Functions y Secret Manager con permisos acotados.",
       rationaleTitle: "¿Por qué IAM / Service Accounts?",
       rationale:
-        "Cada componente usa una Service Account con permisos mínimos en vez de credenciales compartidas. IAM permite acotar exactamente qué puede hacer cada servicio y rotar credenciales sin tocar el código.",
+        "Cada componente usa una Service Account con permisos mínimos en vez de credenciales compartidas. En GKE los pods se vinculan a la Service Account de GCP mediante Workload Identity; IAM permite acotar exactamente qué puede hacer cada servicio y rotar credenciales sin tocar el código.",
     },
-    style: boxStyle(168, 58, 474),
+    style: boxStyle(168, 58, 498),
   },
 
   // Outputs
   {
     id: "ext_msg",
     type: "brands",
-    position: { x: 60, y: 450 },
+    position: { x: 28, y: 474 },
     data: {
       title: "Notificaciones",
+      singleRow: true,
+      iconsOnly: true,
       brands: [
         { name: "Teams", logo: "/logos/teams.svg" },
         { name: "Gmail", logo: "/logos/gmail.svg" },
@@ -809,18 +834,21 @@ const NODES: Node[] = [
       description:
         "Canales de salida de las alertas: mensajes a Microsoft Teams y correos por Gmail.",
     },
-    style: boxStyle(178, 80, 450),
+    style: boxStyle(120, 64, 474),
   },
   {
     id: "ext_ads",
     type: "brands",
-    position: { x: 560, y: 560 },
+    position: { x: 488, y: 588 },
     data: {
       title: "Plataformas de publicidad",
+      singleRow: true,
+      iconsOnly: true,
       brands: [
         { name: "Google Ads", logo: "/logos/google-ads.svg" },
         { name: "Meta", logo: "/logos/meta.svg" },
         { name: "TikTok", logo: "/logos/tiktok.svg" },
+        { name: "DV360", logo: "/logos/dv360.svg" },
       ],
       description:
         "Plataformas destino del envío de campañas y origen de los datos de performance.",
@@ -839,9 +867,14 @@ const NODES: Node[] = [
           name: "TikTok",
           description: "Campañas de TikTok Ads (deploy nativo en curso).",
         },
+        {
+          name: "DV360",
+          description:
+            "Campañas de Display & Video 360 (compra programática de display y video).",
+        },
       ],
     },
-    style: boxStyle(290, 80, 560),
+    style: boxStyle(248, 64, 588),
   },
 ];
 
@@ -922,6 +955,41 @@ function EdgeMarkerDefs() {
   );
 }
 
+// Rounded orthogonal path for top-source → bottom-target edges forced through
+// a horizontal channel (avoids smoothstep stubs on tight final segments).
+function roundedTopToBottomChannelPath(
+  sourceX: number,
+  sourceY: number,
+  targetX: number,
+  targetY: number,
+  channelY: number,
+  radius = 18,
+): string {
+  if (sourceY <= channelY || channelY <= targetY) {
+    return `M ${sourceX} ${sourceY} L ${targetX} ${targetY}`;
+  }
+
+  const r1 = Math.min(
+    radius,
+    (sourceY - channelY) / 2,
+    Math.abs(sourceX - targetX) / 2,
+  );
+  const r2 = Math.min(
+    radius,
+    (channelY - targetY) / 2,
+    Math.abs(sourceX - targetX) / 2,
+  );
+
+  return [
+    `M ${sourceX} ${sourceY}`,
+    `L ${sourceX} ${channelY + r1}`,
+    `Q ${sourceX} ${channelY} ${sourceX - r1} ${channelY}`,
+    `L ${targetX + r2} ${channelY}`,
+    `Q ${targetX} ${channelY} ${targetX} ${channelY - r2}`,
+    `L ${targetX} ${targetY}`,
+  ].join(" ");
+}
+
 // Orthogonal edge whose horizontal run is forced through a given Y (data.centerY)
 // so it travels along a clear band between node rows instead of behind nodes.
 function ChannelEdge(props: EdgeProps) {
@@ -937,18 +1005,32 @@ function ChannelEdge(props: EdgeProps) {
     style,
     data,
   } = props;
-  const d = data as { centerY?: number; centerX?: number } | undefined;
-  const [path] = getSmoothStepPath({
-    sourceX,
-    sourceY,
-    sourcePosition,
-    targetX,
-    targetY,
-    targetPosition,
-    borderRadius: 24,
-    ...(typeof d?.centerY === "number" ? { centerY: d.centerY } : {}),
-    ...(typeof d?.centerX === "number" ? { centerX: d.centerX } : {}),
-  });
+  const d = data as { centerY?: number; centerX?: number; rounded?: boolean } | undefined;
+
+  const path =
+    typeof d?.centerY === "number" &&
+    d.rounded &&
+    sourcePosition === Position.Top &&
+    targetPosition === Position.Bottom
+      ? roundedTopToBottomChannelPath(
+          sourceX,
+          sourceY,
+          targetX,
+          targetY,
+          d.centerY,
+        )
+      : getSmoothStepPath({
+          sourceX,
+          sourceY,
+          sourcePosition,
+          targetX,
+          targetY,
+          targetPosition,
+          borderRadius: 24,
+          ...(typeof d?.centerY === "number" ? { centerY: d.centerY } : {}),
+          ...(typeof d?.centerX === "number" ? { centerX: d.centerX } : {}),
+        })[0];
+
   return (
     <BaseEdge path={path} markerStart={markerStart} markerEnd={markerEnd} style={style} />
   );
@@ -1002,10 +1084,10 @@ const EDGES: Edge[] = [
     markerEnd: marker,
     style: baseStyle,
   } as Edge,
-  // UI (lane A) <-> Cloud SQL (lane B): short, mostly horizontal
-  edge("e1", "sso_iap", "right-s", "tbl_usuarios", "left-t", "bi"),
-  edge("e2", "logs_actividades", "right-s", "tbl_actividades", "left-t", "uni"),
-  edge("e3", "logica_alertas", "right-s", "tbl_alertas", "left-t", "bi"),
+  // UI (lane A) <-> Cloud SQL (lane B): straight horizontal (rows share y + height)
+  edge("e1", "sso_iap", "right-s", "tbl_usuarios", "left-t", "bi", "straight"),
+  edge("e2", "logs_actividades", "right-s", "tbl_actividades", "left-t", "uni", "straight"),
+  edge("e3", "logica_alertas", "right-s", "tbl_alertas", "left-t", "bi", "straight"),
   // Tabla campañas OSS <-> Manejo de Rutas. Routed down the inter-group corridor
   // (x ~358, separate from e6 at ~340) and into the right side of "Manejo de Rutas".
   {
@@ -1041,8 +1123,8 @@ const EDGES: Edge[] = [
     markerEnd: marker,
     style: baseStyle,
   } as Edge,
-  // Service Account -> Captura de Datos: leaves the top of Service Account, runs up
-  // through the clear band below the UI group and into the bottom of Captura de Datos.
+  // Service Account <-> Captura de Datos: bidirectional; routed through the gap
+  // above Teams/Gmail (centerY between backend bottom and ext_msg top).
   {
     id: "e16",
     source: "service_account",
@@ -1050,9 +1132,8 @@ const EDGES: Edge[] = [
     target: "backend",
     targetHandle: "bottom-t",
     type: "channel",
-    animated: true,
-    data: { centerY: 457 },
-    markerStart: dotMarker,
+    data: { centerY: 450, rounded: true },
+    markerStart: marker,
     markerEnd: marker,
     style: baseStyle,
   } as Edge,

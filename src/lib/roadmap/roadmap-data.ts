@@ -215,7 +215,7 @@ export const ROADMAP_EPICS: RoadmapEpic[] = [
     detail: [
       "Instancia Cloud SQL (PostgreSQL) en sandbox-mm-f: HA, backups y ventana de mantenimiento.",
       "Dimensionar tier y almacenamiento para OSS y performance.",
-      "Conectar Cloud Run y Cloud Functions por red privada (VPC connector o Auth Proxy).",
+      "Conectar GKE y Cloud Functions por red privada (VPC o Cloud SQL Auth Proxy).",
       "Service Account con permisos mínimos; credenciales en Secret Manager.",
     ],
   },
@@ -260,7 +260,7 @@ export const ROADMAP_EPICS: RoadmapEpic[] = [
   // migración. auth-datos depende de Cloud SQL (sql-datos); auth-app cierra el bloque.
   {
     id: "auth-infra",
-    title: "SSO en Cloud Run",
+    title: "SSO en GKE",
     group: "infra",
     startWeek: 4,
     endWeek: 4,
@@ -268,7 +268,7 @@ export const ROADMAP_EPICS: RoadmapEpic[] = [
     owner: "Falabella",
     detail: [
       "Definir acceso: IAP o SSO de Google Workspace.",
-      "Capa de acceso delante de Cloud Run (load balancer si aplica).",
+      "Capa de acceso delante de GKE (load balancer si aplica).",
       "Acceso restringido al dominio corporativo.",
       "Probar login con cuentas reales y documentar URL y onboarding.",
     ],
