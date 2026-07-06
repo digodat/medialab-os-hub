@@ -13,9 +13,7 @@ import {
 import { cn } from "@/lib/utils";
 import {
   BAR_H,
-  buildTimeline,
   formatWeekLabel,
-  weekOffsetOf,
   packLanes,
   ROADMAP_EPICS,
   ROADMAP_GROUPS,
@@ -23,6 +21,7 @@ import {
   WEEKS_PER_MONTH,
   type RoadmapEpic,
   type RoadmapStatus,
+  type Timeline,
 } from "@/lib/roadmap/roadmap-data";
 
 // Vertical layout constants in px. Horizontal positioning uses percentages so
@@ -100,7 +99,12 @@ function buildLayout(totalWeeks: number, rowH: number) {
   return { groups, byId, totalHeight: cursorY };
 }
 
-export function RoadmapGantt() {
+type RoadmapGanttProps = {
+  timeline: Timeline;
+  todayOffset: number | null;
+};
+
+export function RoadmapGantt({ timeline, todayOffset }: RoadmapGanttProps) {
   const boxRef = useRef<HTMLDivElement>(null);
   const [rowH, setRowH] = useState(MIN_ROW_H);
 
@@ -126,12 +130,10 @@ export function RoadmapGantt() {
     return () => observer.disconnect();
   }, []);
 
-  const timeline = buildTimeline();
   const { totalWeeks } = timeline;
   const pct = (weeks: number) => (weeks / totalWeeks) * 100;
   const { groups, byId, totalHeight } = buildLayout(totalWeeks, rowH);
 
-  const todayOffset = weekOffsetOf(new Date(), totalWeeks);
   const minGridWidth = SIDEBAR_W + totalWeeks * WEEK_MIN_W;
 
   // Dependency connectors: source must finish before target starts. The path

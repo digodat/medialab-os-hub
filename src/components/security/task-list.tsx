@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import {
   Fragment,
   type CSSProperties,
@@ -24,11 +25,7 @@ import {
   appendSecurityChangeAction,
   upsertSecurityFindingAction,
 } from "@/app/(hub)/security/actions";
-import { ChangeModal } from "@/components/security/change-modal";
-import {
-  FindingModal,
-  type FindingFormValues,
-} from "@/components/security/finding-modal";
+import type { FindingFormValues } from "@/components/security/finding-modal";
 import { STATUS_OPTIONS, StatusSelect } from "@/components/security/status-select";
 import {
   SECURITY_CATEGORIES,
@@ -43,6 +40,18 @@ import {
   getDefaultStatusForSeverity,
   getLatestHistoryEntry,
 } from "@/lib/security/security-status";
+
+const ChangeModal = dynamic(
+  () =>
+    import("@/components/security/change-modal").then((mod) => mod.ChangeModal),
+  { ssr: false },
+);
+
+const FindingModal = dynamic(
+  () =>
+    import("@/components/security/finding-modal").then((mod) => mod.FindingModal),
+  { ssr: false },
+);
 
 const SEVERITY_STYLES: Record<Severity, string> = {
   CRÍTICO: "bg-red-500/10 text-red-600",

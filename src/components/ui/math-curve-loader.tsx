@@ -3,11 +3,11 @@
 import { useRef, useEffect, useMemo } from 'react'
 import { curveConfigs, type CurveConfig } from './curve-configs'
 
-// Maximum particle count across all curves (Heart Wave = 104)
-const MAX_PARTICLES = 110
+// Maximum particle count for Rose Four loader
+const MAX_PARTICLES = 80
 
 interface MathCurveLoaderProps {
-  /** Curve name. Defaults to 'Original Thinking'. See CURVE_NAMES for all options. */
+  /** Curve name. Defaults to 'Rose Four'. */
   curve?: string
   /** Size in pixels. Defaults to 120. */
   size?: number
@@ -68,7 +68,7 @@ function buildPath(config: CurveConfig, detailScale: number, steps = 480): strin
 // --- Component ---
 
 export default function MathCurveLoader({
-  curve = 'Original Thinking',
+  curve = 'Rose Four',
   size = 120,
   color = 'white',
   className,
@@ -79,7 +79,11 @@ export default function MathCurveLoader({
   const particleRefs = useRef<(SVGCircleElement | null)[]>(Array(MAX_PARTICLES).fill(null))
   const frameRef = useRef<number>(0)
   const startTimeRef = useRef<number>(0)
-  const phaseOffsetRef = useRef<number>(Math.random())
+  const phaseOffsetRef = useRef<number>(0)
+
+  useEffect(() => {
+    phaseOffsetRef.current = Math.random()
+  }, [])
 
   const config = useMemo(
     () => curveConfigs.find(c => c.name === curve) ?? curveConfigs[0],

@@ -269,6 +269,7 @@ export function CoverageDiagram() {
                     alt={market.name}
                     width={58}
                     height={40}
+                    sizes="58px"
                     className="h-full w-full object-cover"
                     onLoad={updateConnectors}
                   />
@@ -301,6 +302,7 @@ export function CoverageDiagram() {
                   alt={platform.name}
                   width={40}
                   height={40}
+                  sizes="56px"
                   className="h-full w-full object-contain"
                   onLoad={updateConnectors}
                 />

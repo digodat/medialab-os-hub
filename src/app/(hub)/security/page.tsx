@@ -1,46 +1,18 @@
-import { connection } from "next/server";
+import { Suspense } from "react";
 
-import { SecurityConnectionError } from "@/components/security/security-connection-error";
-import { TaskList } from "@/components/security/task-list";
-import type { NumberedSecurityFinding } from "@/lib/security/security-catalog";
-import { getAllSecurityFindings } from "@/lib/security/security-persistence";
-import type { SecurityFindingRecord } from "@/lib/security/security-status";
+import SecurityLoading from "./loading";
+import { SecurityContent } from "./security-content";
 
 export const metadata = {
   title: "Seguridad — Medialab OS Hub",
 };
 
-export default async function SecurityPage() {
-  await connection();
-
-  let findings: NumberedSecurityFinding[];
-  let initialRecords: Record<string, SecurityFindingRecord>;
-
-  try {
-    const findingsWithState = await getAllSecurityFindings();
-
-    findings = findingsWithState.map((item) => item.finding);
-    initialRecords = {};
-
-    for (const item of findingsWithState) {
-      if (item.record) {
-        initialRecords[item.finding.id] = item.record;
-      }
-    }
-  } catch (error) {
-    const detail =
-      error instanceof Error ? error.message : "Error desconocido.";
-
-    return (
-      <div className="py-16">
-        <SecurityConnectionError detail={detail} />
-      </div>
-    );
-  }
-
+export default function SecurityPage() {
   return (
     <div className="py-16">
-      <TaskList findings={findings} initialRecords={initialRecords} />
+      <Suspense fallback={<SecurityLoading />}>
+        <SecurityContent />
+      </Suspense>
     </div>
   );
 }

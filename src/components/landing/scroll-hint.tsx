@@ -16,7 +16,7 @@ export function ScrollHint({ targetId }: { targetId: string }) {
       }
       className="group rounded-full p-2 text-foreground/40 transition-colors hover:text-foreground"
     >
-      <ChevronDownIcon className="h-6 w-6 animate-bounce" />
+      <ChevronDownIcon className="h-6 w-6 motion-safe:animate-bounce motion-reduce:animate-none" />
     </button>
   );
 }

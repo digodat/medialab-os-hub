@@ -16,7 +16,7 @@ import {
   ArrowRightIcon,
 } from "@heroicons/react/24/outline";
 import { CoreAnimation } from "@/components/landing/core-animation";
-import { CoverageDiagram } from "@/components/landing/coverage-diagram";
+import { CoverageDiagramDynamic } from "@/components/landing/coverage-diagram-dynamic";
 import { HomeSectionsGrid } from "@/components/landing/home-sections-grid";
 import { OssTerm } from "@/components/landing/oss-term";
 import { ScrollHint } from "@/components/landing/scroll-hint";
@@ -176,7 +176,7 @@ export default function HomePage() {
           </div>
 
           <div className="mx-auto w-full max-w-[35vw] lg:mx-0 lg:justify-self-end">
-            <CoverageDiagram />
+            <CoverageDiagramDynamic />
           </div>
         </div>
 
