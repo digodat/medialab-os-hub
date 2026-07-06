@@ -208,6 +208,7 @@ export const ROADMAP_EPICS: RoadmapEpic[] = [
   {
     id: "infra-diagrama",
     title: "Actualización de diagrama",
+    group: "infra",
     startWeek: 4,
     endWeek: 4,
     status: "done",
