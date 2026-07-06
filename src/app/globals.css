@@ -259,6 +259,17 @@
   opacity: 0.45;
 }
 
+/* Architecture diagram: blur content when the history modal is open */
+.arch-diagram-content {
+  transition:
+    filter 0.25s ease,
+    opacity 0.25s ease;
+}
+.arch-scope[data-history-open] .arch-diagram-content {
+  filter: blur(3px);
+  opacity: 0.45;
+}
+
 /* Roadmap: blur the chart box when a task popup is open (same focus effect) */
 .roadmap-box {
   transition:

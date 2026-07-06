@@ -36,13 +36,16 @@ import "@xyflow/react/dist/style.css";
 import {
   ArrowPathIcon,
   BellAlertIcon,
+  ClockIcon,
   CloudIcon,
   DocumentTextIcon,
   PaperAirplaneIcon,
   ServerStackIcon,
   TableCellsIcon,
+  UserGroupIcon,
 } from "@heroicons/react/24/outline";
 import type { ComponentType, MouseEvent as ReactMouseEvent, SVGProps } from "react";
+import { ArchitectureHistoryModal } from "@/components/architecture/architecture-history-modal";
 import { cn } from "@/lib/utils";
 
 type IconType = ComponentType<SVGProps<SVGSVGElement>>;
@@ -72,13 +75,14 @@ type ServiceData = {
   description: string;
   Icon?: IconType;
   logo?: string;
+  iconOnly?: boolean;
   itemsTitle?: string;
   items?: PopoverItem[];
   rationaleTitle?: string;
   rationale?: string;
 };
 
-type GroupData = { title?: string };
+type GroupData = { title?: string; eyebrow?: string };
 type LabelData = {
   title: string;
   subtitle?: string;
@@ -145,6 +149,9 @@ function NodeHandles() {
 // scrolling internally if the content is very tall.
 const popoverClass =
   "rounded-xl border border-foreground/10 bg-white/80 px-4 py-3 text-left shadow-lg backdrop-blur-md max-h-[80vh] overflow-y-auto";
+
+const diagramActionBtnClass =
+  "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-foreground/10 bg-white/60 text-foreground/55 shadow-sm backdrop-blur-sm transition-all hover:border-brand/40 hover:text-brand";
 
 function Popover({
   title,
@@ -215,7 +222,8 @@ function ServiceNode({ id, data, selected }: NodeProps) {
   return (
     <div
       className={cn(
-        "flex h-full w-full items-center gap-2 rounded-xl border border-foreground/10 bg-white/70 px-3 py-2 shadow-sm backdrop-blur-sm transition-all duration-150",
+        "flex h-full w-full items-center rounded-xl border border-foreground/10 bg-white/70 shadow-sm backdrop-blur-sm transition-all duration-150",
+        d.iconOnly ? "justify-center px-2 py-2" : "gap-2 px-3 py-2",
         "hover:border-brand/40 hover:shadow-md",
         selected && "border-brand ring-2 ring-brand/30",
         hoverClasses(id, hoveredId),
@@ -223,18 +231,29 @@ function ServiceNode({ id, data, selected }: NodeProps) {
     >
       <NodeHandles />
       {d.logo ? (
-        <img src={d.logo} alt="" className="h-5 w-auto shrink-0 object-contain" />
+        <img
+          src={d.logo}
+          alt=""
+          className={cn(
+            "shrink-0 object-contain",
+            d.iconOnly ? "h-6 w-6" : "h-5 w-auto",
+          )}
+        />
       ) : Icon ? (
-        <Icon className="h-4 w-4 shrink-0 text-brand" />
+        <Icon
+          className={cn("shrink-0 text-brand", d.iconOnly ? "h-6 w-6" : "h-4 w-4")}
+        />
       ) : null}
-      <div className="min-w-0 leading-tight">
-        <p className="truncate text-xs font-semibold tracking-tight text-foreground">
-          {d.title}
-        </p>
-        {d.subtitle && (
-          <p className="truncate text-[10px] text-foreground/45">{d.subtitle}</p>
-        )}
-      </div>
+      {!d.iconOnly ? (
+        <div className="min-w-0 leading-tight">
+          <p className="truncate text-xs font-semibold tracking-tight text-foreground">
+            {d.title}
+          </p>
+          {d.subtitle && (
+            <p className="truncate text-[10px] text-foreground/45">{d.subtitle}</p>
+          )}
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -293,15 +312,22 @@ function BrandsNode({ id, data, selected }: NodeProps) {
 function GroupNode({ data }: NodeProps) {
   const d = data as GroupData;
   return (
-    <div className="relative h-full w-full rounded-2xl border border-dashed border-foreground/25 bg-white/15">
-      {/* Target handle so an edge can point at the group as a whole (e.g. the
-          scheduler triggering every function inside it). */}
-      <Handle id="top-t" type="target" position={Position.Top} className={handleClass} />
-      {d.title && (
-        <span className="absolute left-4 top-3 text-[11px] font-bold uppercase tracking-wide text-foreground/45">
-          {d.title}
-        </span>
-      )}
+    <div className="flex h-full w-full flex-col">
+      {d.eyebrow ? (
+        <p className="mb-2 shrink-0 text-center text-xs font-semibold tracking-wide text-foreground/45">
+          {d.eyebrow}
+        </p>
+      ) : null}
+      <div className="relative min-h-0 flex-1 rounded-2xl border border-dashed border-foreground/25 bg-white/15">
+        {/* Target handle so an edge can point at the group as a whole (e.g. the
+            scheduler triggering every function inside it). */}
+        <Handle id="top-t" type="target" position={Position.Top} className={handleClass} />
+        {d.title ? (
+          <span className="absolute left-4 top-3 text-[11px] font-bold uppercase tracking-wide text-foreground/45">
+            {d.title}
+          </span>
+        ) : null}
+      </div>
     </div>
   );
 }
@@ -389,20 +415,19 @@ const NODES: Node[] = [
     id: "g_ui",
     type: "group",
     position: { x: 40, y: 118 },
-    // Title omitted: the centered Cloud Run button now heads this box.
-    data: {},
+    data: { eyebrow: "Next.js Frontend" },
     draggable: false,
     selectable: false,
-    style: groupStyle(272, 305),
+    style: groupStyle(272, 327),
   },
   {
     id: "g_sql",
     type: "group",
     position: { x: 372, y: 118 },
-    data: {},
+    data: { eyebrow: "Base de Datos" },
     draggable: false,
     selectable: false,
-    style: groupStyle(232, 305),
+    style: groupStyle(232, 327),
   },
   {
     id: "g_fn",
@@ -419,7 +444,7 @@ const NODES: Node[] = [
     id: "l_cloudrun",
     type: "label",
     // Centered at the top inside the UI box (g_ui: x40 w272 -> x101 for w150).
-    position: { x: 101, y: 124 },
+    position: { x: 101, y: 142 },
     data: {
       title: "Cloud Run",
       logo: "/logos/cloud-run.svg",
@@ -430,13 +455,13 @@ const NODES: Node[] = [
         "Lo elegimos sobre una VM o GKE porque escala a cero y cobra solo por request, sin servidores ni clústeres que mantener. Para una herramienta interna de tráfico intermitente evita el costo fijo de Compute Engine y la complejidad operativa de Kubernetes.",
     },
     draggable: false,
-    style: boxStyle(150, 32, 124),
+    style: boxStyle(150, 32, 142),
   },
   {
     id: "l_cloudsql",
     type: "label",
     // Centered at the top inside the SQL box (g_sql: x372 w232 -> x403 for w170).
-    position: { x: 403, y: 124 },
+    position: { x: 403, y: 146 },
     data: {
       title: "Cloud SQL",
       subtitle: "(PostgreSQL)",
@@ -448,141 +473,189 @@ const NODES: Node[] = [
         "En vez de auto-gestionar PostgreSQL en una VM, nos da backups, alta disponibilidad y parches automáticos. Frente a Firestore mantenemos un modelo relacional, que encaja mejor con los datos estructurados y los joins que necesita la plataforma.",
     },
     draggable: false,
-    style: boxStyle(170, 32, 124),
+    style: boxStyle(170, 32, 146),
+  },
+
+  // Edge lane — vertical stack left of Cloud Run, then into SSO/IAP
+  {
+    id: "usuarios",
+    type: "service",
+    position: { x: -76, y: 14 },
+    data: {
+      title: "Usuarios",
+      Icon: UserGroupIcon,
+      iconOnly: true,
+      description:
+        "Miembros del equipo que acceden a MediaLab OS desde el navegador. Aunque la herramienta es de uso interno, el tráfico entra por internet hacia el load balancer público.",
+    },
+    style: boxStyle(44, 44, 14),
+  },
+  {
+    id: "https_lb",
+    type: "service",
+    position: { x: -148, y: 90 },
+    data: {
+      title: "HTTPS Load Balancer",
+      logo: "/logos/cloud-load-balancing.svg",
+      description:
+        "Punto de entrada HTTPS hacia Cloud Run. Termina TLS, distribuye el tráfico al servicio y habilita Cloud Armor e IAP en el backend.",
+      rationaleTitle: "¿Por qué un Load Balancer?",
+      rationale:
+        "Es el patrón estándar en GCP para producción con Cloud Run + IAP + WAF: sin load balancer no se monta Cloud Armor en el borde. En producción el acceso no usa la URL automática de Cloud Run (*.run.app), sino el dominio del load balancer con WAF e IAP.",
+    },
+    style: boxStyle(188, 44, 90),
+  },
+  {
+    id: "cloud_armor",
+    type: "service",
+    position: { x: -138, y: 186 },
+    data: {
+      title: "Cloud Armor",
+      subtitle: "WAF",
+      logo: "/logos/cloud-armor.svg",
+      description:
+        "Firewall de aplicaciones web en el load balancer. Filtra tráfico malicioso (OWASP, bots, rate limiting) antes de que llegue a IAP y a la app.",
+      rationaleTitle: "¿Por qué Cloud Armor?",
+      rationale:
+        "Capa de defensa en profundidad aun con herramienta interna: corta escaneos y payloads sospechosos antes de autenticación. Arranca con reglas managed OWASP; reglas custom se agregan cuando seguridad lo defina.",
+    },
+    style: boxStyle(168, 44, 186),
   },
 
   // Lane A — UI MediaLab OS (order aligned with the tables they touch)
   {
     id: "sso_iap",
     type: "service",
-    position: { x: 62, y: 166 },
+    position: { x: 62, y: 188 },
     data: {
       title: "SSO / IAP",
       logo: "/logos/identity-aware-proxy.svg",
       description:
-        "Capa de acceso que autentica al equipo contra la Tabla Usuarios antes de exponer la UI. El mecanismo concreto (Identity-Aware Proxy o SSO corporativo de Google Workspace) aún no está definido.",
+        "Capa de acceso que autentica al equipo contra la Tabla Usuarios después del filtrado de Cloud Armor. El mecanismo concreto (Identity-Aware Proxy o SSO corporativo de Google Workspace) aún no está definido.",
       rationaleTitle: "¿Por qué un gate de acceso gestionado?",
       rationale:
         "Delegamos la autenticación en un servicio gestionado (IAP o SSO corporativo) en lugar de implementar login propio: no manejamos contraseñas ni sesiones, se integra con las cuentas de la organización y la autorización se aplica antes de que el tráfico llegue a la app.",
     },
-    style: boxStyle(228, 40, 166),
+    style: boxStyle(228, 40, 188),
   },
   {
     id: "logs_actividades",
     type: "service",
-    position: { x: 62, y: 216 },
+    position: { x: 62, y: 238 },
     data: {
       title: "Logs de Actividades",
       Icon: DocumentTextIcon,
       description:
         "Persiste cada acción del usuario en la Tabla Actividades para auditoría.",
     },
-    style: boxStyle(228, 40, 216),
+    style: boxStyle(228, 40, 238),
   },
   {
     id: "logica_alertas",
     type: "service",
-    position: { x: 62, y: 266 },
+    position: { x: 62, y: 288 },
     data: {
       title: "Lógica de Alertas",
       Icon: BellAlertIcon,
       description:
         "Evalúa condiciones sobre los datos y dispara notificaciones a Teams y Gmail.",
     },
-    style: boxStyle(228, 40, 266),
+    style: boxStyle(228, 40, 288),
   },
   {
     id: "envio_campanas",
     type: "service",
-    position: { x: 62, y: 316 },
+    position: { x: 62, y: 338 },
     data: {
-      title: "Envío de campañas a Plataformas",
+      title: "Envío de campañas",
       Icon: PaperAirplaneIcon,
       description:
         "Publica campañas hacia Google Ads, Meta y TikTok usando la Service Account. El sistema opera tres mercados independientes (Chile, Colombia y Perú): cada país tiene sus propias credenciales de plataforma (MCC, cuentas de ads y Merchant Center), y el envío resuelve el mercado correcto según la campaña. Cada envío genera un job auditable con seguimiento paso a paso del progreso.",
     },
-    style: boxStyle(228, 44, 316),
+    style: boxStyle(228, 44, 338),
   },
   {
     id: "backend",
     type: "service",
-    position: { x: 62, y: 370 },
+    position: { x: 62, y: 392 },
     data: {
       title: "Captura de Datos",
       Icon: ServerStackIcon,
       description:
         "Capa de backend de la aplicación. La lógica de negocio vive en las API routes de Next.js (patrón BFF, alrededor de 47 endpoints) que orquestan OSS, las plataformas de publicidad, Cloud Storage y la base de datos; no hay un servicio backend separado. Se autentica ante los servicios de GCP mediante la Service Account.",
     },
-    style: boxStyle(228, 40, 370),
+    style: boxStyle(228, 40, 392),
   },
 
   // Lane B — Cloud SQL tables
   {
     id: "tbl_usuarios",
     type: "service",
-    position: { x: 388, y: 160 },
+    position: { x: 388, y: 182 },
     data: {
       title: "Tabla Usuarios",
       Icon: TableCellsIcon,
       description:
         "Almacena las cuentas del equipo, roles y permisos. La consulta el SSO / IAP para autorizar el acceso.",
     },
-    style: boxStyle(200, 38, 160),
+    style: boxStyle(200, 38, 182),
   },
   {
     id: "tbl_actividades",
     type: "service",
-    position: { x: 388, y: 206 },
+    position: { x: 388, y: 228 },
     data: {
       title: "Tabla Actividades",
       Icon: TableCellsIcon,
       description:
         "Registro de las acciones realizadas en la plataforma. Alimentada por los Logs de Actividades de la UI.",
     },
-    style: boxStyle(200, 38, 206),
+    style: boxStyle(200, 38, 228),
   },
   {
     id: "tbl_alertas",
     type: "service",
-    position: { x: 388, y: 252 },
+    position: { x: 388, y: 274 },
     data: {
       title: "Tabla Alertas",
       Icon: TableCellsIcon,
       description:
         "Estado y configuración de las alertas. La escribe y lee la Lógica de Alertas de la UI.",
     },
-    style: boxStyle(200, 38, 252),
+    style: boxStyle(200, 38, 274),
   },
   {
     id: "tbl_camp_oss",
     type: "service",
-    position: { x: 388, y: 300 },
+    position: { x: 388, y: 322 },
     data: {
       title: "Tabla campañas OSS",
       Icon: TableCellsIcon,
       description:
         "Datos de campañas extraídos desde OSS por las Cloud Functions.",
     },
-    style: boxStyle(200, 40, 300),
+    style: boxStyle(200, 40, 322),
   },
   {
     id: "tbl_camp_plat",
     type: "service",
-    position: { x: 388, y: 348 },
+    position: { x: 388, y: 370 },
     data: {
       title: "Tabla campañas plataformas",
       Icon: TableCellsIcon,
       description:
         "Métricas de performance por plataforma (Google Ads, Meta, TikTok) consolidadas para la UI.",
     },
-    style: boxStyle(200, 40, 348),
+    style: boxStyle(200, 40, 370),
   },
 
   // Top — Cloud Scheduler (triggers the functions)
   {
     id: "cloud_scheduler",
     type: "service",
-    position: { x: 765, y: 74 },
+    // Centered over the Cloud Functions group (x 700 + w 236 / 2 = 818) so the
+    // trigger edge drops straight down: scheduler center-x = 726 + w 184 / 2.
+    position: { x: 726, y: 74 },
     data: {
       title: "Cloud Scheduler",
       logo: "/logos/cloud-scheduler.svg",
@@ -793,19 +866,27 @@ const dimStyle = { stroke: brand, strokeWidth: 1.5, strokeOpacity: 0.32 };
 function decorateEdge(e: Edge, hoveredId: string | null): Edge {
   if (!hoveredId) return e;
   const active = e.source === hoveredId || e.target === hoveredId;
+  const hasStartMarker = e.markerStart != null;
   const startIsDot = typeof e.markerStart === "string";
+
+  const resolveStart = (emphasize: boolean) => {
+    if (!hasStartMarker) return undefined;
+    if (startIsDot) return emphasize ? dotMarker : dotMarkerDim;
+    return emphasize ? markerEmph : markerDim;
+  };
+
   if (active) {
     return {
       ...e,
       style: emphStyle,
-      markerStart: startIsDot ? dotMarker : markerEmph,
+      markerStart: resolveStart(true),
       markerEnd: markerEmph,
     };
   }
   return {
     ...e,
     style: dimStyle,
-    markerStart: startIsDot ? dotMarkerDim : markerDim,
+    markerStart: resolveStart(false),
     markerEnd: markerDim,
   };
 }
@@ -906,6 +987,21 @@ function edge(
 }
 
 const EDGES: Edge[] = [
+  // Edge path: users ↓ LB ↓ Cloud Armor → SSO/IAP
+  edge("e_edge_1", "usuarios", "bottom-s", "https_lb", "top-t", "uni"),
+  edge("e_edge_2", "https_lb", "bottom-s", "cloud_armor", "top-t", "uni"),
+  // Straight, arrow-only: short horizontal hop reads clearly as one-way into SSO/IAP.
+  {
+    id: "e_edge_3",
+    source: "cloud_armor",
+    sourceHandle: "right-s",
+    target: "sso_iap",
+    targetHandle: "left-t",
+    type: "straight",
+    animated: true,
+    markerEnd: marker,
+    style: baseStyle,
+  } as Edge,
   // UI (lane A) <-> Cloud SQL (lane B): short, mostly horizontal
   edge("e1", "sso_iap", "right-s", "tbl_usuarios", "left-t", "bi"),
   edge("e2", "logs_actividades", "right-s", "tbl_actividades", "left-t", "uni"),
@@ -955,7 +1051,7 @@ const EDGES: Edge[] = [
     targetHandle: "bottom-t",
     type: "channel",
     animated: true,
-    data: { centerY: 435 },
+    data: { centerY: 457 },
     markerStart: dotMarker,
     markerEnd: marker,
     style: baseStyle,
@@ -980,12 +1076,13 @@ const EDGES: Edge[] = [
   // Scheduler triggers every extraction function. Drawn as a single edge into the
   // Cloud Functions group box (it fires the whole group periodically), avoiding
   // three separate lines through the already crowded sides of the stack.
-  edge("e15", "cloud_scheduler", "bottom-s", "g_fn", "top-t", "uni"),
+  edge("e15", "cloud_scheduler", "bottom-s", "g_fn", "top-t", "uni", "straight"),
 ];
 
 // Less top padding so the diagram sits higher in the canvas on first load.
+// Extra left padding so the edge lane (negative x) is not clipped on fitView.
 const FIT_VIEW_OPTIONS = {
-  padding: { top: 0.04, bottom: 0.14, left: 0.12, right: 0.12 },
+  padding: { top: 0.04, bottom: 0.14, left: 0.18, right: 0.12 },
 };
 
 // Used only to decide when vertical wheel gestures should pan vs scroll the page.
@@ -1008,10 +1105,12 @@ function DiagramInner() {
 
   // Hovered node id: drives the highlight/dim effect on nodes and edges.
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [historyOpen, setHistoryOpen] = useState(false);
 
   // While a popup is open (a node is selected) we freeze the canvas so the
   // popup stays put: no pan, no zoom. Page scroll is still allowed.
   const hasSelection = nodes.some((n) => n.selected);
+  const isInteractionLocked = hasSelection || historyOpen;
 
   // Edges restyled from the hovered node. Group containers don't take part in
   // the hover effect, so hovering one clears the highlight instead of dimming all.
@@ -1038,7 +1137,7 @@ function DiagramInner() {
     const el = canvasRef.current;
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
-      if (hasSelection) return;
+      if (isInteractionLocked) return;
       // Pinch-to-zoom and Ctrl/Cmd + wheel are handled by React Flow.
       if (e.ctrlKey || e.metaKey) return;
 
@@ -1067,12 +1166,22 @@ function DiagramInner() {
     };
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);
-  }, [hasSelection, getViewport, store]);
+  }, [isInteractionLocked, getViewport, store]);
 
   const handleReset = useCallback(() => {
+    setHistoryOpen(false);
     setNodes((nds) => nds.map((n) => ({ ...n, selected: false })));
     void fitView({ ...FIT_VIEW_OPTIONS, duration: 400 });
   }, [setNodes, fitView]);
+
+  const handleOpenHistory = useCallback(() => {
+    setNodes((nds) => nds.map((n) => ({ ...n, selected: false })));
+    setHistoryOpen(true);
+  }, [setNodes]);
+
+  const handleCloseHistory = useCallback(() => {
+    setHistoryOpen(false);
+  }, []);
 
   // Selection is fully controlled here (React Flow's built-in selection is
   // disabled via elementsSelectable) so that, while a popup is open, the first
@@ -1121,33 +1230,25 @@ function DiagramInner() {
     | undefined;
 
   return (
-    <div className="space-y-5">
-      {/* Header: interaction hint + reset action (section title now lives in the navbar) */}
-      <div className="flex items-center justify-between gap-6">
-        <p className="max-w-2xl text-sm text-foreground/50 leading-relaxed">
-          Diagrama interactivo de la infraestructura. Arrastrá o scrolleá de costado
-          para moverte, hacé pinch o Ctrl + rueda para el zoom y clic en cualquier
-          componente para ver su detalle.
-        </p>
-        {/* Fixed so it stays in the top-right corner and visible while scrolling.
-            Aligned to the 80% content container's right edge (10vw from the
-            viewport edge) and placed just below the fixed navbar. */}
-        <button
-          type="button"
-          onClick={handleReset}
-          aria-label="Reiniciar diagrama"
-          title="Reiniciar diagrama"
-          className="fixed top-[5.5rem] right-[10vw] z-40 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-foreground/10 bg-white/60 text-foreground/55 shadow-sm backdrop-blur-sm transition-all hover:border-brand/40 hover:text-brand"
-        >
-          <ArrowPathIcon className="h-5 w-5" />
-        </button>
-      </div>
+    <div
+      className="arch-scope"
+      data-history-open={historyOpen ? "true" : undefined}
+    >
+      <div className="arch-diagram-content space-y-5">
+        {/* Header: interaction hint (section title lives in the navbar) */}
+        <div className="flex items-center justify-between gap-6">
+          <p className="max-w-2xl text-sm text-foreground/50 leading-relaxed">
+            Diagrama interactivo de la infraestructura. Arrastrá o scrolleá de costado
+            para moverte, hacé pinch o Ctrl + rueda para el zoom y clic en cualquier
+            componente para ver su detalle.
+          </p>
+        </div>
 
-      {/* Canvas — full-bleed to the viewport width from the centered 80% column. */}
-      <div
-        ref={canvasRef}
-        className="relative h-[680px] w-screen max-w-[100vw] ml-[calc(50%-50vw)] overflow-hidden bg-[var(--app-background)]"
-      >
+        {/* Canvas — full-bleed to the viewport width from the centered 80% column. */}
+        <div
+          ref={canvasRef}
+          className="relative h-[680px] w-screen max-w-[100vw] ml-[calc(50%-50vw)] overflow-hidden bg-[var(--app-background)]"
+        >
         <EdgeMarkerDefs />
         <HoverContext.Provider value={hoveredId}>
           <ReactFlow
@@ -1175,9 +1276,9 @@ function DiagramInner() {
             panOnScroll={false}
             zoomOnScroll={false}
             preventScrolling={false}
-            panOnDrag={!hasSelection}
-            zoomOnPinch={!hasSelection}
-            zoomOnDoubleClick={!hasSelection}
+            panOnDrag={!isInteractionLocked}
+            zoomOnPinch={!isInteractionLocked}
+            zoomOnDoubleClick={!isInteractionLocked}
             proOptions={{ hideAttribution: true }}
           >
             <Background
@@ -1193,7 +1294,7 @@ function DiagramInner() {
             outside the card falls through to the pane and closes the popup, while
             the card itself stays interactive. */}
         {selectedData?.description && (
-          <div className="pointer-events-none absolute inset-0 z-50 flex items-center justify-center p-6">
+          <div className="pointer-events-none absolute inset-0 z-50 flex items-center justify-center p-6 -translate-y-16">
             <div className="pointer-events-auto">
               <Popover
                 title={selectedData.title ?? ""}
@@ -1206,7 +1307,32 @@ function DiagramInner() {
             </div>
           </div>
         )}
+        </div>
       </div>
+
+      {/* Fixed actions: stay visible while scrolling, aligned to the 80% column edge. */}
+      <div className="fixed top-[5.5rem] right-[10vw] z-40 flex items-center gap-2">
+        <button
+          type="button"
+          onClick={handleReset}
+          aria-label="Reiniciar diagrama"
+          title="Reiniciar diagrama"
+          className={diagramActionBtnClass}
+        >
+          <ArrowPathIcon className="h-5 w-5" />
+        </button>
+        <button
+          type="button"
+          onClick={handleOpenHistory}
+          aria-label="Historial de cambios"
+          title="Historial de cambios"
+          className={diagramActionBtnClass}
+        >
+          <ClockIcon className="h-5 w-5" />
+        </button>
+      </div>
+
+      <ArchitectureHistoryModal open={historyOpen} onClose={handleCloseHistory} />
     </div>
   );
 }
