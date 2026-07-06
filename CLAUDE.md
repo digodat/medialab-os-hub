@@ -25,6 +25,7 @@ Plataforma de documentación para una herramienta interna que se está construye
 - Tailwind CSS v4 + tw-animate-css
 - shadcn/ui (style: base-nova; CLI en devDependencies para agregar componentes)
 - @heroicons/react
+- `motion` (Shimmer del hero)
 - @xyflow/react (React Flow) para diagramas interactivos basados en nodos
 
 ## Componentes reutilizables
@@ -80,3 +81,4 @@ Claude debe mantener este archivo actualizado automáticamente. Cada vez que se 
 - **2026-07-05** — Fuentes optimizadas (enfoque conservador): HelveticaNowforMonks convertida de OTF (76 KB) a WOFF2 (33 KB) en `src/app/fonts/`. Geist Mono removida del root layout; se carga solo en `/security` y `/architecture` vía layouts de ruta y módulo compartido `src/lib/fonts/geist-mono.ts`. `--font-mono` en `globals.css` usa `var(--font-geist-mono, ui-monospace)` como fallback en rutas sin Geist Mono.
 - **2026-07-05** — Dependencias sin uso removidas de `dependencies`: `recharts`, `lucide-react`, `@base-ui/react` (confirmado: cero imports en `src/`, scripts ni CSS). `shadcn` movido a `devDependencies` (solo CLI de desarrollo). Si en el futuro se agregan componentes shadcn que requieran Base UI o lucide, se reinstalan al ejecutar `npx shadcn add`.
 - **2026-07-05** — Optimizaciones de performance restantes: assets huérfanos eliminados (`Falabella.svg.png`, `Monks_Logo.png`, `logo-monks-m.png`); `curve-configs.ts` reducido a solo Rose Four; `CoverageDiagram` con dynamic import en home; `/security` con `<Suspense>` + `SecurityContent` async; roadmap con timeline/`todayOffset` calculados en servidor + `RoadmapGantt` en dynamic import; modales de Security en dynamic import; `sizes` en imágenes del coverage diagram; `app/loading.tsx` unificado con `MathCurveLoader`; `ScrollHint` respeta `prefers-reduced-motion`.
+- **2026-07-05** — Shimmer de AI SDK Elements portado a `src/components/ui/shimmer.tsx` (dependencia `motion`). Aplicado al texto "HUB" del hero vía componente cliente `HeroBrand` (`src/components/landing/hero-brand.tsx`). Respeta `prefers-reduced-motion` (texto estático sin animación).

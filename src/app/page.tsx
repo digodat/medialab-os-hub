@@ -15,6 +15,7 @@ import {
   PaperAirplaneIcon,
   ArrowRightIcon,
 } from "@heroicons/react/24/outline";
+import { HeroBrand } from "@/components/landing/hero-brand";
 import { CoreAnimation } from "@/components/landing/core-animation";
 import { CoverageDiagramDynamic } from "@/components/landing/coverage-diagram-dynamic";
 import { HomeSectionsGrid } from "@/components/landing/home-sections-grid";
@@ -108,12 +109,7 @@ export default function HomePage() {
       />
       <main className="relative max-w-[1440px] mx-auto px-6 md:px-16">
       <section className="relative h-dvh overflow-hidden flex flex-col justify-center gap-8 md:gap-10 py-8">
-        <div className="absolute top-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 font-heading text-3xl tracking-tighter text-foreground leading-none">
-          <span className="opacity-80 blur-[0.5px]">
-            MEDIA<span className="italic">Lab</span> OS
-          </span>
-          <span className="text-[80%] opacity-65 blur-[0.5px]">HUB</span>
-        </div>
+        <HeroBrand />
         <div className="flex min-h-0 flex-1 flex-col items-center justify-center -translate-y-[8vh]">
           <div className="h-full w-full opacity-90">
             <CoreAnimation />
