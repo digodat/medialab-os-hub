@@ -100,6 +100,7 @@ const MONTH_ABBR = [
 
 export const ROADMAP_GROUPS: RoadmapGroup[] = [
   { id: "infra", name: "Infraestructura" },
+  { id: "seguridad", name: "Seguridad" },
   { id: "datos", name: "Migración de datos" },
   { id: "app", name: "Aplicación" },
 ];
@@ -205,6 +206,19 @@ export const ROADMAP_GROUPS: RoadmapGroup[] = [
 export const ROADMAP_EPICS: RoadmapEpic[] = [
   // Infraestructura
   {
+    id: "infra-diagrama",
+    title: "Actualización de diagrama",
+    startWeek: 4,
+    endWeek: 4,
+    status: "done",
+    detail: [
+      "Actualizar el diagrama de arquitectura del hub.",
+      "Reemplazar Cloud Run por GKE como destino del despliegue.",
+      "Agregar Load Balancer y WAF al flujo de entrada.",
+      "Ejecutado 1–2 jul 2026.",
+    ],
+  },
+  {
     id: "sql-infra",
     title: "Aprovisionar Cloud SQL",
     group: "infra",
@@ -217,6 +231,33 @@ export const ROADMAP_EPICS: RoadmapEpic[] = [
       "Dimensionar tier y almacenamiento para OSS y performance.",
       "Conectar GKE y Cloud Functions por red privada (VPC o Cloud SQL Auth Proxy).",
       "Service Account con permisos mínimos; credenciales en Secret Manager.",
+    ],
+  },
+
+  // Seguridad — prerrequisitos y pipeline
+  {
+    id: "sec-cicd-pipeline",
+    title: "Conexión pipeline CI/CD",
+    group: "seguridad",
+    startWeek: 4,
+    endWeek: 4,
+    status: "in-progress",
+    detail: [
+      "Conectar el pipeline CI/CD con las herramientas de seguridad acordadas.",
+      "Validar que build y deploy ejecuten los checks configurados.",
+    ],
+  },
+  {
+    id: "sec-validacion-final",
+    title: "Validación final",
+    group: "seguridad",
+    startWeek: 8,
+    endWeek: 8,
+    status: "planned",
+    dependsOn: ["sec-cicd-pipeline"],
+    detail: [
+      "Validación final de seguridad antes del paso a operación.",
+      "Confirmar cierre de checks del pipeline y hallazgos pendientes.",
     ],
   },
 
