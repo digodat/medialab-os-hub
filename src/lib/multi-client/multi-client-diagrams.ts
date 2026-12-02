@@ -2,9 +2,11 @@ import {
   BuildingOffice2Icon,
   ChartBarIcon,
   ClipboardDocumentListIcon,
+  DocumentTextIcon,
   FunnelIcon,
   UserGroupIcon,
   UserIcon,
+  UserPlusIcon,
 } from "@heroicons/react/24/outline";
 import type { ComponentType, SVGProps } from "react";
 
@@ -14,9 +16,16 @@ export type HeroIcon = ComponentType<SVGProps<SVGSVGElement>>;
 
 export type ClientStatus = "provisioning" | "active" | "error";
 
+export type RoleTone = "admin" | "client-manager" | "team";
+
+
 export type NodeAnchor =
   | "top"
+  | "top-left"
+  | "top-right"
   | "bottom"
+  | "bottom-left"
+  | "bottom-right"
   | "left"
   | "left-hi"
   | "left-lo"
@@ -44,7 +53,7 @@ export type ServiceNodeSpec = NodeBase &
     subtitle?: string;
     logos?: string[];
     icon?: HeroIcon;
-    monospaceTitle?: boolean;
+    roleTone?: RoleTone;
   };
 
 export type GroupNodeSpec = NodeBase & {
@@ -82,11 +91,13 @@ export type FlowEdgeSpec = {
   to: NodeAnchor;
   direction?: "one-way" | "two-way";
   label?: string;
+  stepPosition?: number;
 };
 
 export type FlowDiagramSpec = {
   nodes: FlowNodeSpec[];
   edges: FlowEdgeSpec[];
+  zoomable?: boolean;
 };
 
 const SERVICE_WIDTH = 210;
@@ -111,7 +122,10 @@ const CLIENT_RESOURCE_LOGOS = [
   logo("cloud-run"),
 ];
 
-const ROLE_NAMES = ["admin_plataforma", "lead_cliente", "operador", "lectura"];
+
+const MEMBERSHIP_ROLE_NAMES = ["Client Manager", "Lead del cliente", "Operador", "Lectura"];
+
+const ACTOR_HEIGHT = 64;
 
 function service(
   spec: Omit<ServiceNodeSpec, "kind" | "width" | "height"> &
@@ -137,191 +151,398 @@ function status(
 }
 
 const architecture: FlowDiagramSpec = {
+  zoomable: true,
   nodes: [
     {
       kind: "group",
       id: "control-plane",
-      x: 220,
+      x: 260,
       y: 0,
-      width: 500,
-      height: 420,
-      title: "Plano de control · compartido",
+      width: 550,
+      height: 390,
+      title: "Plano de control · admins y Client Managers",
+    },
+    {
+      kind: "group",
+      id: "operation-group",
+      x: 260,
+      y: 440,
+      width: 550,
+      height: 250,
+      title: "App MediaLab OS · equipos",
     },
     {
       kind: "group",
       id: "client-resources",
-      x: 800,
+      x: 870,
       y: 0,
       width: 500,
       height: 420,
       title: "Recursos por cliente · automatizados",
       stacked: true,
     },
+    {
+      kind: "group",
+      id: "alert-module",
+      x: 870,
+      y: 560,
+      width: 500,
+      height: 230,
+      title: "Módulo de alertas",
+    },
+    service({
+      id: "admins",
+      x: 0,
+      y: 44,
+      height: ACTOR_HEIGHT,
+      icon: UserIcon,
+      title: "Admins de plataforma",
+      subtitle: "Perfil técnico",
+      roleTone: "admin",
+      description:
+        "Rol técnico, de desarrollo. Despliegan clientes nuevos desde el plano de control y asignan un Client Manager a cada cliente.",
+    }),
+    service({
+      id: "client-managers",
+      x: 0,
+      y: 174,
+      height: ACTOR_HEIGHT,
+      icon: UserIcon,
+      title: "Client Managers",
+      subtitle: "Asignados por cliente",
+      roleTone: "client-manager",
+      description:
+        "Configuran el cliente ya desplegado: quién tiene acceso, la configuración general, los canales de alerta y la conexión de las cuentas de las plataformas de medios.",
+    }),
     service({
       id: "teams",
       x: 0,
-      y: 60,
-      width: 180,
+      y: 494,
+      height: ACTOR_HEIGHT,
       icon: UserGroupIcon,
       title: "Equipos de Monks",
-      subtitle: "Uno o varios clientes",
+      subtitle: "Lead, operador o lectura",
+      roleTone: "team",
       description:
-        "Los equipos internos usan la misma app. Cada equipo trabaja para uno o varios clientes y solo ve los clientes de sus membresías.",
+        "Los equipos internos entran directo a la app MediaLab OS, eligen el cliente para el que van a operar y solo ven sus datos. No acceden al plano de control.",
     }),
     service({
-      id: "login",
-      x: 250,
-      y: 60,
-      logos: [logo("identity-aware-proxy")],
-      title: "Login de Google / IAP",
-      subtitle: "Cuentas de Monks",
-      description:
-        "La entrada a la app es con login de Google o Identity-Aware Proxy. No hay usuarios ni contraseñas propias.",
-    }),
-    service({
-      id: "web-app",
-      x: 250,
-      y: 170,
+      id: "client-provisioning",
+      x: 290,
+      y: 50,
+      width: 230,
       logos: [logo("cloud-run")],
-      title: "Web app + API",
-      subtitle: "Cloud Run · panel admin",
+      title: "Alta y baja de clientes",
+      subtitle: "Panel · solo admins",
       description:
-        "Una sola web app y API para todos los clientes. El panel admin es una sección de la misma app.",
+        "Sección del panel donde los admins despliegan clientes nuevos y les asignan un Client Manager.",
       details: [
-        "Da de alta clientes y dispara el provisioner.",
-        "Conecta las cuentas de las plataformas de medios por OAuth.",
-        "Muestra el costo por cliente y por mes.",
+        "Servicio de Cloud Run propio del plano de control, separado de la app de los equipos.",
+        "Detrás de un Load Balancer HTTPS con Cloud Armor e IAP con login de Google.",
       ],
     }),
     service({
-      id: "database",
-      x: 250,
-      y: 320,
-      logos: [logo("cloud-sql")],
-      title: "Cloud SQL",
-      subtitle: "Clientes, membresías, uso",
+      id: "client-settings",
+      x: 290,
+      y: 180,
+      width: 230,
+      logos: [logo("cloud-run")],
+      title: "Configuración del cliente",
+      subtitle: "Panel · Client Managers",
+      description: "Sección del panel donde cada Client Manager configura su cliente.",
+      details: [
+        "Quién tiene acceso al cliente y con qué rol.",
+        "Configuración general y canales de alerta (Slack y Gmail).",
+        "Conexión de las cuentas de las plataformas por OAuth.",
+      ],
+    }),
+    service({
+      id: "control-config",
+      x: 290,
+      y: 300,
+      width: 230,
+      logos: [logo("firestore")],
+      title: "Firestore",
+      subtitle: "Clientes y configuración",
       description:
-        "Base compartida del plano de control. Guarda clientes, usuarios, membresías, configuración, ejecuciones y uso.",
+        "Base del plano de control. Solo guarda configuración, así que alcanza con Firestore: sin instancia encendida y con costo fijo casi nulo.",
+      details: [
+        "Clientes y estado del alta.",
+        "Configuración de cada cliente y sus canales de alerta.",
+        "Membresías y asignación de Client Managers.",
+        "Metadata de los tokens y audit log.",
+        "Escriben el panel y el provisioner; la app y el orquestador solo leen.",
+      ],
     }),
     service({
       id: "provisioner",
-      x: 490,
-      y: 60,
+      x: 580,
+      y: 50,
+      width: 200,
       logos: [logo("cloud-build")],
       title: "Provisioner",
       subtitle: "Automatización de recursos",
       description: "Crea de forma automatizada los recursos de cada cliente.",
       details: [
-        "Usa una SA separada de la app, porque puede crear SAs y asignar permisos.",
-        "La app solo dispara el pipeline.",
+        "Da a la app de operación permiso de lectura sobre el dataset del cliente nuevo, nunca a nivel proyecto.",
+        "Usa una cuenta de servicio separada de la app, porque puede crear cuentas de servicio y asignar permisos.",
+        "El panel solo dispara el pipeline.",
       ],
     }),
     service({
       id: "orchestrator",
-      x: 490,
-      y: 250,
-      logos: [logo("cloud-scheduler"), logo("workflows")],
+      x: 580,
+      y: 300,
+      width: 200,
+      logos: [logo("cloud-scheduler"), logo("cloud-tasks")],
       title: "Orquestador",
-      subtitle: "Scheduler + Tasks / Workflows",
+      subtitle: "Scheduler y Tasks",
       description:
-        "Programa y encola las ejecuciones de cada cliente según la configuración guardada en Cloud SQL.",
+        "Dispara el worker de cada cliente: por calendario, según la configuración guardada en Firestore, y cuando la app encola una acción.",
+      details: [
+        "Ejemplos de acciones: enviar una campaña o refrescar los datos de un cliente.",
+        "Limita la concurrencia por cliente para repartir las cuotas compartidas.",
+      ],
+    }),
+    service({
+      id: "operation-app",
+      x: 290,
+      y: 500,
+      width: 230,
+      logos: [logo("cloud-run")],
+      title: "App de operación",
+      subtitle: "Cloud Run · compartida",
+      description:
+        "La app que usan los equipos para operar. Es un servicio separado del panel y compartido por todos los clientes. Al elegir un cliente, toma los datos de su dataset.",
+      details: [
+        "Tiene permiso de lectura sobre todos los datasets, pero una capa única de acceso a datos exige el cliente seleccionado y valida la membresía antes de cada consulta.",
+        "No lee tokens ni llama a las plataformas: encola acciones para que las ejecute el worker del cliente.",
+        "Lee la configuración y las membresías de Firestore, sin poder modificarlas.",
+        "Detrás de un Load Balancer HTTPS con Cloud Armor e IAP con login de Google.",
+      ],
+    }),
+    service({
+      id: "brief-module",
+      x: 290,
+      y: 610,
+      width: 230,
+      icon: DocumentTextIcon,
+      title: "Módulo de briefs",
+      subtitle: "Carga de briefs a implementar",
+      description:
+        "Módulo propio de la app donde los equipos cargan los briefs a implementar. Reemplaza la dependencia del OSS de cada cliente.",
+    }),
+    service({
+      id: "app-database",
+      x: 580,
+      y: 630,
+      width: 210,
+      logos: [logo("cloud-sql")],
+      title: "Datos operativos",
+      subtitle: "Briefs, campañas, alertas",
+      description:
+        "Base de la app MediaLab OS con el estado operativo que la app lee y escribe al instante. Es compartida y separa los datos por cliente.",
+      details: [
+        "Briefs cargados y sus documentos procesados, que se usan para implementar las campañas.",
+        "Campañas en curso y su configuración de envío.",
+        "Alertas y su estado.",
+        "Actividades, ejecuciones de los workers y tabla de uso.",
+      ],
     }),
     service({
       id: "client-sa",
-      x: 830,
-      y: 60,
+      x: 900,
+      y: 150,
       width: 200,
       logos: [logo("iam")],
-      title: "sa-client-<id>",
-      subtitle: "Service account",
-      monospaceTitle: true,
+      title: "Cuenta de servicio",
+      subtitle: "Identidad del cliente",
       description:
-        "Identidad del cliente. Solo tiene permisos sobre el dataset, el bucket y los secretos de ese cliente.",
+        "Identidad del cliente. Es la única que puede leer los tokens del cliente y escribir en su dataset y su bucket.",
     }),
     service({
       id: "client-worker",
-      x: 830,
-      y: 250,
+      x: 900,
+      y: 320,
       width: 200,
       logos: [logo("cloud-run")],
-      title: "worker-client-<id>",
+      title: "Worker del cliente",
       subtitle: "Cloud Run Job",
-      monospaceTitle: true,
       description:
-        "Un job por cliente, todos con la misma imagen. Corre con la SA de su cliente, así que solo accede a sus datos y tokens.",
+        "Es lo único que toca las plataformas y los tokens del cliente. Corre con la cuenta de servicio de su cliente.",
       details: [
-        "Hay uno por cliente para atribuir el costo con el label client_id.",
+        "Extrae los datos de performance de las plataformas.",
+        "Envía las campañas que encola la app.",
+        "Registra ejecuciones y uso en el Cloud SQL de la app.",
+        "Hay uno por cliente, con la misma imagen, para atribuir el costo con la etiqueta del cliente.",
       ],
     }),
     service({
       id: "client-dataset",
-      x: 1070,
-      y: 60,
+      x: 1140,
+      y: 50,
       logos: [logo("bigquery")],
-      title: "client_<id>",
-      subtitle: "Dataset de BigQuery",
-      monospaceTitle: true,
-      description: "Dataset de BigQuery con los datos de un solo cliente.",
+      title: "Performance e historial",
+      subtitle: "BigQuery · métricas y series",
+      description:
+        "Dataset de BigQuery con los datos de análisis de un solo cliente: volumen e historia. Escribe solo el worker del cliente; la app lo lee cuando el usuario elige ese cliente.",
+      details: [
+        "Métricas de performance que los workers extraen de las plataformas, por día y por campaña, grupo y anuncio.",
+        "Datos crudos de cada extracción, para reprocesar o auditar.",
+        "Series históricas para comparar contra el plan, detectar desvíos y alimentar los análisis con LLM.",
+      ],
     }),
     service({
       id: "client-bucket",
-      x: 1070,
-      y: 170,
+      x: 1140,
+      y: 150,
       logos: [logo("cloud-storage")],
-      title: "<proyecto>-client-<id>",
-      subtitle: "Bucket con label client_id",
-      monospaceTitle: true,
+      title: "Archivos del cliente",
+      subtitle: "Bucket de Cloud Storage",
       description:
-        "Bucket de Cloud Storage del cliente. Lleva el label client_id para atribuir el costo.",
+        "Bucket de Cloud Storage del cliente. Lleva la etiqueta del cliente para atribuir el costo.",
     }),
     service({
       id: "client-secrets",
-      x: 1070,
-      y: 280,
+      x: 1140,
+      y: 250,
       logos: [logo("secret-manager")],
-      title: "client-<id>-<plataforma>",
+      title: "Tokens del cliente",
       subtitle: "Secret Manager",
-      monospaceTitle: true,
       description:
-        "Un secreto por plataforma con el refresh token del cliente. Solo lo puede leer la SA de ese cliente.",
+        "Un secreto por plataforma con el refresh token del cliente. Solo lo puede leer la cuenta de servicio de ese cliente.",
     }),
     service({
       id: "media-platforms",
-      x: 830,
-      y: 490,
+      x: 1430,
+      y: 300,
       width: 200,
+      height: 70,
       logos: MEDIA_PLATFORM_LOGOS,
       title: "Plataformas de medios",
       description:
-        "APIs de las plataformas de medios que consume el worker con los tokens del cliente.",
+        "APIs de las plataformas de medios. Solo las llama el worker, con los tokens del cliente: para extraer datos y para enviar campañas.",
+    }),
+    service({
+      id: "alert-evaluation",
+      x: 900,
+      y: 620,
+      logos: [logo("cloud-run")],
+      title: "Evaluación de alertas",
+      subtitle: "Cloud Run Job · por cliente",
+      description:
+        "Compara las campañas planificadas con las que están corriendo y detecta desvíos. Hay una por cliente y corre con la cuenta de servicio de ese cliente.",
+      details: [
+        "Lee las campañas activas del BigQuery del cliente y las planificadas de Cloud SQL.",
+        "Le pasa los datos a los modelos y recibe el resultado.",
+        "Guarda las alertas en Cloud SQL, donde la app las muestra en la plataforma del cliente.",
+        "Envía las alertas por Slack y Gmail a los canales que configuró el Client Manager.",
+        "Algunos procesos corren por calendario y otros a pedido.",
+      ],
+    }),
+    service({
+      id: "alert-models",
+      x: 1140,
+      y: 620,
+      logos: [logo("cloud-run"), logo("vertex-ai")],
+      title: "Modelos",
+      subtitle: "Cloud Run y Vertex AI",
+      description:
+        "Servicios de Cloud Run y modelos de Vertex AI que analizan los datos de cada evaluación. Son compartidos y no acceden a datos: reciben lo que tienen que analizar y devuelven el resultado.",
+      details: ["Su costo se reparte entre los clientes con la tabla de uso."],
+    }),
+    service({
+      id: "alert-notifications",
+      x: 1140,
+      y: 720,
+      logos: [logo("slack"), logo("gmail")],
+      title: "Notificaciones",
+      subtitle: "Slack y Gmail",
+      description: "Canales por los que llegan las alertas a los equipos de cada cliente.",
     }),
   ],
   edges: [
-    { id: "teams-login", source: "teams", from: "right", target: "login", to: "left" },
-    { id: "login-app", source: "login", from: "bottom", target: "web-app", to: "top" },
+    { id: "admins-provisioning", source: "admins", from: "right", target: "client-provisioning", to: "left" },
+    { id: "managers-settings", source: "client-managers", from: "right", target: "client-settings", to: "left" },
+    { id: "teams-operation", source: "teams", from: "right", target: "operation-app", to: "left" },
     {
-      id: "app-database",
-      source: "web-app",
-      from: "bottom",
-      target: "database",
-      to: "top",
-      direction: "two-way",
-    },
-    {
-      id: "app-provisioner",
-      source: "web-app",
-      from: "right-hi",
+      id: "provisioning-provisioner",
+      source: "client-provisioning",
+      from: "right",
       target: "provisioner",
       to: "left",
       label: "dispara",
     },
     {
-      id: "database-orchestrator",
-      source: "database",
+      id: "provisioning-settings",
+      source: "client-provisioning",
+      from: "bottom",
+      target: "client-settings",
+      to: "top",
+      label: "asigna Client Manager",
+    },
+    {
+      id: "settings-config",
+      source: "client-settings",
+      from: "bottom",
+      target: "control-config",
+      to: "top",
+      direction: "two-way",
+    },
+    {
+      id: "config-orchestrator",
+      source: "control-config",
       from: "right",
       target: "orchestrator",
+      to: "left",
+    },
+    {
+      id: "config-operation",
+      source: "control-config",
+      from: "bottom-left",
+      target: "operation-app",
+      to: "top-left",
+      label: "solo lectura",
+    },
+    {
+      id: "operation-orchestrator",
+      source: "operation-app",
+      from: "top-right",
+      target: "orchestrator",
       to: "bottom",
-      label: "configuración",
+      label: "encola acciones",
+    },
+    {
+      id: "operation-briefs",
+      source: "operation-app",
+      from: "bottom",
+      target: "brief-module",
+      to: "top",
+      direction: "two-way",
+    },
+    {
+      id: "operation-database",
+      source: "operation-app",
+      from: "bottom-right",
+      target: "app-database",
+      to: "top",
+      direction: "two-way",
+    },
+    {
+      id: "briefs-database",
+      source: "brief-module",
+      from: "right",
+      target: "app-database",
+      to: "left",
+      label: "briefs",
+    },
+    {
+      id: "operation-dataset",
+      source: "operation-app",
+      from: "right",
+      target: "client-resources",
+      to: "bottom-left",
+      label: "lee el dataset del cliente elegido",
     },
     {
       id: "provisioner-resources",
@@ -330,6 +551,7 @@ const architecture: FlowDiagramSpec = {
       target: "client-resources",
       to: "left",
       label: "crea recursos",
+      stepPosition: 0.75,
     },
     {
       id: "orchestrator-worker",
@@ -340,6 +562,47 @@ const architecture: FlowDiagramSpec = {
       label: "ejecuta",
     },
     {
+      id: "orchestrator-alerts",
+      source: "orchestrator",
+      from: "right-lo",
+      target: "alert-evaluation",
+      to: "left-hi",
+      stepPosition: 0.375,
+    },
+    {
+      id: "alerts-dataset",
+      source: "alert-evaluation",
+      from: "top-right",
+      target: "client-resources",
+      to: "bottom-right",
+      label: "campañas activas",
+      stepPosition: 0.75,
+    },
+    {
+      id: "alerts-database",
+      source: "alert-evaluation",
+      from: "left-lo",
+      target: "app-database",
+      to: "right",
+      direction: "two-way",
+      label: "plan y alertas",
+    },
+    {
+      id: "alerts-models",
+      source: "alert-evaluation",
+      from: "right",
+      target: "alert-models",
+      to: "left",
+      direction: "two-way",
+    },
+    {
+      id: "alerts-notifications",
+      source: "alert-evaluation",
+      from: "bottom",
+      target: "alert-notifications",
+      to: "left",
+    },
+    {
       id: "worker-sa",
       source: "client-worker",
       from: "top",
@@ -347,16 +610,17 @@ const architecture: FlowDiagramSpec = {
       to: "bottom",
       label: "corre con",
     },
-    { id: "sa-dataset", source: "client-sa", from: "right", target: "client-dataset", to: "left" },
-    { id: "sa-bucket", source: "client-sa", from: "right-lo", target: "client-bucket", to: "left" },
+    { id: "sa-dataset", source: "client-sa", from: "right-hi", target: "client-dataset", to: "left" },
+    { id: "sa-bucket", source: "client-sa", from: "right", target: "client-bucket", to: "left" },
     { id: "sa-secrets", source: "client-sa", from: "right-lo", target: "client-secrets", to: "left" },
     {
       id: "worker-platforms",
       source: "client-worker",
-      from: "bottom",
+      from: "right-hi",
       target: "media-platforms",
-      to: "top",
+      to: "left",
       direction: "two-way",
+      label: "extrae y envía campañas",
     },
   ],
 };
@@ -366,12 +630,14 @@ const provisioning: FlowDiagramSpec = {
     service({
       id: "admin",
       x: 0,
-      y: 100,
-      width: 180,
+      y: 94,
+      width: 190,
+      height: ACTOR_HEIGHT,
       icon: UserIcon,
       title: "Admin de plataforma",
-      subtitle: "Crea el cliente",
-      description: "Un admin crea el cliente desde el panel.",
+      subtitle: "Perfil técnico",
+      roleTone: "admin",
+      description: "Un admin de plataforma, con perfil técnico, crea el cliente desde el panel.",
     }),
     service({
       id: "admin-panel",
@@ -379,10 +645,10 @@ const provisioning: FlowDiagramSpec = {
       y: 100,
       width: 200,
       logos: [logo("cloud-run")],
-      title: "Panel admin",
-      subtitle: "Cliente en provisioning",
+      title: "Alta de clientes",
+      subtitle: "Panel · solo admins",
       description:
-        "El cliente se guarda en Cloud SQL en estado provisioning y la app encola el pedido de alta.",
+        "El cliente se guarda en Firestore como «En creación» y el panel encola el pedido de alta.",
     }),
     service({
       id: "request-queue",
@@ -402,11 +668,11 @@ const provisioning: FlowDiagramSpec = {
       width: 220,
       logos: [logo("cloud-build"), logo("terraform")],
       title: "Provisioner",
-      subtitle: "Crea los recursos del cliente",
+      subtitle: "Crea los recursos",
       description:
         "Crea de forma automatizada los recursos del cliente (utilizando, por ejemplo, Terraform). Se puede reintentar sin duplicar nada.",
       details: [
-        "Su SA puede crear SAs y asignar permisos; por eso está separada de la SA de la app.",
+        "Su cuenta de servicio puede crear otras cuentas y asignar permisos; por eso está separada de la cuenta de la app.",
         "Fase inicial: el panel abre un pedido de cambio en el repositorio y la creación corre cuando se aprueba. Después se automatiza del todo.",
         "La baja de un cliente usa la misma automatización para eliminar sus recursos.",
       ],
@@ -414,8 +680,9 @@ const provisioning: FlowDiagramSpec = {
     service({
       id: "client-resources",
       x: 1040,
-      y: 100,
+      y: 91,
       width: 230,
+      height: 70,
       logos: CLIENT_RESOURCE_LOGOS,
       title: "Recursos del cliente",
       description:
@@ -437,18 +704,18 @@ const provisioning: FlowDiagramSpec = {
       x: 1040,
       y: 240,
       width: 230,
-      logos: [logo("cloud-sql")],
-      title: "Resultado en Cloud SQL",
+      logos: [logo("firestore")],
+      title: "Resultado en Firestore",
       subtitle: "Nombres de los recursos creados",
       description:
-        "Los datos de los recursos creados se guardan en la base y el cliente pasa a active.",
+        "Los datos de los recursos creados se guardan en Firestore y el cliente pasa a «Activo».",
     }),
     status({
       id: "status-provisioning",
       x: 250,
       y: 250,
       status: "provisioning",
-      title: "provisioning",
+      title: "En creación",
       description: "Estado inicial del cliente mientras corre el provisioner.",
     }),
     status({
@@ -456,17 +723,40 @@ const provisioning: FlowDiagramSpec = {
       x: 510,
       y: 250,
       status: "error",
-      title: "error",
+      title: "Con error",
       description:
-        "Si la creación falla, el cliente queda en error y se puede reintentar desde el panel.",
+        "Si la creación falla, el cliente queda «Con error» y se puede reintentar desde el panel.",
     }),
     status({
       id: "status-active",
       x: 1065,
       y: 370,
       status: "active",
-      title: "active",
+      title: "Activo",
       description: "El cliente tiene sus recursos creados y ya puede operar.",
+    }),
+    service({
+      id: "manager-assignment",
+      x: 760,
+      y: 362,
+      width: 220,
+      icon: UserPlusIcon,
+      title: "Asigna Client Manager",
+      subtitle: "Lo hace el admin",
+      description: "Con el cliente activo, el admin le asigna un Client Manager.",
+    }),
+    service({
+      id: "client-manager",
+      x: 470,
+      y: 356,
+      width: 220,
+      height: ACTOR_HEIGHT,
+      icon: UserIcon,
+      title: "Client Manager",
+      subtitle: "Configura el cliente",
+      roleTone: "client-manager",
+      description:
+        "Desde acá el cliente queda en manos del Client Manager: define quién tiene acceso, la configuración general y conecta las cuentas de las plataformas.",
     }),
   ],
   edges: [
@@ -527,6 +817,20 @@ const provisioning: FlowDiagramSpec = {
       to: "bottom",
       label: "reintento",
     },
+    {
+      id: "active-assignment",
+      source: "status-active",
+      from: "left",
+      target: "manager-assignment",
+      to: "right",
+    },
+    {
+      id: "assignment-manager",
+      source: "manager-assignment",
+      from: "left",
+      target: "client-manager",
+      to: "right",
+    },
   ],
 };
 
@@ -546,10 +850,10 @@ const tokens: FlowDiagramSpec = {
       id: "connection-metadata",
       x: 270,
       y: 0,
-      logos: [logo("cloud-sql")],
+      logos: [logo("firestore")],
       title: "Metadata de conexiones",
-      subtitle: "Cloud SQL",
-      description: "En la base solo se guarda metadata, nunca el token.",
+      subtitle: "Firestore",
+      description: "En Firestore solo se guarda metadata, nunca el token.",
       details: [
         "Cuentas conectadas.",
         "Quién las conectó y cuándo.",
@@ -559,18 +863,20 @@ const tokens: FlowDiagramSpec = {
     service({
       id: "client-user",
       x: 0,
-      y: 140,
+      y: 134,
+      height: ACTOR_HEIGHT,
       icon: UserIcon,
-      title: "Usuario con membresía",
-      subtitle: "Equipo de Monks",
-      description: "Una persona del equipo con membresía en el cliente inicia la conexión desde el panel.",
+      title: "Client Manager",
+      subtitle: "Conecta las cuentas",
+      roleTone: "client-manager",
+      description: "El Client Manager del cliente conecta las cuentas de las plataformas desde el panel.",
     }),
     service({
       id: "connect-panel",
       x: 270,
       y: 140,
       logos: [logo("cloud-run")],
-      title: "Panel",
+      title: "Panel de configuración",
       subtitle: "Conectar Google Ads",
       description:
         "El panel inicia el flujo OAuth con la plataforma y recibe el refresh token del cliente.",
@@ -578,32 +884,31 @@ const tokens: FlowDiagramSpec = {
     service({
       id: "media-platforms",
       x: 580,
-      y: 140,
+      y: 131,
+      height: 70,
       logos: MEDIA_PLATFORM_LOGOS,
       title: "Plataformas de medios",
       subtitle: "OAuth y APIs",
       description:
-        "El usuario autoriza el acceso en la plataforma. Después, el worker usa esas credenciales para llamar a las APIs.",
+        "El Client Manager autoriza el acceso en la plataforma. Después, el worker usa esas credenciales para llamar a las APIs.",
     }),
     service({
       id: "client-secret",
       x: 270,
       y: 280,
       logos: [logo("secret-manager")],
-      title: "client-<id>-<plataforma>",
-      subtitle: "Refresh token del cliente",
-      monospaceTitle: true,
+      title: "Tokens del cliente",
+      subtitle: "Secret Manager",
       description:
-        "El refresh token se guarda en el secreto del cliente. Solo lo puede leer la SA de ese cliente.",
+        "El refresh token se guarda en el secreto del cliente. Solo lo puede leer la cuenta de servicio de ese cliente.",
     }),
     service({
       id: "client-worker",
       x: 580,
       y: 280,
       logos: [logo("cloud-run")],
-      title: "worker-client-<id>",
-      subtitle: "Corre con sa-client-<id>",
-      monospaceTitle: true,
+      title: "Worker del cliente",
+      subtitle: "Con la cuenta del cliente",
       description:
         "El worker combina las credenciales de la plataforma con el token del cliente para operar sus cuentas.",
     }),
@@ -612,7 +917,7 @@ const tokens: FlowDiagramSpec = {
       x: 580,
       y: 420,
       logos: [logo("secret-manager")],
-      title: "Credenciales de plataforma",
+      title: "Credenciales de Monks",
       subtitle: "Secretos compartidos",
       description:
         "Credenciales de Monks ante cada plataforma, compartidas por todos los clientes.",
@@ -660,7 +965,7 @@ const tokens: FlowDiagramSpec = {
       from: "right",
       target: "client-worker",
       to: "left",
-      label: "solo su SA",
+      label: "solo su cuenta",
     },
     {
       id: "credentials-worker",
@@ -683,10 +988,36 @@ const tokens: FlowDiagramSpec = {
 const permissions: FlowDiagramSpec = {
   nodes: [
     service({
-      id: "user",
+      id: "admins",
       x: 0,
       y: 20,
-      width: 200,
+      width: 220,
+      height: ACTOR_HEIGHT,
+      icon: UserIcon,
+      title: "Admins de plataforma",
+      subtitle: "Perfil técnico · global",
+      roleTone: "admin",
+      description:
+        "Rol técnico, de desarrollo. Dan de alta y de baja a los clientes y asignan un Client Manager a cada uno. Es un rol global: no pasa por membresías.",
+    }),
+    service({
+      id: "client-managers",
+      x: 0,
+      y: 170,
+      width: 220,
+      height: ACTOR_HEIGHT,
+      icon: UserIcon,
+      title: "Client Managers",
+      subtitle: "Por cliente",
+      roleTone: "client-manager",
+      description:
+        "Gestionan las membresías de su cliente: quién tiene acceso y con qué rol. También la configuración general y la conexión de las cuentas.",
+    }),
+    service({
+      id: "user",
+      x: 0,
+      y: 300,
+      width: 220,
       icon: UserIcon,
       title: "Usuario",
       subtitle: "Cuenta de Google",
@@ -695,64 +1026,84 @@ const permissions: FlowDiagramSpec = {
     service({
       id: "google-group",
       x: 0,
-      y: 140,
-      width: 200,
+      y: 400,
+      width: 220,
       logos: [logo("google")],
       title: "Grupo de Google",
-      subtitle: "equipo-cliente-x@",
+      subtitle: "Un grupo por equipo",
       description:
         "Las membresías se pueden mapear a grupos de Google, así el alta y la baja de personas se manejan en el grupo.",
     }),
     {
       kind: "membership",
       id: "membership",
-      x: 280,
-      y: 30,
+      x: 330,
+      y: 250,
       width: 300,
-      height: 140,
+      height: 130,
       title: "Membresía",
       subtitle: "usuario · cliente · rol",
-      pills: ROLE_NAMES,
+      pills: MEMBERSHIP_ROLE_NAMES,
       description:
-        "Une un usuario con un cliente y un rol. Un usuario puede tener membresías en varios clientes.",
+        "Une un usuario con un cliente y un rol. Un usuario puede tener membresías en varios clientes. Se guardan en Firestore, en el plano de control.",
     },
     service({
       id: "client",
-      x: 660,
-      y: 40,
+      x: 760,
+      y: 26,
       width: 200,
       icon: BuildingOffice2Icon,
       title: "Cliente",
       subtitle: "Uno o varios por equipo",
-      description: "Cliente de Monks dado de alta en la plataforma.",
+      description: "Cliente de Monks desplegado en la plataforma.",
     }),
     service({
       id: "client-filter",
-      x: 280,
-      y: 260,
+      x: 330,
+      y: 450,
       width: 300,
       icon: FunnelIcon,
       title: "Filtro por cliente",
-      subtitle: "Middleware único o RLS de Postgres",
+      subtitle: "Capa única de acceso a datos",
       description:
-        "Toda consulta se filtra por los clientes del usuario, en un middleware único o con Row Level Security de Postgres.",
+        "El usuario elige el cliente para el que opera. Una capa única de acceso a datos valida su membresía en Firestore y solo consulta el dataset y las filas de ese cliente.",
+      details: [
+        "En Cloud SQL, como segunda barrera, la capa le pasa a Postgres el cliente seleccionado y Row Level Security filtra por él.",
+        "En BigQuery, la app tiene lectura dataset por dataset y la capa elige el dataset del cliente seleccionado.",
+      ],
     }),
     service({
       id: "audit-log",
-      x: 660,
-      y: 260,
+      x: 720,
+      y: 450,
       width: 200,
       icon: ClipboardDocumentListIcon,
       title: "Audit log",
-      subtitle: "Permisos, tokens, configuración",
+      subtitle: "Registro de cambios",
       description:
-        "Registra los cambios de permisos, de tokens y de configuración: quién, qué y cuándo.",
+        "Registra los cambios de permisos, de tokens y de configuración: quién, qué y cuándo. Se guarda en Firestore.",
     }),
   ],
   edges: [
+    {
+      id: "admins-client",
+      source: "admins",
+      from: "right",
+      target: "client",
+      to: "left",
+      label: "alta y asigna Client Manager",
+    },
+    {
+      id: "managers-membership",
+      source: "client-managers",
+      from: "right",
+      target: "membership",
+      to: "top",
+      label: "gestiona",
+    },
     { id: "user-membership", source: "user", from: "right", target: "membership", to: "left-hi" },
     { id: "group-membership", source: "google-group", from: "right", target: "membership", to: "left-lo" },
-    { id: "membership-client", source: "membership", from: "right-hi", target: "client", to: "left" },
+    { id: "membership-client", source: "membership", from: "right-hi", target: "client", to: "bottom" },
     {
       id: "membership-filter",
       source: "membership",
@@ -781,9 +1132,9 @@ const cost: FlowDiagramSpec = {
       width: 230,
       logos: [logo("cloud-run")],
       title: "Cloud Run Job del cliente",
-      subtitle: "label client_id",
+      subtitle: "Etiquetado por cliente",
       description:
-        "El job de cada cliente lleva el label client_id y el billing export agrupa su costo.",
+        "El job de cada cliente lleva la etiqueta del cliente y el billing export agrupa su costo.",
     }),
     service({
       id: "bigquery-cost",
@@ -792,10 +1143,10 @@ const cost: FlowDiagramSpec = {
       width: 230,
       logos: [logo("bigquery")],
       title: "Jobs de BigQuery",
-      subtitle: "label client_id",
+      subtitle: "Etiquetado por cliente",
       description:
-        "Los jobs llevan el label client_id. Se miden con el billing export y con INFORMATION_SCHEMA.JOBS.",
-      details: ["Con reservas de slots, se prorratea por total_slot_ms."],
+        "Los jobs llevan la etiqueta del cliente. Se miden con el billing export y con las vistas de uso de BigQuery.",
+      details: ["Con capacidad reservada, se prorratea según el tiempo de procesamiento que usó cada cliente."],
     }),
     service({
       id: "storage-cost",
@@ -806,7 +1157,7 @@ const cost: FlowDiagramSpec = {
       title: "Storage",
       subtitle: "Dataset y bucket del cliente",
       description:
-        "INFORMATION_SCHEMA.TABLE_STORAGE por dataset, y buckets con label client_id.",
+        "El almacenamiento de cada dataset sale de las vistas de uso de BigQuery; los buckets llevan la etiqueta del cliente.",
     }),
     service({
       id: "llm-cost",
@@ -822,13 +1173,14 @@ const cost: FlowDiagramSpec = {
     service({
       id: "shared-cost",
       x: 0,
-      y: 400,
+      y: 391,
       width: 230,
-      logos: [logo("cloud-run"), logo("cloud-sql"), logo("cloud-scheduler")],
+      height: 70,
+      logos: [logo("cloud-run"), logo("firestore"), logo("cloud-sql"), logo("cloud-scheduler")],
       title: "Compartido",
-      subtitle: "App, Cloud SQL, orquestador",
+      subtitle: "Panel, app, bases, orquestador",
       description:
-        "El costo fijo del plano de control se prorratea entre los clientes según la tabla de uso.",
+        "El costo de lo compartido (los dos servicios de Cloud Run, los modelos de alertas, Firestore, Cloud SQL y el orquestador) se prorratea entre los clientes según la tabla de uso.",
     }),
     service({
       id: "billing-export",
@@ -837,8 +1189,8 @@ const cost: FlowDiagramSpec = {
       width: 230,
       logos: [logo("billing")],
       title: "Billing export",
-      subtitle: "Agrupado por client_id",
-      description: "Export de facturación a BigQuery, agrupado por el label client_id.",
+      subtitle: "Agrupado por cliente",
+      description: "Export de facturación a BigQuery, agrupado por la etiqueta del cliente.",
     }),
     service({
       id: "information-schema",
@@ -846,9 +1198,8 @@ const cost: FlowDiagramSpec = {
       y: 200,
       width: 230,
       logos: [logo("bigquery")],
-      title: "INFORMATION_SCHEMA",
-      subtitle: "JOBS y TABLE_STORAGE",
-      monospaceTitle: true,
+      title: "Uso de BigQuery",
+      subtitle: "Consultas y almacenamiento",
       description: "Vistas de BigQuery con el uso de slots y el storage por dataset.",
     }),
     service({
@@ -858,9 +1209,9 @@ const cost: FlowDiagramSpec = {
       width: 230,
       logos: [logo("cloud-sql")],
       title: "Tabla de uso",
-      subtitle: "Ejecuciones y tokens de LLM",
+      subtitle: "Cloud SQL de la app",
       description:
-        "Tabla propia con el uso de cada cliente. Sirve para el costo de LLMs y para prorratear lo compartido.",
+        "Tabla propia en el Cloud SQL de la app con las ejecuciones y los tokens de LLM de cada cliente. Sirve para el costo de LLMs y para prorratear lo compartido.",
     }),
     service({
       id: "cost-panel",
@@ -946,7 +1297,7 @@ const releases: FlowDiagramSpec = {
       width: 230,
       icon: BuildingOffice2Icon,
       title: "Todos los clientes",
-      subtitle: "client_a · client_b · … client_n",
+      subtitle: "Cliente A · Cliente B · …",
       description: "Todos los clientes quedan siempre en la misma versión.",
     }),
   ],
