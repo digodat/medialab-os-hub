@@ -154,7 +154,7 @@ const architecture: FlowDiagramSpec = {
       y: 0,
       width: 500,
       height: 420,
-      title: "Recursos por cliente · módulo client",
+      title: "Recursos por cliente · automatizados",
       stacked: true,
     },
     service({
@@ -207,11 +207,10 @@ const architecture: FlowDiagramSpec = {
       id: "provisioner",
       x: 490,
       y: 60,
-      logos: [logo("cloud-build"), logo("terraform")],
+      logos: [logo("cloud-build")],
       title: "Provisioner",
-      subtitle: "Cloud Build + Terraform",
-      description:
-        "Corre terraform apply del módulo client para crear los recursos de cada cliente.",
+      subtitle: "Automatización de recursos",
+      description: "Crea de forma automatizada los recursos de cada cliente.",
       details: [
         "Usa una SA separada de la app, porque puede crear SAs y asignar permisos.",
         "La app solo dispara el pipeline.",
@@ -330,7 +329,7 @@ const architecture: FlowDiagramSpec = {
       from: "right",
       target: "client-resources",
       to: "left",
-      label: "terraform apply",
+      label: "crea recursos",
     },
     {
       id: "orchestrator-worker",
@@ -403,13 +402,13 @@ const provisioning: FlowDiagramSpec = {
       width: 220,
       logos: [logo("cloud-build"), logo("terraform")],
       title: "Provisioner",
-      subtitle: "terraform apply · módulo client",
+      subtitle: "Crea los recursos del cliente",
       description:
-        "Corre terraform apply del módulo client. El apply es idempotente, así que se puede reintentar sin efectos duplicados.",
+        "Crea de forma automatizada los recursos del cliente (utilizando, por ejemplo, Terraform). Se puede reintentar sin duplicar nada.",
       details: [
         "Su SA puede crear SAs y asignar permisos; por eso está separada de la SA de la app.",
-        "Fase inicial: el panel abre un PR que agrega el cliente a clients.tfvars y el CI aplica Terraform al mergear.",
-        "La baja de un cliente es un terraform destroy del módulo.",
+        "Fase inicial: el panel abre un pedido de cambio en el repositorio y la creación corre cuando se aprueba. Después se automatiza del todo.",
+        "La baja de un cliente usa la misma automatización para eliminar sus recursos.",
       ],
     }),
     service({
@@ -423,15 +422,15 @@ const provisioning: FlowDiagramSpec = {
         "Dataset, bucket, service account, secretos y Cloud Run Job del cliente, todos en el mismo proyecto de GCP.",
     }),
     service({
-      id: "terraform-state",
+      id: "resources-registry",
       x: 760,
       y: 240,
       width: 220,
       logos: [logo("cloud-storage")],
-      title: "Terraform state",
-      subtitle: "GCS · prefijo por cliente",
+      title: "Registro de recursos",
+      subtitle: "GCS · separado por cliente",
       description:
-        "El state vive en un bucket de GCS con un prefijo por cliente, así cada apply solo toca los recursos de ese cliente.",
+        "La automatización guarda qué creó para cada cliente en un bucket de GCS, separado por cliente, así cada alta solo toca los recursos de ese cliente.",
     }),
     service({
       id: "provisioning-outputs",
@@ -439,10 +438,10 @@ const provisioning: FlowDiagramSpec = {
       y: 240,
       width: 230,
       logos: [logo("cloud-sql")],
-      title: "Outputs en Cloud SQL",
+      title: "Resultado en Cloud SQL",
       subtitle: "Nombres de los recursos creados",
       description:
-        "Los outputs de Terraform se guardan en la base y el cliente pasa a active.",
+        "Los datos de los recursos creados se guardan en la base y el cliente pasa a active.",
     }),
     status({
       id: "status-provisioning",
@@ -459,7 +458,7 @@ const provisioning: FlowDiagramSpec = {
       status: "error",
       title: "error",
       description:
-        "Si el apply falla, el cliente queda en error y se puede reintentar desde el panel.",
+        "Si la creación falla, el cliente queda en error y se puede reintentar desde el panel.",
     }),
     status({
       id: "status-active",
@@ -480,13 +479,13 @@ const provisioning: FlowDiagramSpec = {
       from: "right",
       target: "client-resources",
       to: "left",
-      label: "apply",
+      label: "crea",
     },
     {
       id: "provisioner-state",
       source: "provisioner",
       from: "bottom",
-      target: "terraform-state",
+      target: "resources-registry",
       to: "top",
       direction: "two-way",
     },
@@ -496,7 +495,7 @@ const provisioning: FlowDiagramSpec = {
       from: "right-lo",
       target: "provisioning-outputs",
       to: "left",
-      label: "outputs",
+      label: "resultado",
     },
     {
       id: "outputs-active",
@@ -919,15 +918,15 @@ const releases: FlowDiagramSpec = {
         "El código de la app y de los workers se despliega una sola vez para todos los clientes.",
     }),
     service({
-      id: "terraform-module",
+      id: "resources-update",
       x: 300,
       y: 120,
       width: 250,
-      logos: [logo("terraform")],
-      title: "Módulo Terraform client",
-      subtitle: "Versión propia · plan y apply",
+      logos: [logo("cloud-build")],
+      title: "Recursos de los clientes",
+      subtitle: "Actualización automatizada",
       description:
-        "El módulo tiene versión propia. En cada release, el CI corre plan y apply sobre todos los clientes.",
+        "En cada release se actualizan de forma automatizada los recursos de todos los clientes.",
     }),
     service({
       id: "dataset-migrations",
@@ -953,10 +952,10 @@ const releases: FlowDiagramSpec = {
   ],
   edges: [
     { id: "release-app", source: "release", from: "right-hi", target: "app-deploy", to: "left" },
-    { id: "release-module", source: "release", from: "right", target: "terraform-module", to: "left" },
+    { id: "release-module", source: "release", from: "right", target: "resources-update", to: "left" },
     { id: "release-migrations", source: "release", from: "right-lo", target: "dataset-migrations", to: "left" },
     { id: "app-clients", source: "app-deploy", from: "right", target: "all-clients", to: "left-hi" },
-    { id: "module-clients", source: "terraform-module", from: "right", target: "all-clients", to: "left" },
+    { id: "module-clients", source: "resources-update", from: "right", target: "all-clients", to: "left" },
     { id: "migrations-clients", source: "dataset-migrations", from: "right", target: "all-clients", to: "left-lo" },
   ],
 };

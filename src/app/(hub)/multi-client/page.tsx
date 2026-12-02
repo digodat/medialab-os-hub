@@ -1,4 +1,3 @@
-import Link from "next/link";
 import {
   BanknotesIcon,
   CircleStackIcon,
@@ -12,6 +11,7 @@ import {
 import type { ComponentType, ReactNode, SVGProps } from "react";
 
 import { FlowDiagramDynamic } from "@/components/multi-client/flow-diagram-dynamic";
+import { SectionAnchorLink } from "@/components/multi-client/section-anchor-link";
 
 export const metadata = {
   title: "Diseño multicliente — Medialab OS Hub",
@@ -71,7 +71,7 @@ const RISKS = [
   },
   {
     risk: "Cliente que exige su propio GCP",
-    mitigation: "El módulo Terraform recibe el proyecto destino como variable y se aplica ahí.",
+    mitigation: "La automatización recibe el proyecto destino como parámetro y crea los recursos ahí.",
   },
   {
     risk: "Desarrollo y pruebas sobre el mismo proyecto",
@@ -124,14 +124,14 @@ export default function MultiClientPage() {
       <div>
         <nav aria-label="Contenido de la sección" className="flex flex-wrap gap-2">
           {SECTIONS.map(({ id, label, Icon }) => (
-            <a
+            <SectionAnchorLink
               key={id}
-              href={`#${id}`}
+              targetId={id}
               className="inline-flex items-center gap-1.5 rounded-full border border-foreground/10 bg-white/50 px-3.5 py-1.5 text-sm font-semibold text-foreground/60 backdrop-blur-sm transition-colors hover:border-brand/40 hover:text-brand"
             >
               <Icon className="h-4 w-4" />
               {label}
-            </a>
+            </SectionAnchorLink>
           ))}
         </nav>
       </div>
@@ -140,18 +140,7 @@ export default function MultiClientPage() {
         id="modelo"
         Icon={Squares2X2Icon}
         title="Modelo"
-        intro={
-          <>
-            Una app compartida para todos los clientes y recursos por cliente creados con
-            Terraform, todo en un único proyecto de GCP. La personalización por cliente se hace
-            solo con configuración, nunca con forks de código ni de Terraform. El despliegue
-            productivo actual está en{" "}
-            <Link href="/architecture" className="text-brand underline underline-offset-4">
-              Arquitectura
-            </Link>
-            .
-          </>
-        }
+        intro="Una app compartida para todos los clientes y recursos propios de cada cliente creados de forma automatizada, todo en un único proyecto de GCP. La personalización por cliente se hace solo con configuración, nunca con versiones distintas del código."
       >
         <div className="grid grid-cols-4 gap-4">
           {MODEL_PROPERTIES.map((property) => (
@@ -174,7 +163,7 @@ export default function MultiClientPage() {
         id="arquitectura"
         Icon={CircleStackIcon}
         title="Arquitectura"
-        intro="Un plano de control compartido y un conjunto de recursos por cliente que sale del módulo Terraform client. Los workers corren con la service account de su cliente, así que solo acceden a los datos y tokens de ese cliente."
+        intro="Un plano de control compartido y un conjunto de recursos por cliente creados de forma automatizada. Los workers corren con la service account de su cliente, así que solo acceden a los datos y tokens de ese cliente."
       >
         <FlowDiagramDynamic diagramKey="architecture" />
       </SectionBlock>
@@ -183,7 +172,7 @@ export default function MultiClientPage() {
         id="alta"
         Icon={UserPlusIcon}
         title="Alta de clientes"
-        intro="El alta se hace desde el panel y termina con los recursos del cliente creados por Terraform. La baja es un terraform destroy del módulo."
+        intro="El alta se hace desde el panel. La creación de los recursos del cliente va a estar automatizada (utilizando, por ejemplo, Terraform). La baja usa la misma automatización para eliminarlos."
       >
         <FlowDiagramDynamic diagramKey="provisioning" />
       </SectionBlock>
@@ -254,7 +243,7 @@ export default function MultiClientPage() {
         id="versiones"
         Icon={RocketLaunchIcon}
         title="Versiones"
-        intro="Todos los clientes están siempre en la misma versión. Cada release despliega el código una vez y aplica Terraform y migraciones sobre todos los clientes."
+        intro="Todos los clientes están siempre en la misma versión. Cada release despliega el código una vez y actualiza los recursos y los datasets de todos los clientes de forma automatizada."
       >
         <FlowDiagramDynamic diagramKey="releases" />
       </SectionBlock>
