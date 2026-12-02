@@ -1,6 +1,6 @@
 export const MULTI_CLIENT_DIAGRAM_HEIGHTS = {
   architecture: 820,
-  provisioning: 440,
+  provisioning: 460,
   tokens: 500,
   permissions: 520,
   cost: 500,
