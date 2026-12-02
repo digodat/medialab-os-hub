@@ -7,6 +7,7 @@ import { prefetchArchitectureDiagramChunk } from "@/lib/architecture/prefetch-di
 const NAV_LINKS = [
   { href: "/", label: "Inicio" },
   { href: "/architecture", label: "Arquitectura" },
+  { href: "/multi-client", label: "Diseño multicliente" },
   { href: "/roadmap", label: "Hoja de Ruta" },
   { href: "/security", label: "Seguridad" },
   { href: "/knowledge", label: "Conocimiento" },
