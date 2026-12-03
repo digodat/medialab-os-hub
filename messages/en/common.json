@@ -4,7 +4,8 @@
     "description": "Media Ledger documentation hub"
   },
   "languageSwitcher": {
-    "label": "Language"
+    "label": "Language",
+    "loading": "Switching language"
   },
   "nav": {
     "home": "Home",
