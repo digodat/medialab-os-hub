@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { BrandWordmark } from "@/components/layout/brand-wordmark";
 import { prefetchArchitectureDiagramChunk } from "@/lib/architecture/prefetch-diagram-chunk";
 
 const NAV_LINKS = [
@@ -41,7 +42,7 @@ export function NavBar() {
         {brandSuffix ? (
           <span className="font-heading text-xl tracking-tighter text-foreground leading-none">
             <span className="opacity-85">
-              MEDIA<span className="italic">Lab</span> OS
+              <BrandWordmark />
             </span>
             <span className="opacity-[0.73]"> - {brandSuffix}</span>
           </span>
@@ -51,7 +52,7 @@ export function NavBar() {
             className="font-heading text-xl tracking-tighter text-foreground leading-none"
           >
             <span className="opacity-85">
-              MEDIA<span className="italic">Lab</span> OS
+              <BrandWordmark />
             </span>
           </Link>
         )}

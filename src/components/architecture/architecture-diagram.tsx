@@ -472,7 +472,7 @@ const NODES: Node[] = [
       subtitle: "Kubernetes",
       logo: "/logos/google-kubernetes-engine.svg",
       description:
-        "Google Kubernetes Engine (GKE): clúster de Kubernetes que aloja la UI de MediaLab OS.",
+        "Google Kubernetes Engine (GKE): clúster de Kubernetes que aloja la UI de Media Ledger.",
       rationaleTitle: "¿Por qué GKE?",
       rationale:
         "Decisión de negocio de Falabella para alinear la plataforma con su estándar operativo: la UI deja de correr en Cloud Run y pasa a GKE. El clúster, el despliegue y la operación están a cargo del equipo de infraestructura de Falabella; la aplicación mantiene la misma imagen Docker y lógica de negocio.",
@@ -509,7 +509,7 @@ const NODES: Node[] = [
       Icon: UserGroupIcon,
       iconOnly: true,
       description:
-        "Miembros del equipo que acceden a MediaLab OS desde el navegador. Aunque la herramienta es de uso interno, el tráfico entra por internet hacia el load balancer público.",
+        "Miembros del equipo que acceden a Media Ledger desde el navegador. Aunque la herramienta es de uso interno, el tráfico entra por internet hacia el load balancer público.",
     },
     style: boxStyle(44, 44, 14),
   },

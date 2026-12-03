@@ -28,7 +28,7 @@ export function EmailAlertMockup() {
           </span>
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold leading-tight text-foreground">
-              MediaLab OS
+              Media Ledger
               <span className="ml-1.5 font-normal text-foreground/40">
                 alertas@medialab-os.cl
               </span>
@@ -86,7 +86,7 @@ export function EmailAlertMockup() {
 
         {/* Footer */}
         <p className="mt-5 border-t border-foreground/10 pt-4 text-xs leading-relaxed text-foreground/40">
-          Mensaje automático de MediaLab OS. No responder.
+          Mensaje automático de Media Ledger. No responder.
         </p>
       </div>
     </div>

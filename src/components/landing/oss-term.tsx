@@ -82,7 +82,7 @@ export function OssTerm() {
                 que se ejecuten.
               </p>
               <p>
-                MediaLab OS toma esas estrategias ya aprobadas en OSS y se
+                La versión de Falabella de Media Ledger toma esas estrategias ya aprobadas en OSS y se
                 encarga de desplegarlas en Google Ads, Meta, TikTok y DV 360, en
                 los tres mercados, sin reconfigurar cada campaña a mano.
               </p>

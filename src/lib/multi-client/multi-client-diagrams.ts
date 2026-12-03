@@ -180,7 +180,7 @@ const architecture: FlowDiagramSpec = {
       y: 440,
       width: 550,
       height: 250,
-      title: "App MediaLab OS · equipos",
+      title: "App Media Ledger · equipos",
     },
     {
       kind: "group",
@@ -235,7 +235,7 @@ const architecture: FlowDiagramSpec = {
       subtitle: "Lead, operador o lectura",
       roleTone: "team",
       description:
-        "Los equipos internos entran directo a la app MediaLab OS, eligen el cliente para el que van a operar y solo ven sus datos. No acceden al plano de control.",
+        "Los equipos internos entran directo a la app Media Ledger, eligen el cliente para el que van a operar y solo ven sus datos. No acceden al plano de control.",
     }),
     service({
       id: "client-provisioning",
@@ -354,7 +354,7 @@ const architecture: FlowDiagramSpec = {
       title: "Datos operativos",
       subtitle: "Briefs, campañas, alertas",
       description:
-        "Base de la app MediaLab OS con el estado operativo que la app lee y escribe al instante. Es compartida y separa los datos por cliente.",
+        "Base de la app Media Ledger con el estado operativo que la app lee y escribe al instante. Es compartida y separa los datos por cliente.",
       details: [
         "Briefs cargados y sus documentos procesados, que se usan para implementar las campañas.",
         "Campañas en curso y su configuración de envío.",

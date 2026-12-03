@@ -16,8 +16,8 @@ const helveticaNowMonks = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Medialab OS Hub",
-  description: "Hub operativo de Medialab",
+  title: "Media Ledger Hub",
+  description: "Hub de documentación de Media Ledger",
 };
 
 export default function RootLayout({

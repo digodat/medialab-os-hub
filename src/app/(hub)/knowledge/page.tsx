@@ -10,7 +10,7 @@ import { EmailAlertMockup } from "@/components/knowledge/email-alert-mockup";
 import { TeamsAlertMockup } from "@/components/knowledge/teams-alert-mockup";
 
 export const metadata = {
-  title: "Conocimiento — Medialab OS Hub",
+  title: "Conocimiento — Media Ledger Hub",
 };
 
 type Person = { name: string; email: string; role: string; org: string };
@@ -69,7 +69,7 @@ export default function KnowledgePage() {
 
         <div className="space-y-6 pt-6">
           <p className="max-w-2xl text-base leading-relaxed text-foreground/65">
-            MediaLab OS centraliza resultados y alerta cuando detecta desvíos:
+            Media Ledger centraliza resultados y alerta cuando detecta desvíos:
             inactividad, subejecución de presupuesto o diferencias contra el
             plan. El aviso llega por Teams y por correo. Abajo, un ejemplo de
             alerta de inactividad en cada canal.

@@ -10,7 +10,7 @@ import type { ComponentType, ReactNode, SVGProps } from "react";
 import { SectionAnchorLink } from "@/components/multi-client/section-anchor-link";
 
 export const metadata = {
-  title: "Producto — Medialab OS Hub",
+  title: "Producto — Media Ledger Hub",
 };
 
 type HeroIcon = ComponentType<SVGProps<SVGSVGElement>>;
@@ -280,7 +280,7 @@ export default function ProductPage() {
     <div className="space-y-20 py-16">
       <div className="space-y-6">
         <p className="max-w-3xl text-base leading-relaxed text-foreground/65">
-          La versión de MediaLab OS para Monks parte del código actual y evoluciona por separado de
+          La versión de Media Ledger para Monks parte del código actual y evoluciona por separado de
           la versión de Falabella. Está pensada para cualquier cliente: no depende de una
           herramienta de planificación externa ni de convenciones propias de un cliente.
         </p>
