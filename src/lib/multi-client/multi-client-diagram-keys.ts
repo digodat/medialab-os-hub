@@ -5,7 +5,7 @@ export const MULTI_CLIENT_DIAGRAM_HEIGHTS = {
   delegation: 300,
   accessCheck: 360,
   cost: 760,
-  releases: 360,
+  releases: 500,
 } as const;
 
 export type MultiClientDiagramKey = keyof typeof MULTI_CLIENT_DIAGRAM_HEIGHTS;

@@ -375,7 +375,13 @@ export default function MultiClientPage() {
         id="versiones"
         Icon={RocketLaunchIcon}
         title="Versiones"
-        intro="Todos los clientes están siempre en la misma versión. Cada release despliega el código una vez y actualiza los recursos y los datasets de todos los clientes de forma automatizada."
+        intro="Todos los clientes están siempre en la misma versión. Cada versión nueva se prueba primero en staging y, si pasa, llega a producción en orden: primero las bases, después los servicios compartidos y por último los jobs de cada cliente."
+        technicalDetails={[
+          "El paso de staging a producción es automático cuando las pruebas pasan.",
+          "Las migraciones son compatibles hacia atrás, así el código anterior sigue funcionando durante el despliegue. No se revierten: se corrigen con una migración nueva.",
+          "Los servicios compartidos reciben tráfico de forma gradual. Los jobs de todos los clientes pasan a la nueva imagen a la vez.",
+          "Si algo falla, los servicios vuelven a su revisión anterior y los jobs a la imagen anterior.",
+        ]}
       >
         <FlowDiagramDynamic diagramKey="releases" />
       </SectionBlock>
