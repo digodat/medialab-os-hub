@@ -4,7 +4,7 @@ export const MULTI_CLIENT_DIAGRAM_HEIGHTS = {
   tokens: 500,
   delegation: 300,
   accessCheck: 360,
-  cost: 500,
+  cost: 760,
   releases: 360,
 } as const;
 

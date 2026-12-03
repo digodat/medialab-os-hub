@@ -13,6 +13,7 @@ import type { ComponentType, ReactNode, SVGProps } from "react";
 
 import { FlowDiagramDynamic } from "@/components/multi-client/flow-diagram-dynamic";
 import { SectionAnchorLink } from "@/components/multi-client/section-anchor-link";
+import { SectionInfoButton } from "@/components/multi-client/section-info-button";
 
 export const metadata = {
   title: "Diseño multicliente — Medialab OS Hub",
@@ -134,12 +135,14 @@ function SectionBlock({
   Icon,
   title,
   intro,
+  technicalDetails,
   children,
 }: {
   id: SectionId;
   Icon: HeroIcon;
   title: string;
   intro?: ReactNode;
+  technicalDetails?: string[];
   children: ReactNode;
 }) {
   return (
@@ -152,7 +155,12 @@ function SectionBlock({
           </h2>
         </div>
         {intro ? (
-          <p className="max-w-3xl text-base leading-relaxed text-foreground/65">{intro}</p>
+          <p className="max-w-3xl text-base leading-relaxed text-foreground/65">
+            {intro}
+            {technicalDetails?.length ? (
+              <SectionInfoButton title={`${title}: detalles técnicos`} details={technicalDetails} />
+            ) : null}
+          </p>
         ) : null}
       </div>
       {children}
@@ -283,7 +291,15 @@ export default function MultiClientPage() {
         id="costos"
         Icon={BanknotesIcon}
         title="Costo por cliente"
-        intro="Todo recurso o job lleva una etiqueta con el cliente al que pertenece, garantizada por un helper único y un check en CI. El panel muestra el costo directo más la parte prorrateada, por cliente y por mes."
+        intro="El costo de cada cliente se calcula todos los días: lo que es solo suyo, más su parte de lo que se comparte. Los admins y los Client Managers lo ven en el panel y reciben un resumen por mail cada mes."
+        technicalDetails={[
+          "Todo recurso o job de un cliente lleva su etiqueta, puesta por un helper único y controlada por un check en CI que bloquea el merge si falta.",
+          "La etiqueta va en la plantilla de los Cloud Run Jobs, en cada consulta de BigQuery al lanzarla, en el dataset, en el bucket y en cada pedido a Gemini. Las etiquetas no son retroactivas.",
+          "La facturación se exporta a BigQuery con la exportación detallada, que trae el costo por recurso.",
+          "Si BigQuery usa capacidad reservada, el costo de las consultas se reparte por el tiempo de procesamiento de cada cliente.",
+          "Lo compartido se reparte con el uso que registran la app y los modelos; lo que no tiene dueño queda como no atribuido.",
+          "Cada día se concilia contra el total de la factura, y el mes se cierra unos días después de terminar.",
+        ]}
       >
         <FlowDiagramDynamic diagramKey="cost" />
       </SectionBlock>
