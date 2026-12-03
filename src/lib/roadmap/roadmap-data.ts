@@ -3,15 +3,16 @@
 // The chart is a month-grouped, week-granular Gantt: each epic is a horizontal
 // bar placed on a week grid. Week indices are 0-based and relative to the
 // timeline start (TIMELINE_START). Each month is a fixed block of
-// WEEKS_PER_MONTH weeks. With the current config (Jun–Dic 2026, 7 months × 4
-// weeks = 28 weeks):
-//   0-3   -> Jun '26 (S1-S4)
-//   4-7   -> Jul '26
-//   8-11  -> Ago '26
-//   12-15 -> Sep '26
-//   16-19 -> Oct '26
-//   20-23 -> Nov '26
-//   24-27 -> Dic '26
+// WEEKS_PER_MONTH weeks. With the current config (Ene–Ago 2027, 8 months × 4
+// weeks = 32 weeks):
+//   0-3   -> Ene '27 (S1-S4)
+//   4-7   -> Feb '27
+//   8-11  -> Mar '27
+//   12-15 -> Abr '27
+//   16-19 -> May '27
+//   20-23 -> Jun '27
+//   24-27 -> Jul '27
+//   28-31 -> Ago '27
 
 export type RoadmapStatus = "planned" | "in-progress" | "done";
 
@@ -43,7 +44,7 @@ export type RoadmapEpic = {
   // "DEPENDENCIES" section in the ROADMAP_EPICS guide below for the rules.
   dependsOn?: string[];
   // Optional owner of the epic, rendered as a circular initial badge on the bar
-  // and as a "Owner:" pill in the dialog (e.g. "Falabella").
+  // and as a "Owner:" pill in the dialog (e.g. "Monks").
   owner?: string;
 };
 
@@ -76,11 +77,11 @@ export type RoadmapGroup = {
   name: string;
 };
 
-// Timeline starts at June 2026 (month index 5, 0-based) and spans 7 months
-// (Jun–Dic 2026). Each month is split into WEEKS_PER_MONTH equal week columns
+// Timeline starts at January 2027 (month index 0, 0-based) and spans 8 months
+// (Ene–Ago 2027), the Monks version plan. Each month is split into WEEKS_PER_MONTH equal week columns
 // so bars can be placed at weekly granularity while the header stays month-based.
-export const TIMELINE_START = { year: 2026, month: 5 } as const;
-export const TIMELINE_MONTHS = 7;
+export const TIMELINE_START = { year: 2027, month: 0 } as const;
+export const TIMELINE_MONTHS = 8;
 export const WEEKS_PER_MONTH = 4;
 
 const MONTH_ABBR = [
@@ -100,9 +101,8 @@ const MONTH_ABBR = [
 
 export const ROADMAP_GROUPS: RoadmapGroup[] = [
   { id: "infra", name: "Infraestructura" },
-  { id: "seguridad", name: "Seguridad" },
-  { id: "datos", name: "Migración de datos" },
-  { id: "app", name: "Aplicación" },
+  { id: "producto", name: "Producto" },
+  { id: "multicliente", name: "Multicliente" },
 ];
 
 // =============================================================================
@@ -130,7 +130,7 @@ export const ROADMAP_GROUPS: RoadmapGroup[] = [
 //     status: "planned",         // "planned" | "in-progress" | "done"
 //     detail: ["Subtarea 1", "Subtarea 2"], // bullets in the popup
 //     // dependsOn: ["otra-epica"], // optional, see DEPENDENCIES below
-//     // owner: "Falabella",        // optional badge
+//     // owner: "Monks",            // optional badge
 //   }
 //
 // Array order only matters as a tie-breaker; vertical placement inside a group
@@ -197,383 +197,230 @@ export const ROADMAP_GROUPS: RoadmapGroup[] = [
 // pill in the dialog. Use it for work driven by an external team (e.g.
 // "Falabella").
 // =============================================================================
-//
-// Cloud SQL (PostgreSQL) es el destino confirmado del almacenamiento de datos.
-// Hoy todo vive en BigQuery (datasets `falabella_medialab_os` y
-// `platform_performance`); estas épicas son la migración de BigQuery a Cloud SQL
-// representada en el diagrama de arquitectura. Se consolida en 3 épicas (una por
-// grupo) y el detalle fino de cada fase vive en el popup de cada barra.
 export const ROADMAP_EPICS: RoadmapEpic[] = [
-  // Infraestructura
+  // Plan para llevar la app a la org de Monks como producto general y
+  // multicliente (ver secciones Producto y Diseño multicliente). Inicio
+  // tentativo: Ene '27 S1 (week 0); todavía no hay fecha confirmada, así que
+  // para correr el plan entero alcanza con desplazar todas las semanas.
   {
-    id: "infra-diagrama",
-    title: "Actualización de diagrama",
+    id: "monks-accesos",
+    title: "Accesos a las APIs",
     group: "infra",
-    startWeek: 4,
-    endWeek: 4,
-    status: "done",
-    detail: [
-      "Actualizar el diagrama de arquitectura del hub.",
-      "Reemplazar Cloud Run por GKE como destino del despliegue.",
-      "Agregar Load Balancer y WAF al flujo de entrada.",
-      "Ejecutado 1–2 jul 2026.",
-    ],
-  },
-  {
-    id: "sql-infra",
-    title: "Aprovisionar Cloud SQL",
-    group: "infra",
-    startWeek: 4,
-    endWeek: 4,
-    status: "in-progress",
-    owner: "Falabella",
-    detail: [
-      "Instancia Cloud SQL (PostgreSQL) en sandbox-mm-f: HA, backups y ventana de mantenimiento.",
-      "Dimensionar tier y almacenamiento para OSS y performance.",
-      "Conectar GKE y Cloud Functions por red privada (VPC o Cloud SQL Auth Proxy).",
-      "Service Account con permisos mínimos; credenciales en Secret Manager.",
-    ],
-  },
-
-  // Seguridad — prerrequisitos y pipeline
-  {
-    id: "sec-cicd-pipeline",
-    title: "Conexión pipeline CI/CD",
-    group: "seguridad",
-    startWeek: 4,
-    endWeek: 4,
-    status: "in-progress",
-    detail: [
-      "Conectar el pipeline CI/CD con las herramientas de seguridad acordadas.",
-      "Validar que build y deploy ejecuten los checks configurados.",
-    ],
-  },
-  {
-    id: "sec-validacion-final",
-    title: "Validación final",
-    group: "seguridad",
-    startWeek: 8,
-    endWeek: 8,
+    startWeek: 0,
+    endWeek: 3,
     status: "planned",
-    dependsOn: ["sec-cicd-pipeline"],
     detail: [
-      "Validación final de seguridad antes del paso a operación.",
-      "Confirmar cierre de checks del pipeline y hallazgos pendientes.",
+      "Proyecto de GCP en la org de Monks.",
+      "Developer token de Google Ads con acceso estándar.",
+      "App de Meta con revisión de permisos de anuncios.",
+      "App de TikTok aprobada para la Marketing API.",
+      "Corre en paralelo: es espera de aprobaciones, no desarrollo.",
     ],
   },
-
-  // Migración de datos
   {
-    id: "sql-datos",
-    title: "Esquema y migración",
-    group: "datos",
-    startWeek: 4,
-    endWeek: 5,
-    status: "in-progress",
-    detail: [
-      "Esquema relacional: Usuarios, Actividades, Alertas, campañas OSS y de plataformas, con FK e índices.",
-      "Tabla Actividades: acciones auditables, índices por usuario/fecha y retención.",
-      "Jerarquía OSS campaign → service → strategy y soporte multi-país (CL/CO/PE).",
-      "ETL idempotente desde BigQuery (OSS, deploy_jobs, performance) con validación de conteos.",
-      "Ingestas (OSS + performance) hacia Cloud SQL con upserts, sin append-only + _latest.",
-    ],
-  },
-
-  // Aplicación
-  {
-    id: "sql-app",
-    title: "Migración y cutover (app)",
-    group: "app",
-    startWeek: 6,
-    endWeek: 7,
+    id: "monks-dominio",
+    title: "Inmersión en el dominio",
+    group: "producto",
+    startWeek: 0,
+    endWeek: 1,
     status: "planned",
-    dependsOn: ["sql-infra", "sql-datos"],
     detail: [
-      "Lecturas de /api/oss-campaigns y performance/* apuntan a Cloud SQL.",
-      "Migrar deploy_jobs a Cloud SQL vía repositorios (sin cambiar API, hooks ni UI).",
-      "Doble escritura para validar paridad de datos.",
-      "Lecturas conmutables a Cloud SQL, listas para el cutover.",
+      "Recorrido del código actual: envío, jobs y clientes de las plataformas.",
+      "Reglas de cada plataforma por formato y objetivo.",
+      "Copia inicial del código en el repositorio de Monks.",
     ],
   },
-
-  // SSO — hoy la app usa Google OAuth (cookies httpOnly + requireUserSession).
-  // El diagrama apunta a un gate SSO + Tabla Usuarios; el mecanismo concreto (IAP
-  // o SSO corporativo de Workspace) aún no está definido. Estas épicas cubren esa
-  // migración. auth-datos depende de Cloud SQL (sql-datos); auth-app cierra el bloque.
   {
-    id: "auth-infra",
-    title: "SSO en GKE",
+    id: "monks-cloud-run",
+    title: "La app en Cloud Run",
     group: "infra",
-    startWeek: 4,
+    startWeek: 2,
     endWeek: 4,
     status: "planned",
-    owner: "Falabella",
+    dependsOn: ["monks-dominio"],
     detail: [
-      "Definir acceso: IAP o SSO de Google Workspace.",
-      "Capa de acceso delante de GKE (load balancer si aplica).",
-      "Acceso restringido al dominio corporativo.",
-      "Probar login con cuentas reales y documentar URL y onboarding.",
+      "Cloud Run, Cloud SQL, Storage, Jobs y Scheduler creados de forma automatizada.",
+      "Despliegue automatizado con tests y migraciones.",
+      "Login con las cuentas de Google de Monks.",
+      "Un envío de prueba por tipo de campaña (Hito A).",
     ],
   },
   {
-    id: "auth-datos",
-    title: "Usuarios y permisos",
-    group: "datos",
+    id: "monks-limpieza",
+    title: "Quitar módulos a medida",
+    group: "producto",
     startWeek: 5,
     endWeek: 5,
     status: "planned",
-    dependsOn: ["sql-datos"],
+    dependsOn: ["monks-cloud-run"],
     detail: [
-      "Tabla Usuarios en Cloud SQL: email, rol, permisos y estado activo.",
-      "Seed de operadores autorizados (Workspace o lista acordada).",
-      "SSO entrega email; la app valida contra la tabla.",
-      "Roles iniciales (operador, admin) y permisos por acción.",
+      "Sacar las integraciones hechas a medida del cliente original: herramienta de planificación, códigos de tracking y fuentes de analítica.",
+      "Sacar las reglas puntuales por mercado.",
+      "Dejar los tests en verde sin esos módulos.",
     ],
   },
   {
-    id: "auth-app",
-    title: "SSO en la app",
-    group: "app",
+    id: "monks-mercados",
+    title: "Mercados y Centro de Cuentas",
+    group: "producto",
     startWeek: 6,
     endWeek: 7,
     status: "planned",
-    dependsOn: ["auth-infra", "auth-datos"],
+    dependsOn: ["monks-limpieza"],
     detail: [
-      "Reemplazar requireUserSession por identidad del SSO.",
-      "Operador en deploy_jobs y auditoría vía email del SSO.",
-      "OAuth de Ads/Sheets solo para APIs de plataforma, aparte del acceso a la UI.",
-      "Quitar login OAuth de entrada y validar acceso end-to-end.",
+      "Mercados y monedas configurables.",
+      "Cuentas, páginas, píxeles, apps y feeds solo desde el Centro de Cuentas.",
+      "Credenciales por cuenta, no por mercado.",
     ],
   },
-
-  // Logs de actividades — hoy solo existe auditoría de envíos (deploy_jobs) e
-  // ingesta (sync_runs / *_history), no un log general de actividad de usuario.
-  // El diagrama apunta a un módulo "Logs de Actividades". La Tabla Actividades
-  // se modela dentro de "Esquema y migración de datos" (sql-datos); acá queda el
-  // módulo completo: captura (backend) + visualización (frontend), S4 jul.
   {
-    id: "activity-logs",
-    title: "Logs de actividades",
-    group: "app",
-    startWeek: 7,
-    endWeek: 7,
-    status: "planned",
-    dependsOn: ["sql-datos"],
-    detail: [
-      "Registrar acciones del operador en Tabla Actividades.",
-      "Autor = email de IAP; registro no bloqueante con after().",
-      "Cubrir login, envío de campañas y cambios de configuración.",
-      "Vista de logs paginada con filtros por usuario, acción y fechas.",
-      "Enlace a entidad afectada y acceso por rol (Tabla Usuarios).",
-    ],
-  },
-
-  // QA y cutover — cierra el combo Cloud SQL + SSO con una validación end-to-end
-  // antes del switch definitivo. Hace explícito lo que antes vivía implícito en
-  // sql-app y auth-app, y es donde se ejecuta el switch + baja de BigQuery.
-  {
-    id: "cutover-qa",
-    title: "QA cutover SQL + SSO",
-    group: "app",
+    id: "monks-tracking",
+    title: "Nombres y tracking por plantilla",
+    group: "producto",
     startWeek: 8,
     endWeek: 8,
     status: "planned",
-    dependsOn: ["sql-app", "auth-app"],
+    dependsOn: ["monks-mercados"],
     detail: [
-      "Regresión end-to-end de Cloud SQL + SSO antes del switch.",
-      "Validar paridad tras doble escritura.",
-      "Validar SSO y autorización (Tabla Usuarios) en todos los módulos.",
-      "Switch de lecturas a Cloud SQL y baja de BigQuery.",
-    ],
-  },
-
-  // Alertas — hoy la lógica vive en el cliente (AlertsContext) cruzando OSS (BQ)
-  // con GAds (Google Sheets), solo canal Teams y sin persistencia. El diagrama
-  // apunta a lógica server-side + Tabla Alertas (modelada en sql-datos) + canales.
-  // El trabajo arrancó en junio (exploración + MVP, ya hecho); en julio se pausa
-  // y se retoma tras S2 agosto para el cierre (pruebas finales e integración).
-  {
-    id: "alertas-mvp",
-    title: "MVP de alertas",
-    group: "app",
-    startWeek: 0,
-    endWeek: 3,
-    status: "done",
-    detail: [
-      "Cruzar OSS (BigQuery) y performance GAds (Sheets) para alertas.",
-      "Tipos: no_activity, budget_underexecution, budget_mismatch.",
-      "MVP en cliente (AlertsContext) con aviso por Teams.",
-      "Validar con datos reales; nav de Alertas tras flag.",
+      "Plantilla de nombres de campaña por cliente.",
+      "Plantilla de UTMs y códigos de tracking por cliente.",
     ],
   },
   {
-    id: "alertas-final",
-    title: "Alertas server-side",
-    group: "app",
-    startWeek: 10,
-    endWeek: 11,
-    status: "planned",
-    detail: [
-      "Detección de alertas al servidor (hoy en AlertsContext).",
-      "Persistir alertas en Tabla Alertas (Cloud SQL).",
-      "Pruebas end-to-end de los 3 tipos y canales.",
-      "Habilitar la nav de Alertas.",
-    ],
-  },
-  {
-    id: "alertas-canales",
-    title: "Alertas: Teams y Gmail",
-    group: "app",
+    id: "monks-brief-diseno",
+    title: "Diseño del brief",
+    group: "producto",
     startWeek: 9,
-    endWeek: 11,
+    endWeek: 10,
     status: "planned",
+    dependsOn: ["monks-tracking"],
     detail: [
-      "Notificaciones por Teams (webhook) y Gmail.",
-      "Plantillas por canal y tipo de alerta.",
-      "Credenciales y destinatarios por canal.",
-      "Entrega end-to-end de los 3 tipos en ambos canales.",
+      "Campos de Campaña, Línea y Pack creativo, validados con planners.",
+      "Campos y validaciones según plataforma y formato.",
+      "Plantilla de Sheets o Excel para importar.",
     ],
   },
-
-  // Extracción de documentos — hoy los documentos se traen on-demand desde OSS
-  // (/api/oss/campaign-documents) y los media plans .xlsx se parsean al vuelo;
-  // GCS solo se usa para subir creativos al enviar. El diagrama apunta a una
-  // Cloud Function batch que procesa documentos → GCS. Estas épicas cubren ese
-  // pipeline (S4 jun – S2 jul). Pendiente de decisión: batch vs on-demand final.
   {
-    id: "doc-infra",
-    title: "Infra: extracción docs",
-    group: "infra",
-    startWeek: 3,
-    endWeek: 3,
+    id: "monks-brief-app",
+    title: "Brief en la app",
+    group: "producto",
+    startWeek: 11,
+    endWeek: 12,
     status: "planned",
+    dependsOn: ["monks-brief-diseno"],
     detail: [
-      "Cloud Function de extracción (HTTP) + Cloud Scheduler.",
-      "Bucket GCS con Service Account y permisos mínimos.",
-      "Credenciales y acceso a OSS en Secret Manager.",
+      "Formulario de brief y pantalla con la lista de briefs.",
+      "Importación desde la plantilla, con errores por línea.",
     ],
   },
   {
-    id: "doc-pipeline",
-    title: "Pipeline extracción docs",
-    group: "app",
-    startWeek: 4,
-    endWeek: 5,
+    id: "monks-asistente",
+    title: "Envío desde el brief",
+    group: "producto",
+    startWeek: 13,
+    endWeek: 14,
     status: "planned",
-    dependsOn: ["doc-infra"],
+    dependsOn: ["monks-brief-app"],
     detail: [
-      "Extracción batch OSS → GCS.",
-      "Parser de media plans (.xlsx) en el batch.",
-      "Ingesta idempotente con sync log por corrida.",
-      "Paridad contra el flujo on-demand antes del cambio.",
-    ],
-  },
-
-  // Completar integraciones de plataforma — features parcialmente implementadas
-  // que el diagrama objetivo asume como nativas y consolidadas. Hoy: TikTok en
-  // standby, Meta parte por n8n, parser de media plans solo para CL y alertas
-  // dependiendo de Google Sheets. Estas épicas cierran esa transición.
-  {
-    id: "parser-paises",
-    title: "Parser media plan CO/PE",
-    group: "app",
-    startWeek: 4,
-    endWeek: 5,
-    status: "in-progress",
-    detail: [
-      "Parser de media plans (.xlsx) para CO y PE (hoy solo CL).",
-      "Mapear formato y columnas por mercado.",
-      "Validar con media plans reales de CO y PE.",
-      "Integrar parseo multi-país al flujo actual.",
+      "El asistente de envío lee el brief con campos explícitos.",
+      "Probar cada tipo de envío contra las plataformas.",
     ],
   },
   {
-    id: "alertas-sheets",
-    title: "Alertas sin Sheets",
-    group: "app",
-    startWeek: 8,
-    endWeek: 9,
+    id: "monks-creativos",
+    title: "Creativos por línea",
+    group: "producto",
+    startWeek: 15,
+    endWeek: 16,
     status: "planned",
+    dependsOn: ["monks-asistente"],
     detail: [
-      "Origen GAds de alertas: Sheets → BigQuery/Cloud SQL.",
-      "Quitar Sheets de la detección.",
-      "Validar los 3 tipos con la nueva fuente.",
-      "Origen listo para alertas server-side + persistencia.",
+      "Subida de archivos a cada línea del brief.",
+      "Detección de tamaño, proporción y duración.",
+      "Aviso de formas faltantes según el formato.",
+      "Packs reutilizables entre líneas.",
     ],
   },
   {
-    id: "tiktok-nativo",
-    title: "TikTok deploy nativo",
-    group: "app",
-    startWeek: 4,
-    endWeek: 5,
+    id: "monks-textos",
+    title: "Grilla de textos",
+    group: "producto",
+    startWeek: 17,
+    endWeek: 17,
     status: "planned",
+    dependsOn: ["monks-creativos"],
     detail: [
-      "Retomar deploy nativo TikTok (rama feat/tiktok-native-flow).",
-      "Crear campañas vía Marketing API de TikTok.",
-      "Tipos en alcance, errores y reintentos.",
-      "Validar end-to-end en CL, CO y PE.",
+      "Títulos, descripciones y CTA por línea.",
+      "Límites de caracteres de cada plataforma en vivo.",
+      "Primer uso real del producto (Hito B).",
     ],
   },
   {
-    id: "meta-n8n",
-    title: "Meta sin n8n",
-    group: "app",
-    startWeek: 3,
-    endWeek: 4,
-    status: "in-progress",
-    detail: [
-      "Migrar flujo Meta de n8n a endpoints propios.",
-      "Crear y actualizar campañas Meta vía Marketing API.",
-      "Bajar webhooks n8n tras validar paridad.",
-      "Probar envío end-to-end por mercado.",
-    ],
-  },
-
-  // Seguridad — auditoría de código y ethical hacking a cargo de Falabella
-  // (Jul S1-S3, en paralelo), seguidas de la corrección de los hallazgos
-  // (Jul S3-S4). La corrección depende de ambas auditorías y se solapa a
-  // propósito con su cierre porque arranca a medida que aparecen los hallazgos.
-  {
-    id: "sec-code-audit",
-    title: "Revisión de código",
-    group: "app",
-    startWeek: 4,
-    endWeek: 6,
+    id: "monks-panel",
+    title: "Panel de clientes",
+    group: "multicliente",
+    startWeek: 18,
+    endWeek: 19,
     status: "planned",
-    owner: "Falabella",
+    dependsOn: ["monks-textos"],
     detail: [
-      "Revisión de código: estático + manual.",
-      "Detectar vulnerabilidades, malas prácticas y manejo inseguro de datos.",
-      "Hallazgos documentados por severidad.",
+      "Clientes, usuarios y membresías con roles.",
+      "La app toma los datos del cliente elegido y valida la membresía antes de cada consulta.",
     ],
   },
   {
-    id: "sec-ethical-hacking",
-    title: "Pentest de la app",
-    group: "app",
-    startWeek: 4,
-    endWeek: 6,
+    id: "monks-alta",
+    title: "Alta automatizada",
+    group: "multicliente",
+    startWeek: 20,
+    endWeek: 21,
     status: "planned",
-    owner: "Falabella",
+    dependsOn: ["monks-panel"],
     detail: [
-      "Pentest sobre la app desplegada.",
-      "Probar acceso, auth, permisos y exposición de datos.",
-      "Hallazgos documentados por severidad.",
+      "Creación del dataset, el bucket, la cuenta de servicio, los secretos y el worker del cliente.",
+      "Estados En creación, Activo y Error en el panel.",
+      "Baja con la misma automatización.",
     ],
   },
   {
-    id: "sec-fixes",
-    title: "Corrección de hallazgos",
-    group: "app",
-    startWeek: 6,
-    endWeek: 7,
+    id: "monks-tokens",
+    title: "Tokens por OAuth",
+    group: "multicliente",
+    startWeek: 22,
+    endWeek: 22,
     status: "planned",
-    dependsOn: ["sec-code-audit", "sec-ethical-hacking"],
+    dependsOn: ["monks-alta"],
     detail: [
-      "Corregir hallazgos del code audit y pentest.",
-      "Priorizar por severidad; validar cada corrección.",
-      "Reverificar críticos con el equipo auditor.",
+      "Conexión de Google Ads, Meta y TikTok desde el panel.",
+      "Refresh token en un secreto del cliente.",
+      "Job diario de tokens vencidos o revocados.",
+    ],
+  },
+  {
+    id: "monks-workers",
+    title: "Workers por cliente",
+    group: "multicliente",
+    startWeek: 23,
+    endWeek: 23,
+    status: "planned",
+    dependsOn: ["monks-tokens"],
+    detail: [
+      "Ingestas de métricas como Cloud Run Jobs con la SA del cliente.",
+      "Orquestador que programa las ejecuciones de cada cliente.",
+    ],
+  },
+  {
+    id: "monks-costos",
+    title: "Costos y versiones",
+    group: "multicliente",
+    startWeek: 24,
+    endWeek: 25,
+    status: "planned",
+    dependsOn: ["monks-workers"],
+    detail: [
+      "Label client_id en todos los recursos y costo por cliente en el panel.",
+      "Cada release actualiza los recursos y los datasets de todos los clientes.",
+      "Lista para varios clientes (Hito C).",
     ],
   },
 ];
@@ -643,13 +490,6 @@ export function weekOffsetOf(date: Date, totalWeeks: number): number | null {
   }
 
   return offset;
-}
-
-// Fixed milestone marker: first security meeting on 1 Jul (timeline year).
-export const SECURITY_MEETING_LABEL = "1ra Reu Seguridad";
-
-export function securityMeetingOffset(totalWeeks: number): number | null {
-  return weekOffsetOf(new Date(TIMELINE_START.year, 6, 1), totalWeeks);
 }
 
 export type LaneLayout = {

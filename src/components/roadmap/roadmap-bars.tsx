@@ -21,16 +21,6 @@ const RoadmapSelectContext = createContext<(bar: RoadmapBarItem) => void>(
   () => {},
 );
 
-const RoadmapMilestoneContext = createContext<{
-  openSecurityMeeting: () => void;
-}>({
-  openSecurityMeeting: () => {},
-});
-
-export function useRoadmapMilestone() {
-  return useContext(RoadmapMilestoneContext);
-}
-
 type HoverState = {
   hoveredId: string | null;
   setHoveredId: (id: string | null) => void;
@@ -80,17 +70,16 @@ export function RoadmapInteractive({
   relations?: Record<string, string[]>;
 }) {
   const [selected, setSelected] = useState<RoadmapBarItem | null>(null);
-  const [securityMeetingOpen, setSecurityMeetingOpen] = useState(false);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const scopeRef = useRef<HTMLDivElement>(null);
-  const dialogOpen = selected !== null || securityMeetingOpen;
+  const dialogOpen = selected !== null;
 
   // Forward wheel gestures outside the chart box to the gantt scroller on both
   // axes. The page uses ScrollLock, so scrolling over the legend or padding
   // must still pan the chart vertically and/or horizontally as appropriate.
   useEffect(() => {
     function onWheel(event: WheelEvent) {
-      if (selected || securityMeetingOpen) return;
+      if (selected) return;
 
       const scroller = scopeRef.current?.querySelector<HTMLElement>(
         "[data-roadmap-scroll]",
@@ -122,7 +111,7 @@ export function RoadmapInteractive({
     window.addEventListener("wheel", onWheel, { passive: false, capture: true });
     return () =>
       window.removeEventListener("wheel", onWheel, { capture: true });
-  }, [selected, securityMeetingOpen]);
+  }, [selected]);
 
   // On mount, scroll the chart so the "today" marker sits in the middle of the
   // visible area instead of starting pinned to the left edge.
@@ -145,15 +134,10 @@ export function RoadmapInteractive({
     <RoadmapDialogsContext.Provider
       value={{
         selected,
-        securityMeetingOpen,
         closeTask: () => setSelected(null),
-        closeSecurityMeeting: () => setSecurityMeetingOpen(false),
       }}
     >
       <RoadmapSelectContext.Provider value={setSelected}>
-        <RoadmapMilestoneContext.Provider
-          value={{ openSecurityMeeting: () => setSecurityMeetingOpen(true) }}
-        >
           <RoadmapRelationsContext.Provider value={relations}>
             <RoadmapHoverContext.Provider value={{ hoveredId, setHoveredId }}>
               <div
@@ -165,7 +149,6 @@ export function RoadmapInteractive({
               </div>
             </RoadmapHoverContext.Provider>
           </RoadmapRelationsContext.Provider>
-        </RoadmapMilestoneContext.Provider>
       </RoadmapSelectContext.Provider>
     </RoadmapDialogsContext.Provider>
   );

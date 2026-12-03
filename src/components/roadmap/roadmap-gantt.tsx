@@ -7,7 +7,6 @@ import {
   RoadmapConnectors,
   RoadmapDialogLayer,
   RoadmapInteractive,
-  useRoadmapMilestone,
   type RoadmapArrowhead,
   type RoadmapBarItem,
   type RoadmapConnector,
@@ -19,7 +18,6 @@ import {
   packLanes,
   ROADMAP_EPICS,
   ROADMAP_GROUPS,
-  SECURITY_MEETING_LABEL,
   STATUS_STYLES,
   WEEKS_PER_MONTH,
   type RoadmapEpic,
@@ -106,50 +104,15 @@ function buildLayout(totalWeeks: number, rowH: number) {
 type RoadmapGanttProps = {
   timeline: Timeline;
   todayOffset: number | null;
-  meetingOffset: number | null;
 };
-
-function SecurityMeetingBadge({
-  left,
-  hovered,
-  onHoverChange,
-}: {
-  left: string;
-  hovered: boolean;
-  onHoverChange: (hovered: boolean) => void;
-}) {
-  const { openSecurityMeeting } = useRoadmapMilestone();
-
-  return (
-    <div
-      className="absolute top-0 z-10"
-      style={{ left, height: MILESTONE_H }}
-    >
-      <button
-        type="button"
-        className={cn(
-          "absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 cursor-pointer whitespace-nowrap rounded bg-blue-600 px-1.5 py-0.5 text-[10px] font-medium text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/50",
-          hovered &&
-            "scale-125 shadow-[0_2px_12px_rgb(37_99_235_/_0.5)]",
-        )}
-        onClick={openSecurityMeeting}
-        onMouseEnter={() => onHoverChange(true)}
-        onMouseLeave={() => onHoverChange(false)}
-      >
-        {SECURITY_MEETING_LABEL}
-      </button>
-    </div>
-  );
-}
 
 export function RoadmapGantt({
   timeline,
   todayOffset,
-  meetingOffset,
 }: RoadmapGanttProps) {
   const boxRef = useRef<HTMLDivElement>(null);
   const [rowH, setRowH] = useState(MIN_ROW_H);
-  const [hoveredMarker, setHoveredMarker] = useState<"today" | "security" | null>(
+  const [hoveredMarker, setHoveredMarker] = useState<"today" | null>(
     null,
   );
 
@@ -179,7 +142,6 @@ export function RoadmapGantt({
   const pct = (weeks: number) => (weeks / totalWeeks) * 100;
   const markerLeft = (offset: number) => `${(offset / totalWeeks) * 100}%`;
   const isTodayHovered = hoveredMarker === "today";
-  const isSecurityHovered = hoveredMarker === "security";
   const { groups, byId, totalHeight } = buildLayout(totalWeeks, rowH);
 
   const minGridWidth = SIDEBAR_W + totalWeeks * WEEK_MIN_W;
@@ -424,22 +386,6 @@ export function RoadmapGantt({
                 </div>
               )}
 
-              {meetingOffset !== null && (
-                <div
-                  className="pointer-events-none absolute top-0 bottom-0 z-0"
-                  style={{ left: markerLeft(meetingOffset) }}
-                >
-                  <div
-                    aria-hidden
-                    className={cn(
-                      "absolute top-0 bottom-0 left-1/2 w-px -translate-x-1/2 bg-blue-600/60",
-                      isSecurityHovered &&
-                        "w-[3px] bg-blue-600 shadow-[0_0_8px_rgb(37_99_235_/_0.4)]",
-                    )}
-                  />
-                </div>
-              )}
-
               {/* Milestone badges — Hitos row only */}
               {todayOffset !== null && (
                 <div
@@ -459,16 +405,6 @@ export function RoadmapGantt({
                     Hoy
                   </span>
                 </div>
-              )}
-
-              {meetingOffset !== null && (
-                <SecurityMeetingBadge
-                  left={markerLeft(meetingOffset)}
-                  hovered={isSecurityHovered}
-                  onHoverChange={(hovered) =>
-                    setHoveredMarker(hovered ? "security" : null)
-                  }
-                />
               )}
 
               {/* Dependency connectors + arrowheads (hover-aware client layer) */}
