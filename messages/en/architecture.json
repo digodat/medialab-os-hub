@@ -8,5 +8,15 @@
     "title": "Change history",
     "close": "Close",
     "empty": "No changes recorded yet."
+  },
+  "falabella": {
+    "badge": "Current version · Falabella",
+    "body": "This is how Media Ledger runs today on Falabella’s infrastructure, operated by their team."
+  },
+  "tentative": {
+    "label": "Tentative architecture",
+    "title": "Media Ledger at Monks, for multiple clients",
+    "body": "The proposal from Multi-client design. Click any component to see its details.",
+    "link": "See the full design"
   }
 }

@@ -11,9 +11,7 @@
     "architecture": "Arquitetura",
     "multiClient": "Design multicliente",
     "product": "Produto",
-    "roadmap": "Roteiro",
-    "security": "Segurança",
-    "knowledge": "Conhecimento"
+    "roadmap": "Roteiro"
   },
   "narrowScreen": {
     "title": "Tela estreita demais",

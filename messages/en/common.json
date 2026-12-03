@@ -11,9 +11,7 @@
     "architecture": "Architecture",
     "multiClient": "Multi-client design",
     "product": "Product",
-    "roadmap": "Roadmap",
-    "security": "Security",
-    "knowledge": "Knowledge"
+    "roadmap": "Roadmap"
   },
   "narrowScreen": {
     "title": "Screen too narrow",

@@ -503,7 +503,7 @@ export default async function HomePage() {
                 </li>
               ))}
             </ul>
-            <Link href="/security" className={`${SECTION_LINK_CLASS} mt-6`}>
+            <Link href="/multi-client#riesgos" className={`${SECTION_LINK_CLASS} mt-6`}>
               {t("security.link")}
               <ArrowRightIcon className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </Link>
