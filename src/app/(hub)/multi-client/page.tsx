@@ -11,6 +11,7 @@ import {
 } from "@heroicons/react/24/outline";
 import type { ComponentType, ReactNode, SVGProps } from "react";
 
+import { ArchitectureTabs } from "@/components/multi-client/architecture-tabs";
 import { FlowDiagramDynamic } from "@/components/multi-client/flow-diagram-dynamic";
 import { SectionAnchorLink } from "@/components/multi-client/section-anchor-link";
 import { SectionInfoButton } from "@/components/multi-client/section-info-button";
@@ -242,9 +243,15 @@ export default function MultiClientPage() {
         id="arquitectura"
         Icon={CircleStackIcon}
         title="Arquitectura"
-        intro="Son dos servicios separados. Al plano de control solo entran los admins de plataforma, que despliegan clientes, y los Client Managers, que configuran cada cliente; su configuración vive en Firestore. Los equipos entran directo a la app Media Ledger, cargan los briefs a implementar en su propio módulo y operan el cliente que eligen. Todo lo que toca las plataformas y los tokens pasa por el worker de cada cliente: extraer datos y enviar campañas. Las alertas tienen su propio módulo: una evaluación por cliente compara lo planificado con lo que está corriendo usando modelos en Cloud Run y Vertex AI, deja las alertas en la app y las envía por Slack y Gmail. Usá pinch, Ctrl o Cmd + rueda o los botones para hacer zoom."
+        intro="Son dos piezas separadas: un panel donde los administradores dan de alta y configuran a cada cliente, y la aplicación donde los equipos de medios cargan los briefs y operan las campañas. Cada cliente tiene su propio espacio de datos y credenciales, y un proceso automático por cliente es el único que habla con las plataformas de medios. Todas las personas entran con su cuenta de Google de Monks."
+        technicalDetails={[
+          "El panel y la app de operación son dos servicios de Cloud Run separados, cada uno detrás de su propio IAP. Al panel solo entran los admins de plataforma y los Client Managers; su configuración vive en Firestore.",
+          "Todo lo que toca las plataformas y los tokens pasa por el worker de cada cliente, un Cloud Run Job con la cuenta de servicio del cliente: extrae datos y envía campañas.",
+          "Las alertas tienen su propio módulo: una evaluación por cliente compara lo planificado con lo que está corriendo usando modelos en Cloud Run y Vertex AI, deja las alertas en la app y las envía por Slack y Gmail.",
+          "Cada acción de las personas queda en un registro de actividad en el Cloud SQL de la app. Las plataformas de medios son hoy cuatro y se pueden sumar más agregando un conector al worker.",
+        ]}
       >
-        <FlowDiagramDynamic diagramKey="architecture" />
+        <ArchitectureTabs />
       </SectionBlock>
 
       <SectionBlock
