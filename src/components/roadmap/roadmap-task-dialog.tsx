@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef } from "react";
 import { XMarkIcon } from "@heroicons/react/24/outline";
+import { useLocale, useTranslations } from "next-intl";
 
 import { RoadmapDialogShell } from "@/components/roadmap/roadmap-dialog-shell";
 import type { RoadmapBarItem } from "@/components/roadmap/roadmap-types";
@@ -15,6 +16,8 @@ export function RoadmapTaskDialog({
   bar: RoadmapBarItem | null;
   onClose: () => void;
 }) {
+  const locale = useLocale();
+  const t = useTranslations("roadmap.task");
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
 
@@ -68,18 +71,18 @@ export function RoadmapTaskDialog({
                 )}
               >
                 <span className={cn("h-1.5 w-1.5 rounded-full", styles.dot)} />
-                {styles.label}
+                {styles.label[locale]}
               </span>
               {bar.owner ? (
                 <span className="inline-flex items-center rounded-full border border-foreground/15 bg-foreground/5 px-2 py-0.5 text-xs font-medium text-foreground/70">
-                  Owner: {bar.owner}
+                  {t("owner", { owner: bar.owner })}
                 </span>
               ) : null}
             </div>
           </div>
           <button
             type="button"
-            aria-label="Cerrar"
+            aria-label={t("close")}
             onClick={onClose}
             className="rounded-full p-1.5 text-foreground/40 transition-colors hover:bg-foreground/5 hover:text-foreground"
           >
@@ -90,16 +93,16 @@ export function RoadmapTaskDialog({
     >
       <dl className="space-y-3 text-sm">
         <div className="flex gap-3">
-          <dt className="w-24 shrink-0 text-foreground/45">Área</dt>
+          <dt className="w-24 shrink-0 text-foreground/45">{t("area")}</dt>
           <dd className="text-foreground">{bar.groupName}</dd>
         </div>
         <div className="flex gap-3">
-          <dt className="w-24 shrink-0 text-foreground/45">Período</dt>
+          <dt className="w-24 shrink-0 text-foreground/45">{t("period")}</dt>
           <dd className="text-foreground">{bar.rangeLabel}</dd>
         </div>
         {bar.dependencies.length > 0 ? (
           <div className="flex gap-3">
-            <dt className="w-24 shrink-0 text-foreground/45">Depende de</dt>
+            <dt className="w-24 shrink-0 text-foreground/45">{t("dependsOn")}</dt>
             <dd className="text-foreground">{bar.dependencies.join(", ")}</dd>
           </div>
         ) : null}
@@ -107,7 +110,7 @@ export function RoadmapTaskDialog({
 
       <div className="mt-4 border-t border-foreground/10 pt-4">
         <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-foreground/45">
-          Subtareas
+          {t("subtasks")}
         </p>
         <ul className="space-y-2 text-sm leading-relaxed text-foreground/70">
           {bar.detail.map((item, index) => (

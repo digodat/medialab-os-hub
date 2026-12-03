@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode, RefObject } from "react";
+import { useTranslations } from "next-intl";
 
 import { cn } from "@/lib/utils";
 
@@ -23,6 +24,8 @@ export function RoadmapDialogShell({
   children,
   className,
 }: RoadmapDialogShellProps) {
+  const t = useTranslations("roadmap.task");
+
   if (!open) {
     return null;
   }
@@ -32,7 +35,7 @@ export function RoadmapDialogShell({
       <button
         type="button"
         tabIndex={-1}
-        aria-label="Cerrar"
+        aria-label={t("close")}
         className="pointer-events-auto absolute inset-0"
         onClick={onClose}
       />

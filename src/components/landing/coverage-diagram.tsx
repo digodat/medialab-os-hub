@@ -2,46 +2,68 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 
-const MARKETS = [
-  { id: "cl", name: "Chile", flag: "/flags/chile.svg" },
-  { id: "co", name: "Colombia", flag: "/flags/colombia.svg" },
-  { id: "pe", name: "Perú", flag: "/flags/peru.svg" },
-] as const;
+import type { L10n } from "@/i18n/config";
+import { useL10n } from "@/i18n/use-l10n";
 
-const PLATFORMS = [
+const MARKETS: { id: string; name: L10n; flag: string }[] = [
+  { id: "cl", name: { es: "Chile", en: "Chile", pt: "Chile" }, flag: "/flags/chile.svg" },
+  {
+    id: "co",
+    name: { es: "Colombia", en: "Colombia", pt: "Colômbia" },
+    flag: "/flags/colombia.svg",
+  },
+  { id: "pe", name: { es: "Perú", en: "Peru", pt: "Peru" }, flag: "/flags/peru.svg" },
+];
+
+const REACH: L10n = { es: "Alcance", en: "Reach", pt: "Alcance" };
+const TRAFFIC: L10n = { es: "Tráfico", en: "Traffic", pt: "Tráfego" };
+const CONVERSION: L10n = { es: "Conversión", en: "Conversion", pt: "Conversão" };
+// Campaign type names that are the same in every locale.
+const same = (name: string): L10n => ({ es: name, en: name, pt: name });
+
+type Platform = {
+  id: string;
+  name: string;
+  logo: string;
+  types: L10n[];
+  comingSoon?: boolean;
+};
+
+const PLATFORMS: Platform[] = [
   {
     id: "gads",
     name: "Google Ads",
     logo: "/logos/google-ads.svg",
     types: [
-      "Performance Max",
-      "Shopping",
-      "Search",
-      "Demand Gen",
-      "Display",
+      same("Performance Max"),
+      same("Shopping"),
+      same("Search"),
+      same("Demand Gen"),
+      same("Display"),
     ],
   },
   {
     id: "meta",
     name: "Meta",
     logo: "/logos/meta.svg",
-    types: ["Alcance", "Tráfico", "RNF", "Conversión"],
+    types: [REACH, TRAFFIC, same("RNF"), CONVERSION],
   },
   {
     id: "tiktok",
     name: "TikTok",
     logo: "/logos/tiktok.svg",
-    types: ["Alcance", "Tráfico", "Conversión"],
+    types: [REACH, TRAFFIC, CONVERSION],
   },
   {
     id: "dv360",
     name: "DV 360",
     logo: "/logos/dv360.svg",
     types: [],
-    badge: "Próximamente",
+    comingSoon: true,
   },
-] as const;
+];
 
 type Point = { x: number; y: number };
 
@@ -161,6 +183,8 @@ function anchorPoint(
 }
 
 export function CoverageDiagram() {
+  const t = useTranslations("home.coverage");
+  const l = useL10n();
   const containerRef = useRef<HTMLDivElement>(null);
   const marketRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const marketsHubRef = useRef<HTMLDivElement>(null);
@@ -266,7 +290,7 @@ export function CoverageDiagram() {
                 <div className="flex h-9 w-[3.15rem] items-center justify-center overflow-hidden rounded-md border border-foreground/10 bg-white/80 shadow-sm md:h-[2.475rem] md:w-[3.6rem]">
                   <Image
                     src={market.flag}
-                    alt={market.name}
+                    alt={l(market.name)}
                     width={58}
                     height={40}
                     sizes="58px"
@@ -307,19 +331,19 @@ export function CoverageDiagram() {
                   onLoad={updateConnectors}
                 />
               </div>
-              {"badge" in platform && platform.badge ? (
+              {platform.comingSoon ? (
                 <span className="rounded-full border border-foreground/10 bg-brand-subtle px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-brand md:text-[10px]">
-                  {platform.badge}
+                  {t("comingSoon")}
                 </span>
               ) : platform.types.length > 0 ? (
                 <ul className="w-full space-y-2">
                   {platform.types.map((type) => (
                     <li
-                      key={type}
+                      key={type.es}
                       className="flex items-center gap-2 text-xs text-foreground/70 md:gap-2.5 md:text-sm"
                     >
                       <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />
-                      {type}
+                      {l(type)}
                     </li>
                   ))}
                 </ul>

@@ -1,0 +1,96 @@
+{
+  "nav": {
+    "ariaLabel": "Section contents",
+    "model": "Model",
+    "architecture": "Architecture",
+    "onboarding": "Client onboarding",
+    "tokens": "Tokens",
+    "permissions": "Permissions",
+    "costs": "Cost per client",
+    "risks": "Risks",
+    "releases": "Releases"
+  },
+  "technicalDetails": {
+    "title": "{section}: technical details",
+    "button": "View technical details"
+  },
+  "model": {
+    "title": "Model",
+    "intro": "One app shared by all clients, plus each client's own resources created automatically, all in a single GCP project. Per-client customization is done only through configuration, never with different versions of the code.",
+    "details": [
+      "If a client requires its own GCP project, the automation takes the target project as a parameter and creates the resources there, with no code changes."
+    ]
+  },
+  "architecture": {
+    "title": "Architecture",
+    "intro": "There are two separate pieces: a panel where administrators onboard and configure each client, and the application where media teams upload briefs and run campaigns. Each client has its own space for data and credentials, and one automated process per client is the only one that talks to the media platforms. Everyone signs in with their Monks Google account.",
+    "details": [
+      "The panel and the operations app are two separate Cloud Run services, each behind its own IAP. Only platform admins and Client Managers can access the panel; its configuration lives in Firestore.",
+      "Everything that touches the platforms and the tokens goes through each client's worker, a Cloud Run Job running with the client's service account: it pulls data and deploys campaigns.",
+      "Alerts have their own module: a per-client evaluation compares what was planned with what is running using models on Cloud Run and Vertex AI, posts the alerts in the app and sends them through Slack and Gmail.",
+      "Every action by a person is recorded in an activity log in the app's Cloud SQL. There are four media platforms today, and more can be added by adding a connector to the worker."
+    ],
+    "tabs": {
+      "ariaLabel": "Diagram level of detail",
+      "overview": "Overview",
+      "technical": "Technical detail"
+    },
+    "hints": {
+      "overview": "Click a module to see what it does.",
+      "technical": "Use pinch, Ctrl or Cmd + scroll wheel, or the buttons to zoom. Click a component to see the details."
+    }
+  },
+  "onboarding": {
+    "title": "Client onboarding",
+    "intro": "A platform admin onboards the client from the panel. Creating the client's resources will be automated (using Terraform, for example). At the end, the admin assigns a Client Manager, who configures the client from there. Offboarding uses the same automation to delete the resources."
+  },
+  "tokens": {
+    "title": "Media platform tokens",
+    "intro": "There are two kinds of credentials. Monks' credentials identify the Media Ledger platform to Google, Meta, and TikTok: they are approved once and shared by all clients. Account access belongs to each client: the client grants Monks access the way each platform requires, the Client Manager connects and verifies it from the panel, and the token is stored in secrets that only that client's service account can read.",
+    "table": {
+      "platform": "Platform",
+      "access": "How the client grants access",
+      "stored": "What is stored",
+      "expiry": "Expiration"
+    },
+    "ownCredentials": "If a client prefers to operate with its own credentials (for example, its own MCC with its own developer token), they are stored in its secrets and its worker uses them instead of Monks'."
+  },
+  "permissions": {
+    "title": "Permissions",
+    "intro": "There are two levels of administration. Platform admins, with a technical, global role, onboard clients and assign them a Client Manager. Each Client Manager decides who can access their client and with which role. Then, on every request, the app checks that access before showing any data.",
+    "delegation": "Who grants access",
+    "accessCheck": "How each request is validated",
+    "matrix": "What each role can do",
+    "action": "Action",
+    "yes": "Yes",
+    "no": "No"
+  },
+  "costs": {
+    "title": "Cost per client",
+    "intro": "Each client's cost is calculated every day: what belongs only to them, plus their share of what is shared. Admins and Client Managers see it in the panel and get a summary by email every month.",
+    "details": [
+      "Cloud cost is used to track each client's margin, not to set prices.",
+      "Every client resource or job carries the client's label, applied by a single helper and enforced by a CI check that blocks the merge if it is missing.",
+      "The label goes on the Cloud Run Jobs template, on each BigQuery query when it is launched, on the dataset, on the bucket, and on every request to Gemini. Labels are not retroactive.",
+      "Billing is exported to BigQuery with the detailed export, which includes cost per resource.",
+      "If BigQuery uses reserved capacity, query cost is split by each client's processing time.",
+      "Shared costs are split using the usage recorded by the app and the models; anything without an owner stays unattributed.",
+      "Each day is reconciled against the invoice total, and the month is closed a few days after it ends."
+    ]
+  },
+  "risks": {
+    "title": "Risks of sharing a project",
+    "risk": "Risk",
+    "mitigation": "How we mitigate it"
+  },
+  "releases": {
+    "title": "Releases",
+    "intro": "All clients are always on the same version. Each new version is tested in staging first and, if it passes, reaches production in order: first the databases, then the shared services, and finally each client's jobs.",
+    "details": [
+      "Promotion from staging to production is automatic when the tests pass.",
+      "Migrations are backward compatible, so the previous code keeps working during the deployment. They are not rolled back: they are fixed with a new migration.",
+      "Shared services receive traffic gradually. Jobs for all clients move to the new image at the same time.",
+      "If something fails, the services go back to their previous revision and the jobs to the previous image."
+    ]
+  }
+}

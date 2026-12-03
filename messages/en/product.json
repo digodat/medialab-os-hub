@@ -1,0 +1,34 @@
+{
+  "intro": "The Monks version of Media Ledger starts from the current code and evolves separately from the Falabella version. It is built for any client: it does not depend on an external planning tool or on any one client's conventions.",
+  "sectionNavLabel": "Section contents",
+  "sections": {
+    "startingPoint": {
+      "label": "Starting point",
+      "intro": "What happens to each module of the app. Deployment to the platforms, jobs and performance are kept; what needs to be built is the input: brief, creatives and copy."
+    },
+    "brief": {
+      "label": "General brief",
+      "intro": "Without an external planning tool, the brief lives inside the app. Any media team can fill it in, and it carries everything the deployment needs."
+    },
+    "creatives": {
+      "label": "Creatives and copy",
+      "intro": "Uploading them has to be easy and, above all, uploading them wrong has to be hard."
+    },
+    "phases": {
+      "label": "Phases",
+      "intro": "The phases run in sequence because each one needs the previous one. Durations are estimates and include a 20% buffer on the milestones; access to the platform APIs is requested at the start and runs in parallel."
+    }
+  },
+  "modulesTable": {
+    "module": "Module",
+    "today": "Today",
+    "monksVersion": "Monks version",
+    "decision": "Decision"
+  },
+  "phasesTable": {
+    "phase": "Phase",
+    "scope": "What it includes",
+    "weeks": "Weeks"
+  },
+  "milestone": "Milestone {id}"
+}

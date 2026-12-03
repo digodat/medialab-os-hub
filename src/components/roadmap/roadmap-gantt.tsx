@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 
 import {
   RoadmapBars,
@@ -11,6 +12,7 @@ import {
   type RoadmapBarItem,
   type RoadmapConnector,
 } from "@/components/roadmap/roadmap-bars";
+import type { Locale } from "@/i18n/config";
 import { cn } from "@/lib/utils";
 import {
   BAR_H,
@@ -67,7 +69,7 @@ type PositionedGroup = {
 
 type EpicAnchor = { startWeek: number; endWeek: number; centerY: number };
 
-function buildLayout(totalWeeks: number, rowH: number) {
+function buildLayout(totalWeeks: number, rowH: number, locale: Locale) {
   const pct = (weeks: number) => (weeks / totalWeeks) * 100;
   const groups: PositionedGroup[] = [];
   const byId = new Map<string, EpicAnchor>();
@@ -94,7 +96,12 @@ function buildLayout(totalWeeks: number, rowH: number) {
       };
     });
 
-    groups.push({ id: group.id, name: group.name, height, epics: positioned });
+    groups.push({
+      id: group.id,
+      name: group.name[locale],
+      height,
+      epics: positioned,
+    });
     cursorY += height;
   }
 
@@ -110,6 +117,8 @@ export function RoadmapGantt({
   timeline,
   todayOffset,
 }: RoadmapGanttProps) {
+  const locale = useLocale();
+  const t = useTranslations("roadmap");
   const boxRef = useRef<HTMLDivElement>(null);
   const [rowH, setRowH] = useState(MIN_ROW_H);
   const [hoveredMarker, setHoveredMarker] = useState<"today" | null>(
@@ -142,7 +151,7 @@ export function RoadmapGantt({
   const pct = (weeks: number) => (weeks / totalWeeks) * 100;
   const markerLeft = (offset: number) => `${(offset / totalWeeks) * 100}%`;
   const isTodayHovered = hoveredMarker === "today";
-  const { groups, byId, totalHeight } = buildLayout(totalWeeks, rowH);
+  const { groups, byId, totalHeight } = buildLayout(totalWeeks, rowH, locale);
 
   const minGridWidth = SIDEBAR_W + totalWeeks * WEEK_MIN_W;
 
@@ -187,19 +196,19 @@ export function RoadmapGantt({
 
   // Flatten bars with their popup detail for the interactive (client) layer.
   const epicTitleById = new Map(
-    ROADMAP_EPICS.map((epic) => [epic.id, epic.title]),
+    ROADMAP_EPICS.map((epic) => [epic.id, epic.title[locale]]),
   );
   const barItems: RoadmapBarItem[] = groups.flatMap((group) =>
     group.epics.map(({ epic, leftPct, widthPct, top }) => ({
       id: epic.id,
-      title: epic.title,
+      title: epic.title[locale],
       status: epic.status,
       leftPct,
       widthPct,
       top,
       groupName: group.name,
-      rangeLabel: `${formatWeekLabel(epic.startWeek)} – ${formatWeekLabel(epic.endWeek)}`,
-      detail: epic.detail,
+      rangeLabel: `${formatWeekLabel(epic.startWeek, locale)} – ${formatWeekLabel(epic.endWeek, locale)}`,
+      detail: epic.detail[locale],
       dependencies: (epic.dependsOn ?? []).map(
         (id) => epicTitleById.get(id) ?? id,
       ),
@@ -210,13 +219,13 @@ export function RoadmapGantt({
   return (
     <RoadmapInteractive relations={relatedById}>
       <div className="flex shrink-0 flex-wrap items-center gap-x-6 gap-y-2 text-xs text-foreground/60">
-        <span className="text-foreground/45">Estado:</span>
+        <span className="text-foreground/45">{t("legend.status")}</span>
         {(Object.keys(STATUS_STYLES) as RoadmapStatus[]).map((status) => (
           <span key={status} className="inline-flex items-center gap-2">
             <span
               className={cn("h-2 w-2 rounded-full", STATUS_STYLES[status].dot)}
             />
-            {STATUS_STYLES[status].label}
+            {STATUS_STYLES[status].label[locale]}
           </span>
         ))}
         <span className="inline-flex items-center gap-2">
@@ -232,7 +241,7 @@ export function RoadmapGantt({
               className="text-foreground/35"
             />
           </svg>
-          Dependencia
+          {t("legend.dependency")}
         </span>
       </div>
 
@@ -257,7 +266,7 @@ export function RoadmapGantt({
           >
             {/* Corner */}
             <div className="sticky top-0 left-0 z-40 flex items-end border-r border-b border-foreground/10 bg-white/85 px-5 pb-3 text-xs font-semibold uppercase tracking-wide text-foreground/40 backdrop-blur-sm">
-              Iniciativas
+              {t("chart.initiatives")}
             </div>
 
             {/* Axis header: months over weeks */}
@@ -299,7 +308,7 @@ export function RoadmapGantt({
                 style={{ height: MILESTONE_H }}
               >
                 <span className="text-sm font-semibold text-foreground">
-                  Hitos
+                  {t("chart.milestones")}
                 </span>
               </div>
               {groups.map((group, index) => (
@@ -315,7 +324,7 @@ export function RoadmapGantt({
                     {group.name}
                   </span>
                   <span className="text-xs text-foreground/45">
-                    {group.epics.length} épicas
+                    {t("chart.epicCount", { count: group.epics.length })}
                   </span>
                 </div>
               ))}
@@ -402,7 +411,7 @@ export function RoadmapGantt({
                     onMouseEnter={() => setHoveredMarker("today")}
                     onMouseLeave={() => setHoveredMarker(null)}
                   >
-                    Hoy
+                    {t("chart.today")}
                   </span>
                 </div>
               )}

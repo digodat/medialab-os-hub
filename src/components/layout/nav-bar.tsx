@@ -2,16 +2,19 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { BrandWordmark } from "@/components/layout/brand-wordmark";
+import { LanguageSwitcher } from "@/components/layout/language-switcher";
+import { prefetchArchitectureDiagramChunk } from "@/lib/architecture/prefetch-diagram-chunk";
 
+// Labels live in messages under common.nav.<key>.
 const NAV_LINKS = [
-  { href: "/", label: "Inicio" },
-  { href: "/multi-client", label: "Diseño multicliente" },
-  { href: "/product", label: "Producto" },
-  { href: "/roadmap", label: "Hoja de Ruta" },
-  { href: "/security", label: "Seguridad" },
-  { href: "/knowledge", label: "Conocimiento" },
-];
+  { href: "/", key: "home" },
+  { href: "/architecture", key: "architecture" },
+  { href: "/multi-client", key: "multiClient" },
+  { href: "/product", key: "product" },
+  { href: "/roadmap", key: "roadmap" },
+] as const;
 
 // The home link matches exactly; section links match any nested path.
 const matchesHref = (pathname: string, href: string) =>
@@ -21,10 +24,12 @@ const matchesHref = (pathname: string, href: string) =>
 // showing it as an in-page section heading. The label is reused from NAV_LINKS.
 export function NavBar() {
   const pathname = usePathname();
+  const t = useTranslations("common.nav");
 
-  const brandSuffix = NAV_LINKS.find(
+  const activeKey = NAV_LINKS.find(
     ({ href }) => href !== "/" && matchesHref(pathname, href),
-  )?.label;
+  )?.key;
+  const brandSuffix = activeKey ? t(activeKey) : undefined;
 
   return (
     <header
@@ -55,12 +60,20 @@ export function NavBar() {
           </Link>
         )}
         <nav className="hidden lg:flex items-center gap-7">
-          {NAV_LINKS.map(({ href, label }) => {
+          {NAV_LINKS.map(({ href, key }) => {
+            const label = t(key);
             const isActive = matchesHref(pathname, href);
+            const prefetchDiagram = href === "/architecture";
             return (
               <Link
                 key={href}
                 href={href}
+                onMouseEnter={
+                  prefetchDiagram ? prefetchArchitectureDiagramChunk : undefined
+                }
+                onFocus={
+                  prefetchDiagram ? prefetchArchitectureDiagramChunk : undefined
+                }
                 className={`grid text-sm tracking-tight transition-colors duration-200 ${
                   isActive
                     ? "text-brand"
@@ -80,6 +93,7 @@ export function NavBar() {
               </Link>
             );
           })}
+          <LanguageSwitcher />
         </nav>
       </div>
     </header>

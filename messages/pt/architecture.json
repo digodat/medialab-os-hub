@@ -1,0 +1,22 @@
+{
+  "intro": "Diagrama interativo da infraestrutura. Arraste ou role para os lados para se mover, use o gesto de pinça ou Ctrl + roda para o zoom e clique em qualquer componente para ver o detalhe.",
+  "actions": {
+    "reset": "Reiniciar diagrama",
+    "history": "Histórico de alterações"
+  },
+  "history": {
+    "title": "Histórico de alterações",
+    "close": "Fechar",
+    "empty": "Ainda não há alterações registradas."
+  },
+  "falabella": {
+    "badge": "Versão atual · Falabella",
+    "body": "É assim que o Media Ledger roda hoje na infraestrutura da Falabella, operada pela equipe deles."
+  },
+  "tentative": {
+    "label": "Arquitetura tentativa",
+    "title": "Media Ledger na Monks, para vários clientes",
+    "body": "A proposta do Design multicliente. Clique em qualquer componente para ver os detalhes.",
+    "link": "Ver o design completo"
+  }
+}

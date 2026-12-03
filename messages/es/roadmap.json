@@ -1,0 +1,20 @@
+{
+  "legend": {
+    "status": "Estado:",
+    "dependency": "Dependencia"
+  },
+  "chart": {
+    "initiatives": "Iniciativas",
+    "milestones": "Hitos",
+    "epicCount": "{count, plural, one {# épica} other {# épicas}}",
+    "today": "Hoy"
+  },
+  "task": {
+    "owner": "Owner: {owner}",
+    "close": "Cerrar",
+    "area": "Área",
+    "period": "Período",
+    "dependsOn": "Depende de",
+    "subtasks": "Subtareas"
+  }
+}

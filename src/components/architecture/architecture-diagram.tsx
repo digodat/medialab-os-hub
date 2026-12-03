@@ -45,7 +45,10 @@ import {
   UserGroupIcon,
 } from "@heroicons/react/24/outline";
 import type { ComponentType, MouseEvent as ReactMouseEvent, SVGProps } from "react";
+import { useTranslations } from "next-intl";
 import { ArchitectureHistoryModal } from "@/components/architecture/architecture-history-modal";
+import type { L10n } from "@/i18n/config";
+import { useL10n } from "@/i18n/use-l10n";
 import { cn } from "@/lib/utils";
 
 type IconType = ComponentType<SVGProps<SVGSVGElement>>;
@@ -67,41 +70,42 @@ function hoverClasses(id: string | undefined, hoveredId: string | null) {
 // popup, explaining why the tool was chosen over alternatives.
 // items / itemsTitle render an extra titled list inside the popup (e.g. breaking
 // down a single diagram box into the underlying Cloud Functions).
-type PopoverItem = { name: string; description: string };
+// Every user-visible text field is an L10n, resolved at render time.
+type PopoverItem = { name: string; description: L10n };
 
 type ServiceData = {
-  title: string;
-  subtitle?: string;
-  description: string;
+  title: L10n;
+  subtitle?: L10n;
+  description: L10n;
   Icon?: IconType;
   logo?: string;
   iconOnly?: boolean;
-  itemsTitle?: string;
+  itemsTitle?: L10n;
   items?: PopoverItem[];
-  rationaleTitle?: string;
-  rationale?: string;
+  rationaleTitle?: L10n;
+  rationale?: L10n;
 };
 
-type GroupData = { title?: string; eyebrow?: string };
+type GroupData = { title?: L10n; eyebrow?: L10n };
 type LabelData = {
-  title: string;
-  subtitle?: string;
+  title: L10n;
+  subtitle?: L10n;
   Icon?: IconType;
   logo?: string;
-  description?: string;
-  rationaleTitle?: string;
-  rationale?: string;
+  description?: L10n;
+  rationaleTitle?: L10n;
+  rationale?: L10n;
 };
 type StorageData = {
-  title: string;
-  description: string;
+  title: L10n;
+  description: L10n;
   logo?: string;
-  rationaleTitle?: string;
-  rationale?: string;
+  rationaleTitle?: L10n;
+  rationale?: L10n;
 };
 type BrandsData = {
-  title: string;
-  description: string;
+  title: L10n;
+  description: L10n;
   brands: { name: string; logo: string }[];
   /** Keep every brand pill on one row (no wrap). */
   singleRow?: boolean;
@@ -168,13 +172,14 @@ function Popover({
   rationaleTitle,
   rationale,
 }: {
-  title: string;
-  description: string;
-  itemsTitle?: string;
+  title: L10n;
+  description: L10n;
+  itemsTitle?: L10n;
   items?: PopoverItem[];
-  rationaleTitle?: string;
-  rationale?: string;
+  rationaleTitle?: L10n;
+  rationale?: L10n;
 }) {
+  const l = useL10n();
   // A popup with an items list needs more room: widen it and lay the items out
   // in two columns so it doesn't grow into a tall, narrow strip.
   const hasItems = !!items && items.length > 0;
@@ -185,13 +190,13 @@ function Popover({
         hasItems ? "w-[440px] max-w-[90vw]" : "w-[280px] max-w-[90vw]",
       )}
     >
-      <p className="text-sm font-bold tracking-tight text-foreground">{title}</p>
-      <p className="mt-1 text-[13px] leading-relaxed text-foreground/55">{description}</p>
+      <p className="text-sm font-bold tracking-tight text-foreground">{l(title)}</p>
+      <p className="mt-1 text-[13px] leading-relaxed text-foreground/55">{l(description)}</p>
       {hasItems && (
         <div className="mt-3 border-t border-foreground/10 pt-2.5">
           {itemsTitle && (
             <p className="text-[13px] font-bold tracking-tight text-brand">
-              {itemsTitle}
+              {l(itemsTitle)}
             </p>
           )}
           <ul className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2.5">
@@ -201,7 +206,7 @@ function Popover({
                   {item.name}
                 </p>
                 <p className="mt-0.5 text-[12px] leading-relaxed text-foreground/55">
-                  {item.description}
+                  {l(item.description)}
                 </p>
               </li>
             ))}
@@ -211,10 +216,10 @@ function Popover({
       {rationale && (
         <div className="mt-3 border-t border-foreground/10 pt-2.5">
           <p className="text-[13px] font-bold tracking-tight text-brand">
-            {rationaleTitle}
+            {rationaleTitle ? l(rationaleTitle) : null}
           </p>
           <p className="mt-1 text-[13px] leading-relaxed text-foreground/55">
-            {rationale}
+            {l(rationale)}
           </p>
         </div>
       )}
@@ -226,6 +231,7 @@ function ServiceNode({ id, data, selected }: NodeProps) {
   const d = data as ServiceData;
   const Icon = d.Icon;
   const hoveredId = useHoveredId();
+  const l = useL10n();
   return (
     <div
       className={cn(
@@ -254,10 +260,10 @@ function ServiceNode({ id, data, selected }: NodeProps) {
       {!d.iconOnly ? (
         <div className="min-w-0 leading-tight">
           <p className="truncate text-xs font-semibold tracking-tight text-foreground">
-            {d.title}
+            {l(d.title)}
           </p>
           {d.subtitle && (
-            <p className="truncate text-[10px] text-foreground/45">{d.subtitle}</p>
+            <p className="truncate text-[10px] text-foreground/45">{l(d.subtitle)}</p>
           )}
         </div>
       ) : null}
@@ -268,6 +274,7 @@ function ServiceNode({ id, data, selected }: NodeProps) {
 function StorageNode({ id, data, selected }: NodeProps) {
   const d = data as StorageData;
   const hoveredId = useHoveredId();
+  const l = useL10n();
   return (
     <div
       className={cn(
@@ -282,7 +289,7 @@ function StorageNode({ id, data, selected }: NodeProps) {
         <img src={d.logo} alt="" className="h-5 w-auto shrink-0 object-contain" />
       ) : null}
       <p className="text-[11px] font-semibold leading-tight tracking-tight text-foreground">
-        {d.title}
+        {l(d.title)}
       </p>
     </div>
   );
@@ -333,11 +340,12 @@ function BrandsNode({ id, data, selected }: NodeProps) {
 
 function GroupNode({ data }: NodeProps) {
   const d = data as GroupData;
+  const l = useL10n();
   return (
     <div className="flex h-full w-full flex-col">
       {d.eyebrow ? (
         <p className={cn("mb-2 shrink-0 text-center", groupHeaderClass)}>
-          {d.eyebrow}
+          {l(d.eyebrow)}
         </p>
       ) : null}
       <div className="relative min-h-0 flex-1 rounded-2xl border border-dashed border-foreground/25 bg-white/15">
@@ -346,7 +354,7 @@ function GroupNode({ data }: NodeProps) {
         <Handle id="top-t" type="target" position={Position.Top} className={handleClass} />
         {d.title ? (
           <span className={cn("absolute left-4 top-3", groupHeaderClass)}>
-            {d.title}
+            {l(d.title)}
           </span>
         ) : null}
       </div>
@@ -359,6 +367,7 @@ function LabelNode({ id, data, selected }: NodeProps) {
   const Icon = d.Icon;
   const interactive = !!d.description;
   const hoveredId = useHoveredId();
+  const l = useL10n();
 
   // Interactive labels (GKE, Cloud SQL, ...) render as platform buttons,
   // matching the rest of the nodes but with the light gray background. Plain
@@ -372,9 +381,9 @@ function LabelNode({ id, data, selected }: NodeProps) {
           <Icon className="h-7 w-7 shrink-0 text-brand" />
         ) : null}
         <div className="leading-tight">
-          <p className="text-xs font-bold tracking-tight text-foreground">{d.title}</p>
+          <p className="text-xs font-bold tracking-tight text-foreground">{l(d.title)}</p>
           {d.subtitle && (
-            <p className="text-[10px] text-foreground/45">{d.subtitle}</p>
+            <p className="text-[10px] text-foreground/45">{l(d.subtitle)}</p>
           )}
         </div>
       </div>
@@ -400,10 +409,10 @@ function LabelNode({ id, data, selected }: NodeProps) {
             selected && "text-brand decoration-brand",
           )}
         >
-          {d.title}
+          {l(d.title)}
         </p>
         {d.subtitle && (
-          <p className="text-[10px] text-foreground/45">{d.subtitle}</p>
+          <p className="text-[10px] text-foreground/45">{l(d.subtitle)}</p>
         )}
       </div>
     </div>
@@ -427,6 +436,21 @@ const boxStyle = (w: number, h: number, y: number) => ({
   zIndex: nodeZIndex(y),
 });
 
+// Same text in every locale (product names, technical labels).
+const same = (value: string): L10n => ({ es: value, en: value, pt: value });
+
+// Shared by every Cloud Functions node.
+const FUNCTIONS_RATIONALE_TITLE: L10n = {
+  es: "¿Por qué Cloud Functions?",
+  en: "Why Cloud Functions?",
+  pt: "Por que Cloud Functions?",
+};
+const FUNCTIONS_RATIONALE: L10n = {
+  es: "Las tareas de extracción son cortas y se ejecutan por evento, así que una función serverless es más eficiente que un servicio siempre activo. Pagamos solo por ejecución y cada función escala de forma independiente según su carga.",
+  en: "Extraction tasks are short and event-driven, so a serverless function is more efficient than an always-on service. We pay only per execution, and each function scales independently with its load.",
+  pt: "As tarefas de extração são curtas e executadas por evento, então uma função serverless é mais eficiente que um serviço sempre ativo. Pagamos apenas por execução e cada função escala de forma independente conforme sua carga.",
+};
+
 // Horizontal lane layout (left -> right):
 //   A: UI MediaLab OS  |  B: Cloud SQL  |  C: Cloud Functions  |  D: sources/sinks
 // Shared services (Secret Manager / Service Account) and outputs sit on a lower
@@ -437,7 +461,7 @@ const NODES: Node[] = [
     id: "g_ui",
     type: "group",
     position: { x: 40, y: 118 },
-    data: { eyebrow: "Next.js Frontend" },
+    data: { eyebrow: same("Next.js Frontend") },
     draggable: false,
     selectable: false,
     style: groupStyle(272, 327),
@@ -446,7 +470,9 @@ const NODES: Node[] = [
     id: "g_sql",
     type: "group",
     position: { x: 372, y: 118 },
-    data: { eyebrow: "Base de Datos" },
+    data: {
+      eyebrow: { es: "Base de Datos", en: "Database", pt: "Banco de Dados" },
+    },
     draggable: false,
     selectable: false,
     style: groupStyle(232, 327),
@@ -455,7 +481,7 @@ const NODES: Node[] = [
     id: "g_fn",
     type: "group",
     position: { x: 700, y: 148 },
-    data: { title: "Cloud Functions" },
+    data: { title: same("Cloud Functions") },
     draggable: false,
     selectable: false,
     style: groupStyle(236, 258),
@@ -468,14 +494,24 @@ const NODES: Node[] = [
     // Vertically centered in the UI header band (dashed top ~y142 → SSO/IAP at y188).
     position: { x: 101, y: 147 },
     data: {
-      title: "GKE",
-      subtitle: "Kubernetes",
+      title: same("GKE"),
+      subtitle: same("Kubernetes"),
       logo: "/logos/google-kubernetes-engine.svg",
-      description:
-        "Google Kubernetes Engine (GKE): clúster de Kubernetes que aloja la UI de Media Ledger.",
-      rationaleTitle: "¿Por qué GKE?",
-      rationale:
-        "Decisión de negocio de Falabella para alinear la plataforma con su estándar operativo: la UI deja de correr en Cloud Run y pasa a GKE. El clúster, el despliegue y la operación están a cargo del equipo de infraestructura de Falabella; la aplicación mantiene la misma imagen Docker y lógica de negocio.",
+      description: {
+        es: "Google Kubernetes Engine (GKE): clúster de Kubernetes que aloja la UI de Media Ledger.",
+        en: "Google Kubernetes Engine (GKE): the Kubernetes cluster that hosts the Media Ledger UI.",
+        pt: "Google Kubernetes Engine (GKE): cluster Kubernetes que hospeda a UI do Media Ledger.",
+      },
+      rationaleTitle: {
+        es: "¿Por qué GKE?",
+        en: "Why GKE?",
+        pt: "Por que GKE?",
+      },
+      rationale: {
+        es: "Decisión de negocio de Falabella para alinear la plataforma con su estándar operativo: la UI deja de correr en Cloud Run y pasa a GKE. El clúster, el despliegue y la operación están a cargo del equipo de infraestructura de Falabella; la aplicación mantiene la misma imagen Docker y lógica de negocio.",
+        en: "A Falabella business decision to align the platform with its operating standard: the UI moves from Cloud Run to GKE. Falabella's infrastructure team owns the cluster, deployment and operations; the application keeps the same Docker image and business logic.",
+        pt: "Decisão de negócio da Falabella para alinhar a plataforma ao seu padrão operacional: a UI deixa de rodar no Cloud Run e passa para o GKE. O cluster, o deploy e a operação ficam a cargo do time de infraestrutura da Falabella; a aplicação mantém a mesma imagem Docker e a mesma lógica de negócio.",
+      },
     },
     draggable: false,
     style: boxStyle(150, 36, 147),
@@ -486,14 +522,24 @@ const NODES: Node[] = [
     // Same header band as GKE (dashed top ~y142 → first table row at y188).
     position: { x: 403, y: 147 },
     data: {
-      title: "Cloud SQL",
-      subtitle: "(PostgreSQL)",
+      title: same("Cloud SQL"),
+      subtitle: same("(PostgreSQL)"),
       logo: "/logos/cloud-sql.svg",
-      description:
-        "Base de datos PostgreSQL administrada. Almacena usuarios, actividades, alertas y campañas de la plataforma.",
-      rationaleTitle: "¿Por qué Cloud SQL?",
-      rationale:
-        "En vez de auto-gestionar PostgreSQL en una VM, nos da backups, alta disponibilidad y parches automáticos. Frente a Firestore mantenemos un modelo relacional, que encaja mejor con los datos estructurados y los joins que necesita la plataforma.",
+      description: {
+        es: "Base de datos PostgreSQL administrada. Almacena usuarios, actividades, alertas y campañas de la plataforma.",
+        en: "Managed PostgreSQL database. Stores the platform's users, activities, alerts and campaigns.",
+        pt: "Banco de dados PostgreSQL gerenciado. Armazena usuários, atividades, alertas e campanhas da plataforma.",
+      },
+      rationaleTitle: {
+        es: "¿Por qué Cloud SQL?",
+        en: "Why Cloud SQL?",
+        pt: "Por que Cloud SQL?",
+      },
+      rationale: {
+        es: "En vez de auto-gestionar PostgreSQL en una VM, nos da backups, alta disponibilidad y parches automáticos. Frente a Firestore mantenemos un modelo relacional, que encaja mejor con los datos estructurados y los joins que necesita la plataforma.",
+        en: "Instead of self-managing PostgreSQL on a VM, it gives us automatic backups, high availability and patching. Compared with Firestore, we keep a relational model, which better fits the structured data and joins the platform needs.",
+        pt: "Em vez de autogerenciar o PostgreSQL em uma VM, ele nos dá backups, alta disponibilidade e patches automáticos. Em relação ao Firestore, mantemos um modelo relacional, que se encaixa melhor nos dados estruturados e nos joins de que a plataforma precisa.",
+      },
     },
     draggable: false,
     style: boxStyle(170, 36, 147),
@@ -505,11 +551,14 @@ const NODES: Node[] = [
     type: "service",
     position: { x: -76, y: 14 },
     data: {
-      title: "Usuarios",
+      title: { es: "Usuarios", en: "Users", pt: "Usuários" },
       Icon: UserGroupIcon,
       iconOnly: true,
-      description:
-        "Miembros del equipo que acceden a Media Ledger desde el navegador. Aunque la herramienta es de uso interno, el tráfico entra por internet hacia el load balancer público.",
+      description: {
+        es: "Miembros del equipo que acceden a Media Ledger desde el navegador. Aunque la herramienta es de uso interno, el tráfico entra por internet hacia el load balancer público.",
+        en: "Team members who access Media Ledger from the browser. Although the tool is for internal use, traffic comes in over the internet to the public load balancer.",
+        pt: "Membros do time que acessam o Media Ledger pelo navegador. Embora a ferramenta seja de uso interno, o tráfego entra pela internet até o load balancer público.",
+      },
     },
     style: boxStyle(44, 44, 14),
   },
@@ -518,13 +567,23 @@ const NODES: Node[] = [
     type: "service",
     position: { x: -148, y: 90 },
     data: {
-      title: "HTTPS Load Balancer",
+      title: same("HTTPS Load Balancer"),
       logo: "/logos/cloud-load-balancing.svg",
-      description:
-        "Punto de entrada HTTPS hacia el backend en GKE. Termina TLS, distribuye el tráfico al servicio y habilita Cloud Armor e IAP en el backend.",
-      rationaleTitle: "¿Por qué un Load Balancer?",
-      rationale:
-        "Es el patrón estándar en GCP para producción con GKE + IAP + WAF: sin load balancer no se monta Cloud Armor en el borde. En producción el acceso no usa una URL directa al clúster, sino el dominio del load balancer con WAF e IAP.",
+      description: {
+        es: "Punto de entrada HTTPS hacia el backend en GKE. Termina TLS, distribuye el tráfico al servicio y habilita Cloud Armor e IAP en el backend.",
+        en: "HTTPS entry point to the GKE backend. It terminates TLS, distributes traffic to the service and enables Cloud Armor and IAP on the backend.",
+        pt: "Ponto de entrada HTTPS para o backend no GKE. Termina o TLS, distribui o tráfego para o serviço e habilita o Cloud Armor e o IAP no backend.",
+      },
+      rationaleTitle: {
+        es: "¿Por qué un Load Balancer?",
+        en: "Why a Load Balancer?",
+        pt: "Por que um Load Balancer?",
+      },
+      rationale: {
+        es: "Es el patrón estándar en GCP para producción con GKE + IAP + WAF: sin load balancer no se monta Cloud Armor en el borde. En producción el acceso no usa una URL directa al clúster, sino el dominio del load balancer con WAF e IAP.",
+        en: "It is the standard GCP pattern for production with GKE + IAP + WAF: without a load balancer, Cloud Armor can't be set up at the edge. In production, access doesn't use a direct URL to the cluster but the load balancer's domain, with WAF and IAP.",
+        pt: "É o padrão em GCP para produção com GKE + IAP + WAF: sem load balancer não é possível montar o Cloud Armor na borda. Em produção, o acesso não usa uma URL direta para o cluster, e sim o domínio do load balancer com WAF e IAP.",
+      },
     },
     style: boxStyle(188, 44, 90),
   },
@@ -533,14 +592,24 @@ const NODES: Node[] = [
     type: "service",
     position: { x: -138, y: 186 },
     data: {
-      title: "Cloud Armor",
-      subtitle: "WAF",
+      title: same("Cloud Armor"),
+      subtitle: same("WAF"),
       logo: "/logos/cloud-armor.svg",
-      description:
-        "Firewall de aplicaciones web en el load balancer. Filtra tráfico malicioso (OWASP, bots, rate limiting) antes de que llegue a IAP y a la app.",
-      rationaleTitle: "¿Por qué Cloud Armor?",
-      rationale:
-        "Capa de defensa en profundidad aun con herramienta interna: corta escaneos y payloads sospechosos antes de autenticación. Arranca con reglas managed OWASP; reglas custom se agregan cuando seguridad lo defina.",
+      description: {
+        es: "Firewall de aplicaciones web en el load balancer. Filtra tráfico malicioso (OWASP, bots, rate limiting) antes de que llegue a IAP y a la app.",
+        en: "Web application firewall on the load balancer. It filters malicious traffic (OWASP, bots, rate limiting) before it reaches IAP and the app.",
+        pt: "Firewall de aplicações web no load balancer. Filtra tráfego malicioso (OWASP, bots, rate limiting) antes que chegue ao IAP e à app.",
+      },
+      rationaleTitle: {
+        es: "¿Por qué Cloud Armor?",
+        en: "Why Cloud Armor?",
+        pt: "Por que Cloud Armor?",
+      },
+      rationale: {
+        es: "Capa de defensa en profundidad aun con herramienta interna: corta escaneos y payloads sospechosos antes de autenticación. Arranca con reglas managed OWASP; reglas custom se agregan cuando seguridad lo defina.",
+        en: "A defense-in-depth layer even for an internal tool: it blocks scans and suspicious payloads before authentication. It starts with managed OWASP rules; custom rules are added once security defines them.",
+        pt: "Camada de defesa em profundidade mesmo sendo uma ferramenta interna: bloqueia varreduras e payloads suspeitos antes da autenticação. Começa com regras gerenciadas OWASP; regras customizadas são adicionadas quando segurança as definir.",
+      },
     },
     style: boxStyle(168, 44, 186),
   },
@@ -551,13 +620,23 @@ const NODES: Node[] = [
     type: "service",
     position: { x: 62, y: 188 },
     data: {
-      title: "SSO / IAP",
+      title: same("SSO / IAP"),
       logo: "/logos/identity-aware-proxy.svg",
-      description:
-        "Capa de acceso que autentica al equipo contra la Tabla Usuarios después del filtrado de Cloud Armor. El mecanismo concreto (Identity-Aware Proxy o SSO corporativo de Google Workspace) aún no está definido.",
-      rationaleTitle: "¿Por qué un gate de acceso gestionado?",
-      rationale:
-        "Delegamos la autenticación en un servicio gestionado (IAP o SSO corporativo) en lugar de implementar login propio: no manejamos contraseñas ni sesiones, se integra con las cuentas de la organización y la autorización se aplica antes de que el tráfico llegue a la app.",
+      description: {
+        es: "Capa de acceso que autentica al equipo contra la Tabla Usuarios después del filtrado de Cloud Armor. El mecanismo concreto (Identity-Aware Proxy o SSO corporativo de Google Workspace) aún no está definido.",
+        en: "Access layer that authenticates the team against the Users table after Cloud Armor filtering. The exact mechanism (Identity-Aware Proxy or Google Workspace corporate SSO) is not defined yet.",
+        pt: "Camada de acesso que autentica o time contra a Tabela Usuários depois da filtragem do Cloud Armor. O mecanismo concreto (Identity-Aware Proxy ou SSO corporativo do Google Workspace) ainda não está definido.",
+      },
+      rationaleTitle: {
+        es: "¿Por qué un gate de acceso gestionado?",
+        en: "Why a managed access gate?",
+        pt: "Por que um gate de acesso gerenciado?",
+      },
+      rationale: {
+        es: "Delegamos la autenticación en un servicio gestionado (IAP o SSO corporativo) en lugar de implementar login propio: no manejamos contraseñas ni sesiones, se integra con las cuentas de la organización y la autorización se aplica antes de que el tráfico llegue a la app.",
+        en: "We delegate authentication to a managed service (IAP or corporate SSO) instead of building our own login: we don't handle passwords or sessions, it integrates with the organization's accounts, and authorization is enforced before traffic reaches the app.",
+        pt: "Delegamos a autenticação a um serviço gerenciado (IAP ou SSO corporativo) em vez de implementar login próprio: não lidamos com senhas nem sessões, ele se integra às contas da organização e a autorização é aplicada antes que o tráfego chegue à app.",
+      },
     },
     style: boxStyle(228, 40, 188),
   },
@@ -566,10 +645,17 @@ const NODES: Node[] = [
     type: "service",
     position: { x: 62, y: 238 },
     data: {
-      title: "Logs de Actividades",
+      title: {
+        es: "Logs de Actividades",
+        en: "Activity Logs",
+        pt: "Logs de Atividades",
+      },
       Icon: DocumentTextIcon,
-      description:
-        "Persiste cada acción del usuario en la Tabla Actividades para auditoría.",
+      description: {
+        es: "Persiste cada acción del usuario en la Tabla Actividades para auditoría.",
+        en: "Saves every user action to the Activities table for auditing.",
+        pt: "Persiste cada ação do usuário na Tabela Atividades para auditoria.",
+      },
     },
     style: boxStyle(228, 40, 238),
   },
@@ -578,10 +664,17 @@ const NODES: Node[] = [
     type: "service",
     position: { x: 62, y: 288 },
     data: {
-      title: "Lógica de Alertas",
+      title: {
+        es: "Lógica de Alertas",
+        en: "Alert Logic",
+        pt: "Lógica de Alertas",
+      },
       Icon: BellAlertIcon,
-      description:
-        "Evalúa condiciones sobre los datos y dispara notificaciones a Teams y Gmail.",
+      description: {
+        es: "Evalúa condiciones sobre los datos y dispara notificaciones a Teams y Gmail.",
+        en: "Evaluates conditions on the data and triggers notifications to Teams and Gmail.",
+        pt: "Avalia condições sobre os dados e dispara notificações para Teams e Gmail.",
+      },
     },
     style: boxStyle(228, 40, 288),
   },
@@ -590,10 +683,17 @@ const NODES: Node[] = [
     type: "service",
     position: { x: 62, y: 338 },
     data: {
-      title: "Envío de campañas",
+      title: {
+        es: "Envío de campañas",
+        en: "Campaign deployment",
+        pt: "Envio de campanhas",
+      },
       Icon: PaperAirplaneIcon,
-      description:
-        "Publica campañas hacia Google Ads, Meta y TikTok usando la Service Account. El sistema opera tres mercados independientes (Chile, Colombia y Perú): cada país tiene sus propias credenciales de plataforma (MCC, cuentas de ads y Merchant Center), y el envío resuelve el mercado correcto según la campaña. Cada envío genera un job auditable con seguimiento paso a paso del progreso.",
+      description: {
+        es: "Publica campañas hacia Google Ads, Meta y TikTok usando la Service Account. El sistema opera tres mercados independientes (Chile, Colombia y Perú): cada país tiene sus propias credenciales de plataforma (MCC, cuentas de ads y Merchant Center), y el envío resuelve el mercado correcto según la campaña. Cada envío genera un job auditable con seguimiento paso a paso del progreso.",
+        en: "Publishes campaigns to Google Ads, Meta and TikTok using the Service Account. The system runs three independent markets (Chile, Colombia and Peru): each country has its own platform credentials (MCC, ad accounts and Merchant Center), and the deployment resolves the right market from the campaign. Each deployment creates an auditable job with step-by-step progress tracking.",
+        pt: "Publica campanhas no Google Ads, Meta e TikTok usando a Service Account. O sistema opera três mercados independentes (Chile, Colômbia e Peru): cada país tem suas próprias credenciais de plataforma (MCC, contas de anúncios e Merchant Center), e o envio resolve o mercado correto de acordo com a campanha. Cada envio gera um job auditável com acompanhamento passo a passo do progresso.",
+      },
     },
     style: boxStyle(228, 40, 338),
   },
@@ -602,10 +702,17 @@ const NODES: Node[] = [
     type: "service",
     position: { x: 62, y: 392 },
     data: {
-      title: "Captura de Datos",
+      title: {
+        es: "Captura de Datos",
+        en: "Data Capture",
+        pt: "Captura de Dados",
+      },
       Icon: ServerStackIcon,
-      description:
-        "Obtiene desde la base de datos las campañas pendientes de implementar y las prepara para mostrarlas en la UI con el contexto que el equipo necesita para operar. También consulta, por cada campaña, la predicción de consumo calculada previamente para anticipar si tenderá a un sobreconsumo o a un bajo consumo antes de que se publique.",
+      description: {
+        es: "Obtiene desde la base de datos las campañas pendientes de implementar y las prepara para mostrarlas en la UI con el contexto que el equipo necesita para operar. También consulta, por cada campaña, la predicción de consumo calculada previamente para anticipar si tenderá a un sobreconsumo o a un bajo consumo antes de que se publique.",
+        en: "Fetches the campaigns pending implementation from the database and prepares them for the UI with the context the team needs to operate. For each campaign, it also looks up the precomputed spend prediction to anticipate whether it will tend to overspend or underspend before it is published.",
+        pt: "Busca no banco de dados as campanhas pendentes de implementação e as prepara para exibição na UI com o contexto de que o time precisa para operar. Também consulta, para cada campanha, a previsão de consumo calculada previamente, para antecipar se ela tenderá a um sobreconsumo ou a um subconsumo antes de ser publicada.",
+      },
     },
     style: boxStyle(228, 40, 392),
   },
@@ -616,10 +723,17 @@ const NODES: Node[] = [
     type: "service",
     position: { x: 388, y: 188 },
     data: {
-      title: "Tabla Usuarios",
+      title: {
+        es: "Tabla Usuarios",
+        en: "Users table",
+        pt: "Tabela Usuários",
+      },
       Icon: TableCellsIcon,
-      description:
-        "Almacena las cuentas del equipo, roles y permisos. La consulta el SSO / IAP para autorizar el acceso.",
+      description: {
+        es: "Almacena las cuentas del equipo, roles y permisos. La consulta el SSO / IAP para autorizar el acceso.",
+        en: "Stores team accounts, roles and permissions. SSO / IAP queries it to authorize access.",
+        pt: "Armazena as contas do time, papéis e permissões. É consultada pelo SSO / IAP para autorizar o acesso.",
+      },
     },
     style: boxStyle(200, 40, 188),
   },
@@ -628,10 +742,17 @@ const NODES: Node[] = [
     type: "service",
     position: { x: 388, y: 238 },
     data: {
-      title: "Tabla Actividades",
+      title: {
+        es: "Tabla Actividades",
+        en: "Activities table",
+        pt: "Tabela Atividades",
+      },
       Icon: TableCellsIcon,
-      description:
-        "Registro de las acciones realizadas en la plataforma. Alimentada por los Logs de Actividades de la UI.",
+      description: {
+        es: "Registro de las acciones realizadas en la plataforma. Alimentada por los Logs de Actividades de la UI.",
+        en: "Record of the actions taken on the platform. Fed by the UI's Activity Logs.",
+        pt: "Registro das ações realizadas na plataforma. Alimentada pelos Logs de Atividades da UI.",
+      },
     },
     style: boxStyle(200, 40, 238),
   },
@@ -640,10 +761,17 @@ const NODES: Node[] = [
     type: "service",
     position: { x: 388, y: 288 },
     data: {
-      title: "Tabla Alertas",
+      title: {
+        es: "Tabla Alertas",
+        en: "Alerts table",
+        pt: "Tabela Alertas",
+      },
       Icon: TableCellsIcon,
-      description:
-        "Estado y configuración de las alertas. La escribe y lee la Lógica de Alertas de la UI.",
+      description: {
+        es: "Estado y configuración de las alertas. La escribe y lee la Lógica de Alertas de la UI.",
+        en: "Alert state and configuration. Written and read by the UI's Alert Logic.",
+        pt: "Estado e configuração dos alertas. É escrita e lida pela Lógica de Alertas da UI.",
+      },
     },
     style: boxStyle(200, 40, 288),
   },
@@ -652,10 +780,17 @@ const NODES: Node[] = [
     type: "service",
     position: { x: 388, y: 338 },
     data: {
-      title: "Tabla campañas OSS",
+      title: {
+        es: "Tabla campañas OSS",
+        en: "OSS campaigns table",
+        pt: "Tabela campanhas OSS",
+      },
       Icon: TableCellsIcon,
-      description:
-        "Datos de campañas extraídos desde OSS por las Cloud Functions.",
+      description: {
+        es: "Datos de campañas extraídos desde OSS por las Cloud Functions.",
+        en: "Campaign data extracted from OSS by the Cloud Functions.",
+        pt: "Dados de campanhas extraídos do OSS pelas Cloud Functions.",
+      },
     },
     style: boxStyle(200, 40, 338),
   },
@@ -664,10 +799,17 @@ const NODES: Node[] = [
     type: "service",
     position: { x: 388, y: 392 },
     data: {
-      title: "Tabla campañas plataformas",
+      title: {
+        es: "Tabla campañas plataformas",
+        en: "Platform campaigns table",
+        pt: "Tabela campanhas plataformas",
+      },
       Icon: TableCellsIcon,
-      description:
-        "Métricas de performance por plataforma (Google Ads, Meta, TikTok) consolidadas para la UI.",
+      description: {
+        es: "Métricas de performance por plataforma (Google Ads, Meta, TikTok) consolidadas para la UI.",
+        en: "Performance metrics per platform (Google Ads, Meta, TikTok), consolidated for the UI.",
+        pt: "Métricas de performance por plataforma (Google Ads, Meta, TikTok) consolidadas para a UI.",
+      },
     },
     style: boxStyle(200, 40, 392),
   },
@@ -680,13 +822,23 @@ const NODES: Node[] = [
     // trigger edge drops straight down: scheduler center-x = 726 + w 184 / 2.
     position: { x: 726, y: 74 },
     data: {
-      title: "Cloud Scheduler",
+      title: same("Cloud Scheduler"),
       logo: "/logos/cloud-scheduler.svg",
-      description:
-        "Cron administrado que dispara periódicamente todas las Cloud Functions de extracción: OSS, las tres de performance (Google Ads, Meta, TikTok) y la de documentos.",
-      rationaleTitle: "¿Por qué Cloud Scheduler?",
-      rationale:
-        "Preferimos un cron administrado a uno en una VM siempre encendida: no hay servidor que mantener y se integra de forma nativa con las Cloud Functions. Maneja reintentos y zonas horarias sin código adicional.",
+      description: {
+        es: "Cron administrado que dispara periódicamente todas las Cloud Functions de extracción: OSS, las tres de performance (Google Ads, Meta, TikTok) y la de documentos.",
+        en: "Managed cron that periodically triggers all the extraction Cloud Functions: OSS, the three performance ones (Google Ads, Meta, TikTok) and the documents one.",
+        pt: "Cron gerenciado que dispara periodicamente todas as Cloud Functions de extração: OSS, as três de performance (Google Ads, Meta, TikTok) e a de documentos.",
+      },
+      rationaleTitle: {
+        es: "¿Por qué Cloud Scheduler?",
+        en: "Why Cloud Scheduler?",
+        pt: "Por que Cloud Scheduler?",
+      },
+      rationale: {
+        es: "Preferimos un cron administrado a uno en una VM siempre encendida: no hay servidor que mantener y se integra de forma nativa con las Cloud Functions. Maneja reintentos y zonas horarias sin código adicional.",
+        en: "We prefer a managed cron over one on an always-on VM: there is no server to maintain and it integrates natively with Cloud Functions. It handles retries and time zones with no extra code.",
+        pt: "Preferimos um cron gerenciado a um em uma VM sempre ligada: não há servidor para manter e ele se integra de forma nativa às Cloud Functions. Lida com novas tentativas e fusos horários sem código adicional.",
+      },
     },
     style: boxStyle(184, 50, 74),
   },
@@ -697,13 +849,19 @@ const NODES: Node[] = [
     type: "service",
     position: { x: 716, y: 198 },
     data: {
-      title: "Extracción OSS Data",
+      title: {
+        es: "Extracción OSS Data",
+        en: "OSS Data Extraction",
+        pt: "Extração OSS Data",
+      },
       logo: "/logos/cloud-functions.svg",
-      description:
-        "Consume la OSS API y vuelca las campañas en la Tabla campañas OSS. La ingesta corre por mercado: Chile, Colombia y Perú se procesan de forma independiente, con datos y credenciales separados por país.",
-      rationaleTitle: "¿Por qué Cloud Functions?",
-      rationale:
-        "Las tareas de extracción son cortas y se ejecutan por evento, así que una función serverless es más eficiente que un servicio siempre activo. Pagamos solo por ejecución y cada función escala de forma independiente según su carga.",
+      description: {
+        es: "Consume la OSS API y vuelca las campañas en la Tabla campañas OSS. La ingesta corre por mercado: Chile, Colombia y Perú se procesan de forma independiente, con datos y credenciales separados por país.",
+        en: "Consumes the OSS API and loads the campaigns into the OSS campaigns table. Ingestion runs per market: Chile, Colombia and Peru are processed independently, with data and credentials separated by country.",
+        pt: "Consome a OSS API e carrega as campanhas na Tabela campanhas OSS. A ingestão roda por mercado: Chile, Colômbia e Peru são processados de forma independente, com dados e credenciais separados por país.",
+      },
+      rationaleTitle: FUNCTIONS_RATIONALE_TITLE,
+      rationale: FUNCTIONS_RATIONALE,
     },
     style: boxStyle(204, 44, 198),
   },
@@ -712,13 +870,19 @@ const NODES: Node[] = [
     type: "service",
     position: { x: 716, y: 256 },
     data: {
-      title: "Extracción de Documentos",
+      title: {
+        es: "Extracción de Documentos",
+        en: "Document Extraction",
+        pt: "Extração de Documentos",
+      },
       logo: "/logos/cloud-functions.svg",
-      description:
-        "Procesa documentos y los persiste en Google Cloud Storage.",
-      rationaleTitle: "¿Por qué Cloud Functions?",
-      rationale:
-        "Las tareas de extracción son cortas y se ejecutan por evento, así que una función serverless es más eficiente que un servicio siempre activo. Pagamos solo por ejecución y cada función escala de forma independiente según su carga.",
+      description: {
+        es: "Procesa documentos y los persiste en Google Cloud Storage.",
+        en: "Processes documents and stores them in Google Cloud Storage.",
+        pt: "Processa documentos e os persiste no Google Cloud Storage.",
+      },
+      rationaleTitle: FUNCTIONS_RATIONALE_TITLE,
+      rationale: FUNCTIONS_RATIONALE,
     },
     style: boxStyle(204, 46, 256),
   },
@@ -727,31 +891,50 @@ const NODES: Node[] = [
     type: "service",
     position: { x: 716, y: 326 },
     data: {
-      title: "Extracción de datos de performance de campañas",
+      title: {
+        es: "Extracción de datos de performance de campañas",
+        en: "Campaign performance data extraction",
+        pt: "Extração de dados de performance de campanhas",
+      },
       logo: "/logos/cloud-functions.svg",
-      description:
-        "Obtiene métricas de performance desde las plataformas de publicidad y las consolida en la Tabla campañas plataformas. Aunque acá se representa como una sola caja, en la implementación son tres Cloud Functions independientes (una por plataforma): cada una expone un endpoint HTTP, la dispara Cloud Scheduler y escribe en el dataset de performance.",
-      itemsTitle: "Las tres Cloud Functions",
+      description: {
+        es: "Obtiene métricas de performance desde las plataformas de publicidad y las consolida en la Tabla campañas plataformas. Aunque acá se representa como una sola caja, en la implementación son tres Cloud Functions independientes (una por plataforma): cada una expone un endpoint HTTP, la dispara Cloud Scheduler y escribe en el dataset de performance.",
+        en: "Fetches performance metrics from the advertising platforms and consolidates them into the Platform campaigns table. Although it is drawn here as a single box, the implementation has three independent Cloud Functions (one per platform): each exposes an HTTP endpoint, is triggered by Cloud Scheduler and writes to the performance dataset.",
+        pt: "Obtém métricas de performance das plataformas de publicidade e as consolida na Tabela campanhas plataformas. Embora aqui apareça como uma única caixa, na implementação são três Cloud Functions independentes (uma por plataforma): cada uma expõe um endpoint HTTP, é disparada pelo Cloud Scheduler e escreve no dataset de performance.",
+      },
+      itemsTitle: {
+        es: "Las tres Cloud Functions",
+        en: "The three Cloud Functions",
+        pt: "As três Cloud Functions",
+      },
       items: [
         {
           name: "gads-ingest",
-          description:
-            "Extrae métricas de Google Ads (inversión, impresiones, clics, conversiones) por campaña.",
+          description: {
+            es: "Extrae métricas de Google Ads (inversión, impresiones, clics, conversiones) por campaña.",
+            en: "Extracts Google Ads metrics (spend, impressions, clicks, conversions) per campaign.",
+            pt: "Extrai métricas do Google Ads (investimento, impressões, cliques, conversões) por campanha.",
+          },
         },
         {
           name: "meta-ingest",
-          description:
-            "Extrae la performance de Meta (Facebook e Instagram Ads) desde la Marketing API.",
+          description: {
+            es: "Extrae la performance de Meta (Facebook e Instagram Ads) desde la Marketing API.",
+            en: "Extracts Meta performance (Facebook and Instagram Ads) from the Marketing API.",
+            pt: "Extrai a performance da Meta (Facebook e Instagram Ads) pela Marketing API.",
+          },
         },
         {
           name: "tiktok-ingest",
-          description:
-            "Extrae la performance de TikTok Ads desde la Marketing API de TikTok.",
+          description: {
+            es: "Extrae la performance de TikTok Ads desde la Marketing API de TikTok.",
+            en: "Extracts TikTok Ads performance from the TikTok Marketing API.",
+            pt: "Extrai a performance do TikTok Ads pela Marketing API do TikTok.",
+          },
         },
       ],
-      rationaleTitle: "¿Por qué Cloud Functions?",
-      rationale:
-        "Las tareas de extracción son cortas y se ejecutan por evento, así que una función serverless es más eficiente que un servicio siempre activo. Pagamos solo por ejecución y cada función escala de forma independiente según su carga.",
+      rationaleTitle: FUNCTIONS_RATIONALE_TITLE,
+      rationale: FUNCTIONS_RATIONALE,
     },
     style: boxStyle(204, 56, 326),
   },
@@ -762,10 +945,13 @@ const NODES: Node[] = [
     type: "service",
     position: { x: 1000, y: 206 },
     data: {
-      title: "OSS API",
+      title: same("OSS API"),
       Icon: CloudIcon,
-      description:
-        "API externa de OSS desde donde se extraen los datos de campañas.",
+      description: {
+        es: "API externa de OSS desde donde se extraen los datos de campañas.",
+        en: "External OSS API that campaign data is extracted from.",
+        pt: "API externa do OSS de onde são extraídos os dados de campanhas.",
+      },
     },
     style: boxStyle(130, 50, 206),
   },
@@ -774,13 +960,23 @@ const NODES: Node[] = [
     type: "storage",
     position: { x: 996, y: 262 },
     data: {
-      title: "Google Cloud Storage",
+      title: same("Google Cloud Storage"),
       logo: "/logos/cloud-storage.svg",
-      description:
-        "Bucket de objetos donde se almacenan los documentos extraídos.",
-      rationaleTitle: "¿Por qué Cloud Storage?",
-      rationale:
-        "Para archivos y documentos lo elegimos antes que guardarlos en la base: es más barato por GB, escala sin límite y sirve los objetos directamente. Evita inflar Cloud SQL con blobs binarios.",
+      description: {
+        es: "Bucket de objetos donde se almacenan los documentos extraídos.",
+        en: "Object bucket where the extracted documents are stored.",
+        pt: "Bucket de objetos onde são armazenados os documentos extraídos.",
+      },
+      rationaleTitle: {
+        es: "¿Por qué Cloud Storage?",
+        en: "Why Cloud Storage?",
+        pt: "Por que Cloud Storage?",
+      },
+      rationale: {
+        es: "Para archivos y documentos lo elegimos antes que guardarlos en la base: es más barato por GB, escala sin límite y sirve los objetos directamente. Evita inflar Cloud SQL con blobs binarios.",
+        en: "For files and documents we chose it over storing them in the database: it is cheaper per GB, scales without limits and serves objects directly. It keeps Cloud SQL from filling up with binary blobs.",
+        pt: "Para arquivos e documentos, escolhemos ele em vez de guardá-los no banco: é mais barato por GB, escala sem limite e serve os objetos diretamente. Evita inflar o Cloud SQL com blobs binários.",
+      },
     },
     style: boxStyle(156, 50, 262),
   },
@@ -791,14 +987,24 @@ const NODES: Node[] = [
     type: "service",
     position: { x: 415, y: 494 },
     data: {
-      title: "Secret Manager",
-      subtitle: "dev tokens, secrets",
+      title: same("Secret Manager"),
+      subtitle: same("dev tokens, secrets"),
       logo: "/logos/secret-manager.svg",
-      description:
-        "Custodia tokens y credenciales, incluidas las de cada mercado (MCC, cuentas de ads y Merchant Center de Chile, Colombia y Perú). Solo accesible vía la Service Account.",
-      rationaleTitle: "¿Por qué Secret Manager?",
-      rationale:
-        "Centralizamos tokens y credenciales acá en lugar de variables de entorno o archivos en el repo. Ofrece versionado, control de acceso por IAM y auditoría de cada lectura del secreto.",
+      description: {
+        es: "Custodia tokens y credenciales, incluidas las de cada mercado (MCC, cuentas de ads y Merchant Center de Chile, Colombia y Perú). Solo accesible vía la Service Account.",
+        en: "Holds tokens and credentials, including each market's (MCC, ad accounts and Merchant Center for Chile, Colombia and Peru). Only accessible through the Service Account.",
+        pt: "Guarda tokens e credenciais, incluindo as de cada mercado (MCC, contas de anúncios e Merchant Center do Chile, Colômbia e Peru). Acessível apenas via Service Account.",
+      },
+      rationaleTitle: {
+        es: "¿Por qué Secret Manager?",
+        en: "Why Secret Manager?",
+        pt: "Por que Secret Manager?",
+      },
+      rationale: {
+        es: "Centralizamos tokens y credenciales acá en lugar de variables de entorno o archivos en el repo. Ofrece versionado, control de acceso por IAM y auditoría de cada lectura del secreto.",
+        en: "We centralize tokens and credentials here instead of in environment variables or files in the repo. It provides versioning, IAM access control and an audit trail of every secret read.",
+        pt: "Centralizamos tokens e credenciais aqui em vez de variáveis de ambiente ou arquivos no repositório. Oferece versionamento, controle de acesso por IAM e auditoria de cada leitura do segredo.",
+      },
     },
     style: boxStyle(158, 64, 494),
   },
@@ -807,13 +1013,23 @@ const NODES: Node[] = [
     type: "service",
     position: { x: 625, y: 498 },
     data: {
-      title: "Service Account",
+      title: same("Service Account"),
       logo: "/logos/iam.svg",
-      description:
-        "Identidad de servicio que conecta la UI en GKE (vía Workload Identity), las Cloud Functions y Secret Manager con permisos acotados.",
-      rationaleTitle: "¿Por qué IAM / Service Accounts?",
-      rationale:
-        "Cada componente usa una Service Account con permisos mínimos en vez de credenciales compartidas. En GKE los pods se vinculan a la Service Account de GCP mediante Workload Identity; IAM permite acotar exactamente qué puede hacer cada servicio y rotar credenciales sin tocar el código.",
+      description: {
+        es: "Identidad de servicio que conecta la UI en GKE (vía Workload Identity), las Cloud Functions y Secret Manager con permisos acotados.",
+        en: "Service identity that connects the UI on GKE (via Workload Identity), the Cloud Functions and Secret Manager with scoped permissions.",
+        pt: "Identidade de serviço que conecta a UI no GKE (via Workload Identity), as Cloud Functions e o Secret Manager com permissões restritas.",
+      },
+      rationaleTitle: {
+        es: "¿Por qué IAM / Service Accounts?",
+        en: "Why IAM / Service Accounts?",
+        pt: "Por que IAM / Service Accounts?",
+      },
+      rationale: {
+        es: "Cada componente usa una Service Account con permisos mínimos en vez de credenciales compartidas. En GKE los pods se vinculan a la Service Account de GCP mediante Workload Identity; IAM permite acotar exactamente qué puede hacer cada servicio y rotar credenciales sin tocar el código.",
+        en: "Each component uses a Service Account with least-privilege permissions instead of shared credentials. On GKE, pods are bound to the GCP Service Account through Workload Identity; IAM lets us scope exactly what each service can do and rotate credentials without touching the code.",
+        pt: "Cada componente usa uma Service Account com permissões mínimas em vez de credenciais compartilhadas. No GKE, os pods são vinculados à Service Account do GCP via Workload Identity; o IAM permite restringir exatamente o que cada serviço pode fazer e rotacionar credenciais sem mexer no código.",
+      },
     },
     style: boxStyle(168, 58, 498),
   },
@@ -824,15 +1040,22 @@ const NODES: Node[] = [
     type: "brands",
     position: { x: 28, y: 474 },
     data: {
-      title: "Notificaciones",
+      title: {
+        es: "Notificaciones",
+        en: "Notifications",
+        pt: "Notificações",
+      },
       singleRow: true,
       iconsOnly: true,
       brands: [
         { name: "Teams", logo: "/logos/teams.svg" },
         { name: "Gmail", logo: "/logos/gmail.svg" },
       ],
-      description:
-        "Canales de salida de las alertas: mensajes a Microsoft Teams y correos por Gmail.",
+      description: {
+        es: "Canales de salida de las alertas: mensajes a Microsoft Teams y correos por Gmail.",
+        en: "Output channels for alerts: Microsoft Teams messages and Gmail emails.",
+        pt: "Canais de saída dos alertas: mensagens no Microsoft Teams e e-mails pelo Gmail.",
+      },
     },
     style: boxStyle(120, 64, 474),
   },
@@ -841,7 +1064,11 @@ const NODES: Node[] = [
     type: "brands",
     position: { x: 488, y: 588 },
     data: {
-      title: "Plataformas de publicidad",
+      title: {
+        es: "Plataformas de publicidad",
+        en: "Advertising platforms",
+        pt: "Plataformas de publicidade",
+      },
       singleRow: true,
       iconsOnly: true,
       brands: [
@@ -850,27 +1077,48 @@ const NODES: Node[] = [
         { name: "TikTok", logo: "/logos/tiktok.svg" },
         { name: "DV360", logo: "/logos/dv360.svg" },
       ],
-      description:
-        "Plataformas destino del envío de campañas y origen de los datos de performance.",
-      itemsTitle: "Tipos de campaña que se pueden enviar",
+      description: {
+        es: "Plataformas destino del envío de campañas y origen de los datos de performance.",
+        en: "Target platforms for campaign deployment and source of the performance data.",
+        pt: "Plataformas de destino do envio de campanhas e origem dos dados de performance.",
+      },
+      itemsTitle: {
+        es: "Tipos de campaña que se pueden enviar",
+        en: "Campaign types that can be deployed",
+        pt: "Tipos de campanha que podem ser enviados",
+      },
       items: [
         {
           name: "Google Ads",
-          description:
-            "Performance Max, Shopping, Search, Demand Gen y Display.",
+          description: {
+            es: "Performance Max, Shopping, Search, Demand Gen y Display.",
+            en: "Performance Max, Shopping, Search, Demand Gen and Display.",
+            pt: "Performance Max, Shopping, Search, Demand Gen e Display.",
+          },
         },
         {
           name: "Meta",
-          description: "Campañas de Meta Ads (Facebook e Instagram).",
+          description: {
+            es: "Campañas de Meta Ads (Facebook e Instagram).",
+            en: "Meta Ads campaigns (Facebook and Instagram).",
+            pt: "Campanhas de Meta Ads (Facebook e Instagram).",
+          },
         },
         {
           name: "TikTok",
-          description: "Campañas de TikTok Ads (deploy nativo en curso).",
+          description: {
+            es: "Campañas de TikTok Ads (deploy nativo en curso).",
+            en: "TikTok Ads campaigns (native deployment in progress).",
+            pt: "Campanhas de TikTok Ads (deploy nativo em andamento).",
+          },
         },
         {
           name: "DV360",
-          description:
-            "Campañas de Display & Video 360 (compra programática de display y video).",
+          description: {
+            es: "Campañas de Display & Video 360 (compra programática de display y video).",
+            en: "Display & Video 360 campaigns (programmatic display and video buying).",
+            pt: "Campanhas de Display & Video 360 (compra programática de display e vídeo).",
+          },
         },
       ],
     },
@@ -1178,6 +1426,7 @@ function verticalPanLimits(zoom: number, height: number) {
 }
 
 function DiagramInner() {
+  const t = useTranslations("architecture");
   const [nodes, , onNodesChange] = useNodesState(NODES);
   const [edges] = useEdgesState(EDGES);
   const { setNodes, fitView, getViewport } = useReactFlow();
@@ -1279,7 +1528,7 @@ function DiagramInner() {
         // rest (group containers, plain lane labels, etc.).
         const target = nds.find((n) => n.id === clickedNode.id);
         const interactive = Boolean(
-          (target?.data as { description?: string } | undefined)?.description,
+          (target?.data as { description?: L10n } | undefined)?.description,
         );
         if (!interactive) return nds;
         return nds.map((n) => ({ ...n, selected: n.id === clickedNode.id }));
@@ -1301,12 +1550,12 @@ function DiagramInner() {
   // and never clipped by the canvas edges regardless of where the node sits.
   const selectedData = nodes.find((n) => n.selected)?.data as
     | {
-        title?: string;
-        description?: string;
-        itemsTitle?: string;
+        title?: L10n;
+        description?: L10n;
+        itemsTitle?: L10n;
         items?: PopoverItem[];
-        rationaleTitle?: string;
-        rationale?: string;
+        rationaleTitle?: L10n;
+        rationale?: L10n;
       }
     | undefined;
 
@@ -1319,9 +1568,7 @@ function DiagramInner() {
         {/* Header: interaction hint (section title lives in the navbar) */}
         <div className="flex items-center justify-between gap-6">
           <p className="max-w-2xl text-sm text-foreground/50 leading-relaxed">
-            Diagrama interactivo de la infraestructura. Arrastrá o scrolleá de costado
-            para moverte, hacé pinch o Ctrl + rueda para el zoom y clic en cualquier
-            componente para ver su detalle.
+            {t("intro")}
           </p>
         </div>
 
@@ -1378,7 +1625,7 @@ function DiagramInner() {
           <div className="pointer-events-none absolute inset-0 z-50 flex items-center justify-center p-6 -translate-y-16">
             <div className="pointer-events-auto">
               <Popover
-                title={selectedData.title ?? ""}
+                title={selectedData.title ?? { es: "", en: "", pt: "" }}
                 description={selectedData.description}
                 itemsTitle={selectedData.itemsTitle}
                 items={selectedData.items}
@@ -1396,8 +1643,8 @@ function DiagramInner() {
         <button
           type="button"
           onClick={handleReset}
-          aria-label="Reiniciar diagrama"
-          title="Reiniciar diagrama"
+          aria-label={t("actions.reset")}
+          title={t("actions.reset")}
           className={diagramActionBtnClass}
         >
           <ArrowPathIcon className="h-5 w-5" />
@@ -1405,8 +1652,8 @@ function DiagramInner() {
         <button
           type="button"
           onClick={handleOpenHistory}
-          aria-label="Historial de cambios"
-          title="Historial de cambios"
+          aria-label={t("actions.history")}
+          title={t("actions.history")}
           className={diagramActionBtnClass}
         >
           <ClockIcon className="h-5 w-5" />

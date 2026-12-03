@@ -3,10 +3,12 @@
 import { useEffect, useId, useState } from "react";
 import { createPortal } from "react-dom";
 import { XMarkIcon } from "@heroicons/react/24/outline";
+import { useTranslations } from "next-intl";
 
 // Inline, clickable "OSS" term that opens a popup explaining what OSS is.
 // Drop it anywhere OSS is mentioned in the landing copy.
 export function OssTerm() {
+  const t = useTranslations("home.oss");
   const [open, setOpen] = useState(false);
   const titleId = useId();
   const descriptionId = useId();
@@ -42,7 +44,7 @@ export function OssTerm() {
           <button
             type="button"
             tabIndex={-1}
-            aria-label="Cerrar"
+            aria-label={t("close")}
             className="absolute inset-0 bg-foreground/20 backdrop-blur-[2px]"
             onClick={() => setOpen(false)}
           />
@@ -59,11 +61,11 @@ export function OssTerm() {
                 id={titleId}
                 className="font-heading text-xl font-semibold tracking-tight text-foreground"
               >
-                ¿Qué es OSS?
+                {t("title")}
               </h2>
               <button
                 type="button"
-                aria-label="Cerrar"
+                aria-label={t("close")}
                 onClick={() => setOpen(false)}
                 className="rounded-full p-1.5 text-foreground/40 transition-colors hover:bg-foreground/5 hover:text-foreground"
               >
@@ -76,15 +78,10 @@ export function OssTerm() {
               className="space-y-3 text-sm leading-relaxed text-foreground/70"
             >
               <p>
-                OSS es el sistema de planificación de medios de Falabella. Es
-                donde se definen y aprueban las estrategias de cada campaña
-                —presupuestos, objetivos, segmentación y calendario— antes de
-                que se ejecuten.
+                {t("body1")}
               </p>
               <p>
-                La versión de Falabella de Media Ledger toma esas estrategias ya aprobadas en OSS y se
-                encarga de desplegarlas en Google Ads, Meta, TikTok y DV 360, en
-                los tres mercados, sin reconfigurar cada campaña a mano.
+                {t("body2")}
               </p>
             </div>
           </div>

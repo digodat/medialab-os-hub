@@ -14,6 +14,8 @@
 //   24-27 -> Jul '27
 //   28-31 -> Ago '27
 
+import type { L10n, Locale } from "@/i18n/config";
+
 export type RoadmapStatus = "planned" | "in-progress" | "done";
 
 export type RoadmapEpic = {
@@ -21,8 +23,8 @@ export type RoadmapEpic = {
   // a React key, so it must be unique across the whole ROADMAP_EPICS array and
   // should not change once other epics depend on it.
   id: string;
-  // Bar label shown on the chart and as the dialog title.
-  title: string;
+  // Bar label shown on the chart and as the dialog title, per locale.
+  title: L10n;
   // Swimlane this epic belongs to. MUST match a `RoadmapGroup.id` from
   // ROADMAP_GROUPS (e.g. "infra" | "datos" | "app"). An epic whose group does
   // not exist there is silently dropped (it is filtered out by group in the
@@ -36,9 +38,9 @@ export type RoadmapEpic = {
   startWeek: number;
   endWeek: number;
   status: RoadmapStatus;
-  // Subtasks shown as a bullet list in the task detail popup. Plain strings,
-  // one bullet each. UI copy in Spanish with correct accents.
-  detail: string[];
+  // Subtasks shown as a bullet list in the task detail popup, per locale. Plain
+  // strings, one bullet each; every locale should have the same bullets.
+  detail: L10n<string[]>;
   // IDs of epics that must finish before this one. Each id is rendered as a
   // dashed dependency arrow from the source's end to this epic's start. See the
   // "DEPENDENCIES" section in the ROADMAP_EPICS guide below for the rules.
@@ -53,28 +55,28 @@ export const BAR_H = 26;
 
 export const STATUS_STYLES: Record<
   RoadmapStatus,
-  { bar: string; dot: string; label: string }
+  { bar: string; dot: string; label: L10n }
 > = {
   done: {
     bar: "border-emerald-300/70 bg-emerald-50/85 text-emerald-900",
     dot: "bg-emerald-500",
-    label: "Completado",
+    label: { es: "Completado", en: "Done", pt: "Concluído" },
   },
   "in-progress": {
     bar: "border-brand/30 bg-brand-subtle text-brand",
     dot: "bg-brand",
-    label: "En curso",
+    label: { es: "En curso", en: "In progress", pt: "Em andamento" },
   },
   planned: {
     bar: "border-foreground/15 bg-white/70 text-foreground/80",
     dot: "bg-foreground/35",
-    label: "Planificado",
+    label: { es: "Planificado", en: "Planned", pt: "Planejado" },
   },
 };
 
 export type RoadmapGroup = {
   id: string;
-  name: string;
+  name: L10n;
 };
 
 // Timeline starts at January 2027 (month index 0, 0-based) and spans 8 months
@@ -84,25 +86,19 @@ export const TIMELINE_START = { year: 2027, month: 0 } as const;
 export const TIMELINE_MONTHS = 8;
 export const WEEKS_PER_MONTH = 4;
 
-const MONTH_ABBR = [
-  "Ene",
-  "Feb",
-  "Mar",
-  "Abr",
-  "May",
-  "Jun",
-  "Jul",
-  "Ago",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dic",
-];
+const MONTH_ABBR: L10n<string[]> = {
+  es: ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"],
+  en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+  pt: ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"],
+};
+
+// Prefix for week labels (S1..S4 in Spanish and Portuguese, W1..W4 in English).
+const WEEK_PREFIX: L10n = { es: "S", en: "W", pt: "S" };
 
 export const ROADMAP_GROUPS: RoadmapGroup[] = [
-  { id: "infra", name: "Infraestructura" },
-  { id: "producto", name: "Producto" },
-  { id: "multicliente", name: "Multicliente" },
+  { id: "infra", name: { es: "Infraestructura", en: "Infrastructure", pt: "Infraestrutura" } },
+  { id: "producto", name: { es: "Producto", en: "Product", pt: "Produto" } },
+  { id: "multicliente", name: { es: "Multicliente", en: "Multi-client", pt: "Multicliente" } },
 ];
 
 // =============================================================================
@@ -123,12 +119,12 @@ export const ROADMAP_GROUPS: RoadmapGroup[] = [
 //
 //   {
 //     id: "mi-epica",            // unique, kebab-case, never reused
-//     title: "Título visible",   // Spanish, shown on the bar
+//     title: { es: "Título", en: "Title", pt: "Título" }, // shown on the bar
 //     group: "app",              // must be a RoadmapGroup.id (see ROADMAP_GROUPS)
 //     startWeek: 8,              // 0-based week index from TIMELINE_START
 //     endWeek: 9,                // inclusive; === startWeek for a 1-week bar
 //     status: "planned",         // "planned" | "in-progress" | "done"
-//     detail: ["Subtarea 1", "Subtarea 2"], // bullets in the popup
+//     detail: { es: [...], en: [...], pt: [...] }, // bullets in the popup
 //     // dependsOn: ["otra-epica"], // optional, see DEPENDENCIES below
 //     // owner: "Monks",            // optional badge
 //   }
@@ -198,230 +194,484 @@ export const ROADMAP_GROUPS: RoadmapGroup[] = [
 // "Falabella").
 // =============================================================================
 export const ROADMAP_EPICS: RoadmapEpic[] = [
-  // Plan para llevar la app a la org de Monks como producto general y
-  // multicliente (ver secciones Producto y Diseño multicliente). Inicio
-  // tentativo: Ene '27 S1 (week 0); todavía no hay fecha confirmada, así que
-  // para correr el plan entero alcanza con desplazar todas las semanas.
+  // Plan to move the app into the Monks org as a general, multi-client product
+  // (see the Product and Multi-client design sections). Tentative start:
+  // Jan '27 W1 (week 0); there is no confirmed date yet, so shifting every
+  // week is enough to move the whole plan.
   {
     id: "monks-accesos",
-    title: "Accesos a las APIs",
+    title: {
+      es: "Accesos a las APIs",
+      en: "API access",
+      pt: "Acesso às APIs",
+    },
     group: "infra",
     startWeek: 0,
     endWeek: 3,
     status: "planned",
-    detail: [
-      "Proyecto de GCP en la org de Monks.",
-      "Developer token de Google Ads con acceso estándar.",
-      "App de Meta con revisión de permisos de anuncios.",
-      "App de TikTok aprobada para la Marketing API.",
-      "Corre en paralelo: es espera de aprobaciones, no desarrollo.",
-    ],
+    detail: {
+      es: [
+        "Proyecto de GCP en la org de Monks.",
+        "Developer token de Google Ads con acceso estándar.",
+        "App de Meta con revisión de permisos de anuncios.",
+        "App de TikTok aprobada para la Marketing API.",
+        "Corre en paralelo: es espera de aprobaciones, no desarrollo.",
+      ],
+      en: [
+        "GCP project in the Monks org.",
+        "Google Ads developer token with standard access.",
+        "Meta app with ads permissions review.",
+        "TikTok app approved for the Marketing API.",
+        "Runs in parallel: it is waiting on approvals, not development.",
+      ],
+      pt: [
+        "Projeto de GCP na org da Monks.",
+        "Developer token do Google Ads com acesso padrão.",
+        "App da Meta com revisão de permissões de anúncios.",
+        "App do TikTok aprovado para a Marketing API.",
+        "Corre em paralelo: é espera de aprovações, não desenvolvimento.",
+      ],
+    },
   },
   {
     id: "monks-dominio",
-    title: "Inmersión en el dominio",
+    title: {
+      es: "Inmersión en el dominio",
+      en: "Domain onboarding",
+      pt: "Imersão no domínio",
+    },
     group: "producto",
     startWeek: 0,
     endWeek: 1,
     status: "planned",
-    detail: [
-      "Recorrido del código actual: envío, jobs y clientes de las plataformas.",
-      "Reglas de cada plataforma por formato y objetivo.",
-      "Copia inicial del código en el repositorio de Monks.",
-    ],
+    detail: {
+      es: [
+        "Recorrido del código actual: envío, jobs y clientes de las plataformas.",
+        "Reglas de cada plataforma por formato y objetivo.",
+        "Copia inicial del código en el repositorio de Monks.",
+      ],
+      en: [
+        "Walkthrough of the current code: deployment, jobs and platform clients.",
+        "Rules for each platform by format and objective.",
+        "Initial copy of the code into the Monks repository.",
+      ],
+      pt: [
+        "Percurso pelo código atual: envio, jobs e clientes das plataformas.",
+        "Regras de cada plataforma por formato e objetivo.",
+        "Cópia inicial do código no repositório da Monks.",
+      ],
+    },
   },
   {
     id: "monks-cloud-run",
-    title: "La app en Cloud Run",
+    title: {
+      es: "La app en Cloud Run",
+      en: "The app on Cloud Run",
+      pt: "O app no Cloud Run",
+    },
     group: "infra",
     startWeek: 2,
     endWeek: 4,
     status: "planned",
     dependsOn: ["monks-dominio"],
-    detail: [
-      "Cloud Run, Cloud SQL, Storage, Jobs y Scheduler creados de forma automatizada.",
-      "Despliegue automatizado con tests y migraciones.",
-      "Login con las cuentas de Google de Monks.",
-      "Un envío de prueba por tipo de campaña (Hito A).",
-    ],
+    detail: {
+      es: [
+        "Cloud Run, Cloud SQL, Storage, Jobs y Scheduler creados de forma automatizada.",
+        "Despliegue automatizado con tests y migraciones.",
+        "Login con las cuentas de Google de Monks.",
+        "Un envío de prueba por tipo de campaña (Hito A).",
+      ],
+      en: [
+        "Cloud Run, Cloud SQL, Storage, Jobs and Scheduler provisioned automatically.",
+        "Automated deployment with tests and migrations.",
+        "Login with Monks Google accounts.",
+        "One test deployment per campaign type (Milestone A).",
+      ],
+      pt: [
+        "Cloud Run, Cloud SQL, Storage, Jobs e Scheduler criados de forma automatizada.",
+        "Deploy automatizado com testes e migrações.",
+        "Login com as contas Google da Monks.",
+        "Um envio de teste por tipo de campanha (Marco A).",
+      ],
+    },
   },
   {
     id: "monks-limpieza",
-    title: "Quitar módulos a medida",
+    title: {
+      es: "Quitar módulos a medida",
+      en: "Remove custom modules",
+      pt: "Remover módulos sob medida",
+    },
     group: "producto",
     startWeek: 5,
     endWeek: 5,
     status: "planned",
     dependsOn: ["monks-cloud-run"],
-    detail: [
-      "Sacar las integraciones hechas a medida del cliente original: herramienta de planificación, códigos de tracking y fuentes de analítica.",
-      "Sacar las reglas puntuales por mercado.",
-      "Dejar los tests en verde sin esos módulos.",
-    ],
+    detail: {
+      es: [
+        "Sacar las integraciones hechas a medida del cliente original: herramienta de planificación, códigos de tracking y fuentes de analítica.",
+        "Sacar las reglas puntuales por mercado.",
+        "Dejar los tests en verde sin esos módulos.",
+      ],
+      en: [
+        "Remove the integrations built for the original client: planning tool, tracking codes and analytics sources.",
+        "Remove one-off market-specific rules.",
+        "Keep the tests green without those modules.",
+      ],
+      pt: [
+        "Remover as integrações feitas sob medida para o cliente original: ferramenta de planejamento, códigos de tracking e fontes de analytics.",
+        "Remover as regras pontuais por mercado.",
+        "Deixar os testes verdes sem esses módulos.",
+      ],
+    },
   },
   {
     id: "monks-mercados",
-    title: "Mercados y Centro de Cuentas",
+    title: {
+      es: "Mercados y Centro de Cuentas",
+      en: "Markets and Account Center",
+      pt: "Mercados e Central de Contas",
+    },
     group: "producto",
     startWeek: 6,
     endWeek: 7,
     status: "planned",
     dependsOn: ["monks-limpieza"],
-    detail: [
-      "Mercados y monedas configurables.",
-      "Cuentas, páginas, píxeles, apps y feeds solo desde el Centro de Cuentas.",
-      "Credenciales por cuenta, no por mercado.",
-    ],
+    detail: {
+      es: [
+        "Mercados y monedas configurables.",
+        "Cuentas, páginas, píxeles, apps y feeds solo desde el Centro de Cuentas.",
+        "Credenciales por cuenta, no por mercado.",
+      ],
+      en: [
+        "Configurable markets and currencies.",
+        "Accounts, pages, pixels, apps and feeds only from the Account Center.",
+        "Credentials per account, not per market.",
+      ],
+      pt: [
+        "Mercados e moedas configuráveis.",
+        "Contas, páginas, pixels, apps e feeds apenas pela Central de Contas.",
+        "Credenciais por conta, não por mercado.",
+      ],
+    },
   },
   {
     id: "monks-tracking",
-    title: "Nombres y tracking por plantilla",
+    title: {
+      es: "Nombres y tracking por plantilla",
+      en: "Template-based naming and tracking",
+      pt: "Nomes e tracking por template",
+    },
     group: "producto",
     startWeek: 8,
     endWeek: 8,
     status: "planned",
     dependsOn: ["monks-mercados"],
-    detail: [
-      "Plantilla de nombres de campaña por cliente.",
-      "Plantilla de UTMs y códigos de tracking por cliente.",
-    ],
+    detail: {
+      es: [
+        "Plantilla de nombres de campaña por cliente.",
+        "Plantilla de UTMs y códigos de tracking por cliente.",
+      ],
+      en: [
+        "Campaign naming template per client.",
+        "UTM and tracking code template per client.",
+      ],
+      pt: [
+        "Template de nomes de campanha por cliente.",
+        "Template de UTMs e códigos de tracking por cliente.",
+      ],
+    },
   },
   {
     id: "monks-brief-diseno",
-    title: "Diseño del brief",
+    title: {
+      es: "Diseño del brief",
+      en: "Brief design",
+      pt: "Design do brief",
+    },
     group: "producto",
     startWeek: 9,
     endWeek: 10,
     status: "planned",
     dependsOn: ["monks-tracking"],
-    detail: [
-      "Campos de Campaña, Línea y Pack creativo, validados con planners.",
-      "Campos y validaciones según plataforma y formato.",
-      "Plantilla de Sheets o Excel para importar.",
-    ],
+    detail: {
+      es: [
+        "Campos de Campaña, Línea y Pack creativo, validados con planners.",
+        "Campos y validaciones según plataforma y formato.",
+        "Plantilla de Sheets o Excel para importar.",
+      ],
+      en: [
+        "Campaign, Line and Creative pack fields, validated with planners.",
+        "Fields and validations by platform and format.",
+        "Sheets or Excel template for importing.",
+      ],
+      pt: [
+        "Campos de Campanha, Linha e Pacote criativo, validados com planners.",
+        "Campos e validações conforme a plataforma e o formato.",
+        "Template de Sheets ou Excel para importar.",
+      ],
+    },
   },
   {
     id: "monks-brief-app",
-    title: "Brief en la app",
+    title: {
+      es: "Brief en la app",
+      en: "Brief in the app",
+      pt: "Brief no app",
+    },
     group: "producto",
     startWeek: 11,
     endWeek: 12,
     status: "planned",
     dependsOn: ["monks-brief-diseno"],
-    detail: [
-      "Formulario de brief y pantalla con la lista de briefs.",
-      "Importación desde la plantilla, con errores por línea.",
-    ],
+    detail: {
+      es: [
+        "Formulario de brief y pantalla con la lista de briefs.",
+        "Importación desde la plantilla, con errores por línea.",
+      ],
+      en: [
+        "Brief form and a screen listing the briefs.",
+        "Import from the template, with errors per line.",
+      ],
+      pt: [
+        "Formulário de brief e tela com a lista de briefs.",
+        "Importação a partir do template, com erros por linha.",
+      ],
+    },
   },
   {
     id: "monks-asistente",
-    title: "Envío desde el brief",
+    title: {
+      es: "Envío desde el brief",
+      en: "Deployment from the brief",
+      pt: "Envio a partir do brief",
+    },
     group: "producto",
     startWeek: 13,
     endWeek: 14,
     status: "planned",
     dependsOn: ["monks-brief-app"],
-    detail: [
-      "El asistente de envío lee el brief con campos explícitos.",
-      "Probar cada tipo de envío contra las plataformas.",
-    ],
+    detail: {
+      es: [
+        "El asistente de envío lee el brief con campos explícitos.",
+        "Probar cada tipo de envío contra las plataformas.",
+      ],
+      en: [
+        "The deployment wizard reads the brief with explicit fields.",
+        "Test each deployment type against the platforms.",
+      ],
+      pt: [
+        "O assistente de envio lê o brief com campos explícitos.",
+        "Testar cada tipo de envio nas plataformas.",
+      ],
+    },
   },
   {
     id: "monks-creativos",
-    title: "Creativos por línea",
+    title: {
+      es: "Creativos por línea",
+      en: "Creatives per line",
+      pt: "Criativos por linha",
+    },
     group: "producto",
     startWeek: 15,
     endWeek: 16,
     status: "planned",
     dependsOn: ["monks-asistente"],
-    detail: [
-      "Subida de archivos a cada línea del brief.",
-      "Detección de tamaño, proporción y duración.",
-      "Aviso de formas faltantes según el formato.",
-      "Packs reutilizables entre líneas.",
-    ],
+    detail: {
+      es: [
+        "Subida de archivos a cada línea del brief.",
+        "Detección de tamaño, proporción y duración.",
+        "Aviso de formas faltantes según el formato.",
+        "Packs reutilizables entre líneas.",
+      ],
+      en: [
+        "File upload to each brief line.",
+        "Detection of size, aspect ratio and duration.",
+        "Warning for missing shapes required by the format.",
+        "Packs reusable across lines.",
+      ],
+      pt: [
+        "Upload de arquivos para cada linha do brief.",
+        "Detecção de tamanho, proporção e duração.",
+        "Aviso de formas faltantes conforme o formato.",
+        "Pacotes reutilizáveis entre linhas.",
+      ],
+    },
   },
   {
     id: "monks-textos",
-    title: "Grilla de textos",
+    title: {
+      es: "Grilla de textos",
+      en: "Copy grid",
+      pt: "Grade de textos",
+    },
     group: "producto",
     startWeek: 17,
     endWeek: 17,
     status: "planned",
     dependsOn: ["monks-creativos"],
-    detail: [
-      "Títulos, descripciones y CTA por línea.",
-      "Límites de caracteres de cada plataforma en vivo.",
-      "Primer uso real del producto (Hito B).",
-    ],
+    detail: {
+      es: [
+        "Títulos, descripciones y CTA por línea.",
+        "Límites de caracteres de cada plataforma en vivo.",
+        "Primer uso real del producto (Hito B).",
+      ],
+      en: [
+        "Headlines, descriptions and CTA per line.",
+        "Live character limits for each platform.",
+        "First real use of the product (Milestone B).",
+      ],
+      pt: [
+        "Títulos, descrições e CTA por linha.",
+        "Limites de caracteres de cada plataforma em tempo real.",
+        "Primeiro uso real do produto (Marco B).",
+      ],
+    },
   },
   {
     id: "monks-panel",
-    title: "Panel de clientes",
+    title: {
+      es: "Panel de clientes",
+      en: "Client panel",
+      pt: "Painel de clientes",
+    },
     group: "multicliente",
     startWeek: 18,
     endWeek: 19,
     status: "planned",
     dependsOn: ["monks-textos"],
-    detail: [
-      "Clientes, usuarios y membresías con roles.",
-      "La app toma los datos del cliente elegido y valida la membresía antes de cada consulta.",
-    ],
+    detail: {
+      es: [
+        "Clientes, usuarios y membresías con roles.",
+        "La app toma los datos del cliente elegido y valida la membresía antes de cada consulta.",
+      ],
+      en: [
+        "Clients, users and memberships with roles.",
+        "The app uses the selected client's data and checks membership before every query.",
+      ],
+      pt: [
+        "Clientes, usuários e associações com papéis.",
+        "O app usa os dados do cliente escolhido e valida a associação antes de cada consulta.",
+      ],
+    },
   },
   {
     id: "monks-alta",
-    title: "Alta automatizada",
+    title: {
+      es: "Alta automatizada",
+      en: "Automated onboarding",
+      pt: "Cadastro automatizado",
+    },
     group: "multicliente",
     startWeek: 20,
     endWeek: 21,
     status: "planned",
     dependsOn: ["monks-panel"],
-    detail: [
-      "Creación del dataset, el bucket, la cuenta de servicio, los secretos y el worker del cliente.",
-      "Estados En creación, Activo y Error en el panel.",
-      "Baja con la misma automatización.",
-    ],
+    detail: {
+      es: [
+        "Creación del dataset, el bucket, la cuenta de servicio, los secretos y el worker del cliente.",
+        "Estados En creación, Activo y Error en el panel.",
+        "Baja con la misma automatización.",
+      ],
+      en: [
+        "Creation of the client's dataset, bucket, service account, secrets and worker.",
+        "Creating, Active and Error states in the panel.",
+        "Offboarding with the same automation.",
+      ],
+      pt: [
+        "Criação do dataset, do bucket, da conta de serviço, dos segredos e do worker do cliente.",
+        "Status Em criação, Ativo e Erro no painel.",
+        "Descadastro com a mesma automação.",
+      ],
+    },
   },
   {
     id: "monks-tokens",
-    title: "Tokens por OAuth",
+    title: {
+      es: "Tokens por OAuth",
+      en: "OAuth tokens",
+      pt: "Tokens via OAuth",
+    },
     group: "multicliente",
     startWeek: 22,
     endWeek: 22,
     status: "planned",
     dependsOn: ["monks-alta"],
-    detail: [
-      "Conexión de Google Ads, Meta y TikTok desde el panel.",
-      "Refresh token en un secreto del cliente.",
-      "Job diario de tokens vencidos o revocados.",
-    ],
+    detail: {
+      es: [
+        "Conexión de Google Ads, Meta y TikTok desde el panel.",
+        "Refresh token en un secreto del cliente.",
+        "Job diario de tokens vencidos o revocados.",
+      ],
+      en: [
+        "Connect Google Ads, Meta and TikTok from the panel.",
+        "Refresh token stored in a client secret.",
+        "Daily job for expired or revoked tokens.",
+      ],
+      pt: [
+        "Conexão de Google Ads, Meta e TikTok pelo painel.",
+        "Refresh token em um segredo do cliente.",
+        "Job diário de tokens vencidos ou revogados.",
+      ],
+    },
   },
   {
     id: "monks-workers",
-    title: "Workers por cliente",
+    title: {
+      es: "Workers por cliente",
+      en: "Per-client workers",
+      pt: "Workers por cliente",
+    },
     group: "multicliente",
     startWeek: 23,
     endWeek: 23,
     status: "planned",
     dependsOn: ["monks-tokens"],
-    detail: [
-      "Ingestas de métricas como Cloud Run Jobs con la SA del cliente.",
-      "Orquestador que programa las ejecuciones de cada cliente.",
-    ],
+    detail: {
+      es: [
+        "Ingestas de métricas como Cloud Run Jobs con la SA del cliente.",
+        "Orquestador que programa las ejecuciones de cada cliente.",
+      ],
+      en: [
+        "Metrics ingestion as Cloud Run Jobs with the client's SA.",
+        "Orchestrator that schedules each client's runs.",
+      ],
+      pt: [
+        "Ingestões de métricas como Cloud Run Jobs com a SA do cliente.",
+        "Orquestrador que agenda as execuções de cada cliente.",
+      ],
+    },
   },
   {
     id: "monks-costos",
-    title: "Costos y versiones",
+    title: {
+      es: "Costos y versiones",
+      en: "Costs and releases",
+      pt: "Custos e versões",
+    },
     group: "multicliente",
     startWeek: 24,
     endWeek: 25,
     status: "planned",
     dependsOn: ["monks-workers"],
-    detail: [
-      "Label client_id en todos los recursos y costo por cliente en el panel.",
-      "Cada release actualiza los recursos y los datasets de todos los clientes.",
-      "Lista para varios clientes (Hito C).",
-    ],
+    detail: {
+      es: [
+        "Label client_id en todos los recursos y costo por cliente en el panel.",
+        "Cada release actualiza los recursos y los datasets de todos los clientes.",
+        "Lista para varios clientes (Hito C).",
+      ],
+      en: [
+        "client_id label on every resource and cost per client in the panel.",
+        "Each release updates the resources and datasets of every client.",
+        "Ready for multiple clients (Milestone C).",
+      ],
+      pt: [
+        "Label client_id em todos os recursos e custo por cliente no painel.",
+        "Cada release atualiza os recursos e os datasets de todos os clientes.",
+        "Pronto para vários clientes (Marco C).",
+      ],
+    },
   },
 ];
 
@@ -436,14 +686,17 @@ export type Timeline = {
 
 // Builds the week axis plus the month groupings from the start config. Each
 // month is a fixed block of WEEKS_PER_MONTH weeks; week labels reset per month
-// (S1..S{WEEKS_PER_MONTH}).
-export function buildTimeline(): Timeline {
+// (S1..S{WEEKS_PER_MONTH}, prefix per locale). Labels are resolved for `locale`.
+export function buildTimeline(locale: Locale): Timeline {
   const totalWeeks = TIMELINE_MONTHS * WEEKS_PER_MONTH;
   const weeks: TimelineWeek[] = [];
   const months: TimelineMonth[] = [];
 
   for (let i = 0; i < totalWeeks; i++) {
-    weeks.push({ index: i, label: `S${(i % WEEKS_PER_MONTH) + 1}` });
+    weeks.push({
+      index: i,
+      label: `${WEEK_PREFIX[locale]}${(i % WEEKS_PER_MONTH) + 1}`,
+    });
   }
 
   for (let m = 0; m < TIMELINE_MONTHS; m++) {
@@ -451,7 +704,7 @@ export function buildTimeline(): Timeline {
     const monthOfYear = absoluteMonth % 12;
     const year = TIMELINE_START.year + Math.floor(absoluteMonth / 12);
     months.push({
-      label: `${MONTH_ABBR[monthOfYear]} '${String(year % 100).padStart(2, "0")}`,
+      label: `${MONTH_ABBR[locale][monthOfYear]} '${String(year % 100).padStart(2, "0")}`,
       startIndex: m * WEEKS_PER_MONTH,
       span: WEEKS_PER_MONTH,
     });
@@ -461,13 +714,13 @@ export function buildTimeline(): Timeline {
 }
 
 // Human-readable "MMM YYYY · SN" label for a week index relative to the start.
-export function formatWeekLabel(index: number): string {
+export function formatWeekLabel(index: number, locale: Locale): string {
   const monthsFromStart = Math.floor(index / WEEKS_PER_MONTH);
   const weekInMonth = (index % WEEKS_PER_MONTH) + 1;
   const absolute = TIMELINE_START.month + monthsFromStart;
   const year = TIMELINE_START.year + Math.floor(absolute / 12);
   const monthOfYear = ((absolute % 12) + 12) % 12;
-  return `${MONTH_ABBR[monthOfYear]} ${year} · S${weekInMonth}`;
+  return `${MONTH_ABBR[locale][monthOfYear]} ${year} · ${WEEK_PREFIX[locale]}${weekInMonth}`;
 }
 
 // Fractional week offset of a date relative to the timeline start. Used to

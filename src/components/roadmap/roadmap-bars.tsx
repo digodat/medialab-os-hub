@@ -8,6 +8,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { useLocale, useTranslations } from "next-intl";
 
 import { RoadmapDialogsContext } from "@/components/roadmap/roadmap-dialogs-context";
 import { RoadmapDialogHost } from "@/components/roadmap/roadmap-dialog-host";
@@ -159,6 +160,8 @@ export function RoadmapDialogLayer() {
 }
 
 export function RoadmapBars({ bars }: { bars: RoadmapBarItem[] }) {
+  const locale = useLocale();
+  const t = useTranslations("roadmap.task");
   const select = useContext(RoadmapSelectContext);
   const { hoveredId, setHoveredId } = useRoadmapHover();
   const relations = useRoadmapRelations();
@@ -197,7 +200,7 @@ export function RoadmapBars({ bars }: { bars: RoadmapBarItem[] }) {
               width: `calc(${bar.widthPct}% - 6px)`,
               height: BAR_H,
             }}
-            title={`${bar.title} · ${styles.label}`}
+            title={`${bar.title} · ${styles.label[locale]}`}
           >
             <span
               className={cn("h-2 w-2 shrink-0 rounded-full", styles.dot)}
@@ -206,7 +209,7 @@ export function RoadmapBars({ bars }: { bars: RoadmapBarItem[] }) {
             {bar.owner ? (
               <span
                 className="ml-auto flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-[9px] font-bold text-white"
-                title={`Owner: ${bar.owner}`}
+                title={t("owner", { owner: bar.owner })}
               >
                 {bar.owner.charAt(0).toUpperCase()}
               </span>
