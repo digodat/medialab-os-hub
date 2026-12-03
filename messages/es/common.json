@@ -11,9 +11,7 @@
     "architecture": "Arquitectura",
     "multiClient": "Diseño multicliente",
     "product": "Producto",
-    "roadmap": "Hoja de Ruta",
-    "security": "Seguridad",
-    "knowledge": "Conocimiento"
+    "roadmap": "Hoja de Ruta"
   },
   "narrowScreen": {
     "title": "Pantalla demasiado angosta",

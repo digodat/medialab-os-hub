@@ -9,7 +9,6 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "@google-cloud/firestore": "^8.6.0",
     "@heroicons/react": "^2.2.0",
     "@xyflow/react": "^12.11.1",
     "class-variance-authority": "^0.7.1",

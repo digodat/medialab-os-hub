@@ -36,7 +36,7 @@
   },
   "security": {
     "title": "Security by design",
-    "link": "See the security status"
+    "link": "See risks and mitigations"
   },
   "roadmap": {
     "title": "Where it's headed",

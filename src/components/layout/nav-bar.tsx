@@ -14,8 +14,6 @@ const NAV_LINKS = [
   { href: "/multi-client", key: "multiClient" },
   { href: "/product", key: "product" },
   { href: "/roadmap", key: "roadmap" },
-  { href: "/security", key: "security" },
-  { href: "/knowledge", key: "knowledge" },
 ] as const;
 
 // The home link matches exactly; section links match any nested path.
