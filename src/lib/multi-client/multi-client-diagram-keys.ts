@@ -1,10 +1,11 @@
 export const MULTI_CLIENT_DIAGRAM_HEIGHTS = {
   architecture: 820,
   provisioning: 460,
-  tokens: 500,
-  permissions: 520,
-  cost: 500,
-  releases: 360,
+  tokens: 400,
+  delegation: 300,
+  accessCheck: 360,
+  cost: 760,
+  releases: 500,
 } as const;
 
 export type MultiClientDiagramKey = keyof typeof MULTI_CLIENT_DIAGRAM_HEIGHTS;

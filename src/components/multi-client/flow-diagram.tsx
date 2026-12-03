@@ -32,6 +32,7 @@ import {
   ArrowsPointingInIcon,
   MagnifyingGlassMinusIcon,
   MagnifyingGlassPlusIcon,
+  QuestionMarkCircleIcon,
 } from "@heroicons/react/24/outline";
 
 import { cn } from "@/lib/utils";
@@ -45,6 +46,7 @@ import {
   type FlowDiagramSpec,
   type FlowEdgeSpec,
   type FlowNodeSpec,
+  type DecisionNodeSpec,
   type GroupNodeSpec,
   type MembershipNodeSpec,
   type NodeAnchor,
@@ -252,10 +254,28 @@ function GroupNode({ data }: NodeProps) {
   );
 }
 
+function DecisionNode({ id, data }: NodeProps) {
+  const { spec } = data as NodeData<DecisionNodeSpec>;
+  const hoverClasses = useHoverClasses(id);
+  return (
+    <div
+      className={cn(
+        "flex h-full w-full cursor-pointer items-center justify-center gap-2 rounded-full border-[1.5px] border-dashed border-brand/50 bg-brand-subtle/60 px-4 shadow-sm transition-all duration-150 hover:shadow-md",
+        hoverClasses,
+      )}
+    >
+      <NodeHandles />
+      <QuestionMarkCircleIcon className="h-5 w-5 shrink-0 text-brand" />
+      <span className="text-xs font-semibold tracking-tight text-foreground">{spec.title}</span>
+    </div>
+  );
+}
+
 const nodeTypes = {
   service: ServiceNode,
   status: StatusNode,
   membership: MembershipNode,
+  decision: DecisionNode,
   group: GroupNode,
 };
 

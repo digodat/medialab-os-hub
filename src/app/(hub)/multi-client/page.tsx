@@ -1,5 +1,6 @@
 import {
   BanknotesIcon,
+  CheckIcon,
   CircleStackIcon,
   ExclamationTriangleIcon,
   KeyIcon,
@@ -12,6 +13,7 @@ import type { ComponentType, ReactNode, SVGProps } from "react";
 
 import { FlowDiagramDynamic } from "@/components/multi-client/flow-diagram-dynamic";
 import { SectionAnchorLink } from "@/components/multi-client/section-anchor-link";
+import { SectionInfoButton } from "@/components/multi-client/section-info-button";
 
 export const metadata = {
   title: "Diseño multicliente — Medialab OS Hub",
@@ -54,40 +56,103 @@ const MODEL_PROPERTIES = [
   },
 ];
 
-const RISKS = [
+type RolePermission = boolean | string;
+
+const ROLE_COLUMNS = ["Admin de plataforma", "Client Manager", "Lead", "Operador", "Lectura"];
+
+const ROLE_PERMISSIONS: { action: string; permissions: RolePermission[] }[] = [
+  { action: "Dar de alta y de baja clientes", permissions: [true, false, false, false, false] },
+  { action: "Asignar Client Managers", permissions: [true, false, false, false, false] },
   {
-    risk: "Acceso a datos de otros clientes",
-    mitigation:
-      "Nadie tiene roles de datos a nivel proyecto, solo por dataset, bucket o secreto. No hay roles básicos (Owner, Editor) en producción.",
+    action: "Dar acceso al cliente (lead, operador, lectura)",
+    permissions: [false, true, false, false, false],
   },
   {
-    risk: "La app de operación puede leer todos los datasets",
-    mitigation:
-      "El permiso se da dataset por dataset, nunca a nivel proyecto. Una capa única de acceso a datos exige el cliente seleccionado y valida la membresía antes de cada consulta, y las consultas quedan etiquetadas por cliente.",
+    action: "Configurar el cliente y conectar las cuentas de las plataformas",
+    permissions: [false, true, false, false, false],
+  },
+  { action: "Cargar briefs y preparar campañas", permissions: [false, false, true, true, false] },
+  { action: "Aprobar briefs y el envío de campañas", permissions: [false, false, true, false, false] },
+  {
+    action: "Ver datos y alertas",
+    permissions: ["Todos los clientes", "Su cliente", "Su cliente", "Su cliente", "Su cliente"],
+  },
+];
+
+function RolePermissionCell({ permission }: { permission: RolePermission }) {
+  if (typeof permission === "string") {
+    return <span className="text-foreground/70">{permission}</span>;
+  }
+  if (permission) {
+    return <CheckIcon aria-label="Sí" className="mx-auto h-4 w-4 text-brand" />;
+  }
+  return (
+    <span aria-label="No" className="text-foreground/25">
+      —
+    </span>
+  );
+}
+
+const RISK_GROUPS: {
+  category: string;
+  risks: { risk: string; mitigation: string }[];
+}[] = [
+  {
+    category: "Datos y accesos",
+    risks: [
+      {
+        risk: "Acceso a datos de otros clientes",
+        mitigation:
+          "Nadie tiene roles de datos a nivel proyecto: los permisos se dan por dataset, bucket o secreto, y no hay roles básicos (Owner, Editor) en producción. Los admins de plataforma ven todos los clientes por diseño, para controlar calidad y consistencia.",
+      },
+      {
+        risk: "La app de operación puede leer todos los datasets",
+        mitigation:
+          "El permiso se da dataset por dataset, nunca a nivel proyecto. Una capa única de acceso a datos exige el cliente seleccionado y valida la membresía antes de cada consulta.",
+      },
+      {
+        risk: "Los datos operativos de todos los clientes comparten Cloud SQL",
+        mitigation: "Cada fila lleva su cliente y Row Level Security filtra por el cliente seleccionado.",
+      },
+      {
+        risk: "Un permiso mal dado a nivel proyecto expone a todos los clientes",
+        mitigation:
+          "Los permisos se dan solo por la automatización, con un check en CI, y una alerta avisa de cualquier cambio de permisos hecho a mano.",
+      },
+      {
+        risk: "La baja de un cliente no borra todos sus datos",
+        mitigation:
+          "Además de eliminar sus recursos, la baja borra las filas del cliente en Cloud SQL y sus documentos en Firestore.",
+      },
+    ],
   },
   {
-    risk: "Los datos operativos de todos los clientes comparten Cloud SQL",
-    mitigation: "Cada fila lleva su cliente y Row Level Security filtra por el cliente seleccionado.",
+    category: "Capacidad",
+    risks: [
+      {
+        risk: "Cuotas del proyecto compartidas",
+        mitigation: "Colas y límites de concurrencia por cliente en el orquestador.",
+      },
+      {
+        risk: "Un cliente que consume de más afecta a los demás",
+        mitigation:
+          "Cuotas de BigQuery por cuenta de servicio de cada cliente, límites de concurrencia por cliente y alertas de consumo.",
+      },
+      {
+        risk: "Límite de 100 cuentas de servicio por proyecto",
+        mitigation: "Pedir un aumento antes de llegar a unos 80 clientes.",
+      },
+    ],
   },
   {
-    risk: "Cuotas del proyecto compartidas",
-    mitigation: "Colas y límites de concurrencia por cliente.",
-  },
-  {
-    risk: "Límite de 100 service accounts por proyecto",
-    mitigation: "Pedir un aumento antes de llegar a unos 80 clientes.",
-  },
-  {
-    risk: "Cuotas de las APIs de medios compartidas",
-    mitigation: "Por ejemplo, el developer token de Google Ads. Mitigación a definir.",
-  },
-  {
-    risk: "Cliente que exige su propio GCP",
-    mitigation: "La automatización recibe el proyecto destino como parámetro y crea los recursos ahí.",
-  },
-  {
-    risk: "Desarrollo y pruebas sobre el mismo proyecto",
-    mitigation: "Desarrollo y staging van en proyectos separados de producción.",
+    category: "Operación",
+    risks: [
+      {
+        risk: "Un error afecta a todos los clientes a la vez",
+        mitigation:
+          "Desarrollo y staging van en proyectos separados de producción. Se suman despliegues graduales, migraciones probadas con backup previo y la posibilidad de pausar los workers.",
+      },
+    ],
   },
 ];
 
@@ -96,12 +161,14 @@ function SectionBlock({
   Icon,
   title,
   intro,
+  technicalDetails,
   children,
 }: {
   id: SectionId;
   Icon: HeroIcon;
   title: string;
   intro?: ReactNode;
+  technicalDetails?: string[];
   children: ReactNode;
 }) {
   return (
@@ -114,7 +181,12 @@ function SectionBlock({
           </h2>
         </div>
         {intro ? (
-          <p className="max-w-3xl text-base leading-relaxed text-foreground/65">{intro}</p>
+          <p className="max-w-3xl text-base leading-relaxed text-foreground/65">
+            {intro}
+            {technicalDetails?.length ? (
+              <SectionInfoButton title={`${title}: detalles técnicos`} details={technicalDetails} />
+            ) : null}
+          </p>
         ) : null}
       </div>
       {children}
@@ -145,6 +217,9 @@ export default function MultiClientPage() {
         Icon={Squares2X2Icon}
         title="Modelo"
         intro="Una app compartida para todos los clientes y recursos propios de cada cliente creados de forma automatizada, todo en un único proyecto de GCP. La personalización por cliente se hace solo con configuración, nunca con versiones distintas del código."
+        technicalDetails={[
+          "Si un cliente exige su propio proyecto de GCP, la automatización recibe el proyecto destino como parámetro y crea los recursos ahí, sin cambiar el código.",
+        ]}
       >
         <div className="grid grid-cols-4 gap-4">
           {MODEL_PROPERTIES.map((property) => (
@@ -185,7 +260,7 @@ export default function MultiClientPage() {
         id="tokens"
         Icon={KeyIcon}
         title="Tokens de las plataformas de medios"
-        intro="Las credenciales de la plataforma son compartidas. Las de cada cliente las conecta su Client Manager con OAuth desde el panel y quedan en un secreto que solo puede leer la service account de ese cliente."
+        intro="Cada cliente tiene sus propias credenciales en cada plataforma de medios: no se comparten entre clientes. Su Client Manager las carga y conecta las cuentas desde el panel, y quedan en secretos que solo puede leer la cuenta de servicio de ese cliente."
       >
         <FlowDiagramDynamic diagramKey="tokens" />
       </SectionBlock>
@@ -194,16 +269,67 @@ export default function MultiClientPage() {
         id="permisos"
         Icon={ShieldCheckIcon}
         title="Permisos"
-        intro="Hay dos niveles de administración. Los admins de plataforma tienen un rol técnico y global: despliegan clientes y asignan un Client Manager a cada uno. Los Client Managers administran su cliente: quién tiene acceso y con qué rol. El resto de los usuarios opera según su membresía."
+        intro="Hay dos niveles de administración. Los admins de plataforma, con un rol técnico y global, dan de alta clientes y les asignan un Client Manager. Cada Client Manager decide quién accede a su cliente y con qué rol. Después, en cada pedido, la app valida ese acceso antes de mostrar un dato."
       >
-        <FlowDiagramDynamic diagramKey="permissions" />
+        <div className="space-y-3">
+          <p className="text-sm font-semibold tracking-tight text-foreground/70">
+            Quién da los accesos
+          </p>
+          <FlowDiagramDynamic diagramKey="delegation" />
+        </div>
+        <div className="space-y-3">
+          <p className="text-sm font-semibold tracking-tight text-foreground/70">
+            Cómo se valida cada pedido
+          </p>
+          <FlowDiagramDynamic diagramKey="accessCheck" />
+        </div>
+        <div className="space-y-3">
+          <p className="text-sm font-semibold tracking-tight text-foreground/70">
+            Qué puede hacer cada rol
+          </p>
+          <div className="overflow-hidden rounded-2xl border border-foreground/10 bg-white/50 backdrop-blur-sm">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-foreground/10 text-xs uppercase tracking-wide text-foreground/45">
+                  <th className="w-1/3 px-5 py-3 font-bold">Acción</th>
+                  {ROLE_COLUMNS.map((role) => (
+                    <th key={role} className="px-3 py-3 text-center font-bold">
+                      {role}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-foreground/10">
+                {ROLE_PERMISSIONS.map((row) => (
+                  <tr key={row.action}>
+                    <td className="px-5 py-3 font-semibold text-foreground">{row.action}</td>
+                    {row.permissions.map((permission, columnIndex) => (
+                      <td key={ROLE_COLUMNS[columnIndex]} className="px-3 py-3 text-center">
+                        <RolePermissionCell permission={permission} />
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
       </SectionBlock>
 
       <SectionBlock
         id="costos"
         Icon={BanknotesIcon}
         title="Costo por cliente"
-        intro="Todo recurso o job lleva una etiqueta con el cliente al que pertenece, garantizada por un helper único y un check en CI. El panel muestra el costo directo más la parte prorrateada, por cliente y por mes."
+        intro="El costo de cada cliente se calcula todos los días: lo que es solo suyo, más su parte de lo que se comparte. Los admins y los Client Managers lo ven en el panel y reciben un resumen por mail cada mes."
+        technicalDetails={[
+          "El costo cloud sirve para controlar el margen de cada cliente, no para fijar precios.",
+          "Todo recurso o job de un cliente lleva su etiqueta, puesta por un helper único y controlada por un check en CI que bloquea el merge si falta.",
+          "La etiqueta va en la plantilla de los Cloud Run Jobs, en cada consulta de BigQuery al lanzarla, en el dataset, en el bucket y en cada pedido a Gemini. Las etiquetas no son retroactivas.",
+          "La facturación se exporta a BigQuery con la exportación detallada, que trae el costo por recurso.",
+          "Si BigQuery usa capacidad reservada, el costo de las consultas se reparte por el tiempo de procesamiento de cada cliente.",
+          "Lo compartido se reparte con el uso que registran la app y los modelos; lo que no tiene dueño queda como no atribuido.",
+          "Cada día se concilia contra el total de la factura, y el mes se cierra unos días después de terminar.",
+        ]}
       >
         <FlowDiagramDynamic diagramKey="cost" />
       </SectionBlock>
@@ -218,21 +344,30 @@ export default function MultiClientPage() {
             <thead>
               <tr className="border-b border-foreground/10 text-xs uppercase tracking-wide text-foreground/45">
                 <th className="w-1/3 px-5 py-3 font-bold">Riesgo</th>
-                <th className="px-5 py-3 font-bold">Mitigación</th>
+                <th className="px-5 py-3 font-bold">Cómo lo mitigamos</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-foreground/10">
-              {RISKS.map((row) => (
-                <tr key={row.risk}>
-                  <td className="px-5 py-3.5 align-top font-semibold text-foreground">
-                    {row.risk}
-                  </td>
-                  <td className="px-5 py-3.5 align-top leading-relaxed text-foreground/60">
-                    {row.mitigation}
-                  </td>
+            {RISK_GROUPS.map((group) => (
+              <tbody key={group.category} className="divide-y divide-foreground/10 border-b border-foreground/10 last:border-b-0">
+                <tr className="bg-foreground/[0.03]">
+                  <th
+                    colSpan={2}
+                    scope="colgroup"
+                    className="px-5 py-2.5 text-xs font-bold uppercase tracking-wide text-foreground/70"
+                  >
+                    {group.category}
+                  </th>
                 </tr>
-              ))}
-            </tbody>
+                {group.risks.map((row) => (
+                  <tr key={row.risk}>
+                    <td className="px-5 py-3.5 align-top font-semibold text-foreground">{row.risk}</td>
+                    <td className="px-5 py-3.5 align-top leading-relaxed text-foreground/60">
+                      {row.mitigation}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            ))}
           </table>
         </div>
       </SectionBlock>
@@ -241,16 +376,16 @@ export default function MultiClientPage() {
         id="versiones"
         Icon={RocketLaunchIcon}
         title="Versiones"
-        intro="Todos los clientes están siempre en la misma versión. Cada release despliega el código una vez y actualiza los recursos y los datasets de todos los clientes de forma automatizada."
+        intro="Todos los clientes están siempre en la misma versión. Cada versión nueva se prueba primero en staging y, si pasa, llega a producción en orden: primero las bases, después los servicios compartidos y por último los jobs de cada cliente."
+        technicalDetails={[
+          "El paso de staging a producción es automático cuando las pruebas pasan.",
+          "Las migraciones son compatibles hacia atrás, así el código anterior sigue funcionando durante el despliegue. No se revierten: se corrigen con una migración nueva.",
+          "Los servicios compartidos reciben tráfico de forma gradual. Los jobs de todos los clientes pasan a la nueva imagen a la vez.",
+          "Si algo falla, los servicios vuelven a su revisión anterior y los jobs a la imagen anterior.",
+        ]}
       >
         <FlowDiagramDynamic diagramKey="releases" />
       </SectionBlock>
-
-      <p className="max-w-3xl border-t border-foreground/10 pt-6 text-sm leading-relaxed text-foreground/45">
-        Nota sobre pricing: el costo cloud sirve para controlar el margen, no para fijar el
-        precio. Si se cobra a los clientes, conviene un fee por tier (por inversión gestionada o
-        por cantidad de cuentas o plataformas) más un piso.
-      </p>
     </div>
   );
 }
