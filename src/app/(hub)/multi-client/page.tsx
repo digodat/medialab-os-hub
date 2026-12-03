@@ -16,7 +16,7 @@ import { SectionAnchorLink } from "@/components/multi-client/section-anchor-link
 import { SectionInfoButton } from "@/components/multi-client/section-info-button";
 
 export const metadata = {
-  title: "Diseño multicliente — Medialab OS Hub",
+  title: "Diseño multicliente — Media Ledger Hub",
 };
 
 type HeroIcon = ComponentType<SVGProps<SVGSVGElement>>;
@@ -242,7 +242,7 @@ export default function MultiClientPage() {
         id="arquitectura"
         Icon={CircleStackIcon}
         title="Arquitectura"
-        intro="Son dos servicios separados. Al plano de control solo entran los admins de plataforma, que despliegan clientes, y los Client Managers, que configuran cada cliente; su configuración vive en Firestore. Los equipos entran directo a la app MediaLab OS, cargan los briefs a implementar en su propio módulo y operan el cliente que eligen. Todo lo que toca las plataformas y los tokens pasa por el worker de cada cliente: extraer datos y enviar campañas. Las alertas tienen su propio módulo: una evaluación por cliente compara lo planificado con lo que está corriendo usando modelos en Cloud Run y Vertex AI, deja las alertas en la app y las envía por Slack y Gmail. Usá pinch, Ctrl o Cmd + rueda o los botones para hacer zoom."
+        intro="Son dos servicios separados. Al plano de control solo entran los admins de plataforma, que despliegan clientes, y los Client Managers, que configuran cada cliente; su configuración vive en Firestore. Los equipos entran directo a la app Media Ledger, cargan los briefs a implementar en su propio módulo y operan el cliente que eligen. Todo lo que toca las plataformas y los tokens pasa por el worker de cada cliente: extraer datos y enviar campañas. Las alertas tienen su propio módulo: una evaluación por cliente compara lo planificado con lo que está corriendo usando modelos en Cloud Run y Vertex AI, deja las alertas en la app y las envía por Slack y Gmail. Usá pinch, Ctrl o Cmd + rueda o los botones para hacer zoom."
       >
         <FlowDiagramDynamic diagramKey="architecture" />
       </SectionBlock>

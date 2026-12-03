@@ -4,7 +4,7 @@ import SecurityLoading from "./loading";
 import { SecurityContent } from "./security-content";
 
 export const metadata = {
-  title: "Seguridad — Medialab OS Hub",
+  title: "Seguridad — Media Ledger Hub",
 };
 
 export default function SecurityPage() {

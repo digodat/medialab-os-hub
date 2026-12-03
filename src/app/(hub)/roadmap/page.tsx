@@ -7,7 +7,7 @@ import {
 } from "@/lib/roadmap/roadmap-data";
 
 export const metadata = {
-  title: "Hoja de Ruta — Medialab OS Hub",
+  title: "Hoja de Ruta — Media Ledger Hub",
 };
 
 export default async function RoadmapPage() {

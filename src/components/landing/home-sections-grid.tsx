@@ -38,7 +38,7 @@ export function HomeSectionsGrid() {
             className="group flex flex-col items-center justify-center p-4 md:p-5 border-2 border-foreground/10 hover:border-brand/50 transition-all duration-300 rounded-xl bg-white/60 backdrop-blur-sm shadow-md shadow-foreground/5 hover:shadow-lg hover:shadow-foreground/10"
           >
             <Icon className="h-5 w-5 text-foreground/70 group-hover:text-brand mb-2 transition-colors" />
-            <span className="text-xs font-bold tracking-widest text-foreground/70 group-hover:text-foreground transition-colors uppercase">
+            <span className="text-center text-xs font-bold tracking-widest text-foreground/70 group-hover:text-foreground transition-colors uppercase">
               {label}
             </span>
           </Link>

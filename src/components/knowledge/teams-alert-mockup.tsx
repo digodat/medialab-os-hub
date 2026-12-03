@@ -20,7 +20,7 @@ export function TeamsAlertMockup() {
 
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline gap-2">
-            <p className="text-sm font-semibold text-foreground">MediaLab OS</p>
+            <p className="text-sm font-semibold text-foreground">Media Ledger</p>
             <span className="text-xs text-foreground/40">10:42</span>
           </div>
 
@@ -39,7 +39,7 @@ export function TeamsAlertMockup() {
 
             <p className="mt-1.5 text-sm leading-relaxed text-foreground/70">
               Esta campaña lleva sin entregas. Revisá configuración y presupuesto
-              en MediaLab OS o en la plataforma de origen.
+              en Media Ledger o en la plataforma de origen.
             </p>
 
             {/* Facts */}
@@ -62,7 +62,7 @@ export function TeamsAlertMockup() {
             {/* Actions */}
             <div className="mt-4 flex flex-wrap gap-2">
               <span className="rounded-md bg-[#6264A7] px-3.5 py-1.5 text-sm font-semibold text-white">
-                Ver en MediaLab OS
+                Ver en Media Ledger
               </span>
               <span className="rounded-md border border-foreground/15 bg-white px-3.5 py-1.5 text-sm font-semibold text-foreground/70">
                 Abrir en Google Ads
