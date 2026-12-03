@@ -1,0 +1,12 @@
+{
+  "intro": "Diagrama interativo da infraestrutura. Arraste ou role para os lados para se mover, use o gesto de pinça ou Ctrl + roda para o zoom e clique em qualquer componente para ver o detalhe.",
+  "actions": {
+    "reset": "Reiniciar diagrama",
+    "history": "Histórico de alterações"
+  },
+  "history": {
+    "title": "Histórico de alterações",
+    "close": "Fechar",
+    "empty": "Ainda não há alterações registradas."
+  }
+}

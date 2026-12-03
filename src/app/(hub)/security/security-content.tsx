@@ -1,4 +1,5 @@
 import { connection } from "next/server";
+import { getTranslations } from "next-intl/server";
 
 import { SecurityConnectionError } from "@/components/security/security-connection-error";
 import { TaskList } from "@/components/security/task-list";
@@ -24,8 +25,8 @@ export async function SecurityContent() {
 
     return <TaskList findings={findings} initialRecords={initialRecords} />;
   } catch (error) {
-    const detail =
-      error instanceof Error ? error.message : "Error desconocido.";
+    const t = await getTranslations("security.connectionError");
+    const detail = error instanceof Error ? error.message : t("unknown");
 
     return <SecurityConnectionError detail={detail} />;
   }

@@ -1,3 +1,5 @@
+import type { L10n, Locale } from "@/i18n/config";
+
 export type TaskStatus =
   | "Finalizada"
   | "En proceso"
@@ -6,6 +8,31 @@ export type TaskStatus =
   | "No comenzada";
 
 export type Severity = "CRÍTICO" | "ALTO" | "MEDIO" | "BAJO" | "OK";
+
+// Status and severity values are persisted ids in Firestore (Spanish); only
+// their display labels are localized.
+export const TASK_STATUS_LABELS: Record<TaskStatus, L10n> = {
+  Finalizada: { es: "Finalizada", en: "Done", pt: "Concluída" },
+  "En proceso": { es: "En proceso", en: "In progress", pt: "Em andamento" },
+  Despriorizada: { es: "Despriorizada", en: "Deprioritized", pt: "Despriorizada" },
+  "No Aplica": { es: "No Aplica", en: "Not applicable", pt: "Não se aplica" },
+  "No comenzada": { es: "No comenzada", en: "Not started", pt: "Não iniciada" },
+};
+
+export const SEVERITY_LABELS: Record<Severity, L10n> = {
+  CRÍTICO: { es: "CRÍTICO", en: "CRITICAL", pt: "CRÍTICO" },
+  ALTO: { es: "ALTO", en: "HIGH", pt: "ALTO" },
+  MEDIO: { es: "MEDIO", en: "MEDIUM", pt: "MÉDIO" },
+  BAJO: { es: "BAJO", en: "LOW", pt: "BAIXO" },
+  OK: { es: "OK", en: "OK", pt: "OK" },
+};
+
+// Intl locale per app locale; keeps the Rioplatense date format for Spanish.
+const DATE_LOCALES: Record<Locale, string> = {
+  es: "es-AR",
+  en: "en-US",
+  pt: "pt-BR",
+};
 
 export type SecurityChangeKind = "status" | "note";
 
@@ -78,7 +105,7 @@ export function getTodayDateInputValue() {
   return `${year}-${month}-${day}`;
 }
 
-export function formatDisplayDate(value: string) {
+export function formatDisplayDate(value: string, locale: Locale = "es") {
   if (!isValidHistoryDate(value)) {
     return value;
   }
@@ -86,7 +113,7 @@ export function formatDisplayDate(value: string) {
   const [year, month, day] = value.split("-").map(Number);
   const parsed = new Date(year, month - 1, day);
 
-  return new Intl.DateTimeFormat("es-AR", {
+  return new Intl.DateTimeFormat(DATE_LOCALES[locale], {
     day: "2-digit",
     month: "short",
     year: "numeric",

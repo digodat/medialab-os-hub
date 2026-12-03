@@ -1,0 +1,34 @@
+{
+  "intro": "La versión de Media Ledger para Monks parte del código actual y evoluciona por separado de la versión de Falabella. Está pensada para cualquier cliente: no depende de una herramienta de planificación externa ni de convenciones propias de un cliente.",
+  "sectionNavLabel": "Contenido de la sección",
+  "sections": {
+    "startingPoint": {
+      "label": "Punto de partida",
+      "intro": "Qué pasa con cada módulo de la app. El envío a las plataformas, los jobs y la performance se mantienen; lo que hay que construir es la entrada: brief, creativos y textos."
+    },
+    "brief": {
+      "label": "Brief general",
+      "intro": "Sin una herramienta de planificación externa, el brief vive dentro de la app. Lo puede llenar cualquier equipo de medios y trae todo lo que el envío necesita."
+    },
+    "creatives": {
+      "label": "Creativos y textos",
+      "intro": "Cargarlos tiene que ser fácil y, sobre todo, tiene que ser difícil cargarlos mal."
+    },
+    "phases": {
+      "label": "Fases",
+      "intro": "Las fases van en serie porque cada una necesita la anterior. Las duraciones son estimadas e incluyen un 20% de margen en los hitos; los accesos a las APIs de las plataformas se piden al inicio y corren en paralelo."
+    }
+  },
+  "modulesTable": {
+    "module": "Módulo",
+    "today": "Hoy",
+    "monksVersion": "Versión Monks",
+    "decision": "Decisión"
+  },
+  "phasesTable": {
+    "phase": "Fase",
+    "scope": "Qué incluye",
+    "weeks": "Semanas"
+  },
+  "milestone": "Hito {id}"
+}

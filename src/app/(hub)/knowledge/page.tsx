@@ -6,55 +6,66 @@ import {
   UserGroupIcon,
 } from "@heroicons/react/24/outline";
 
+import { getTranslations } from "next-intl/server";
+
 import { EmailAlertMockup } from "@/components/knowledge/email-alert-mockup";
 import { TeamsAlertMockup } from "@/components/knowledge/teams-alert-mockup";
 
-export const metadata = {
-  title: "Conocimiento — Media Ledger Hub",
-};
+export async function generateMetadata() {
+  const t = await getTranslations("common");
+  return { title: t("sectionTitle", { section: t("nav.knowledge") }) };
+}
 
-type Person = { name: string; email: string; role: string; org: string };
+// Role labels live in messages under knowledge.team.roles.<role>.
+type Person = {
+  name: string;
+  email: string;
+  role: "owner" | "developer" | "developerFemale";
+  org: string;
+};
 
 const TEAM: Person[] = [
   {
     name: "Erik From Vergara",
     email: "edfrom@falabella.com",
-    role: "Responsable",
+    role: "owner",
     org: "Falabella",
   },
   {
     name: "Alejo Calvi",
     email: "alejo.calvi@monks.com",
-    role: "Desarrollador",
+    role: "developer",
     org: "Monks",
   },
   {
     name: "Martín Bergler",
     email: "martin.bergler@monks.com",
-    role: "Desarrollador",
+    role: "developer",
     org: "Monks",
   },
   {
     name: "Lourdes Ciotti",
     email: "lourdes.ciotti@monks.com",
-    role: "Desarrolladora",
+    role: "developerFemale",
     org: "Monks",
   },
   {
     name: "Gastón Baeza",
     email: "gaston.baeza@monks.com",
-    role: "Responsable",
+    role: "owner",
     org: "Monks",
   },
   {
     name: "Mathias Unger",
     email: "mathias.unger@monks.com",
-    role: "Responsable",
+    role: "owner",
     org: "Monks",
   },
 ];
 
-export default function KnowledgePage() {
+export default async function KnowledgePage() {
+  const t = await getTranslations("knowledge");
+
   return (
     <div className="py-16 space-y-16">
       {/* Monitoring and alerts */}
@@ -62,17 +73,14 @@ export default function KnowledgePage() {
         <summary className="flex w-fit cursor-pointer list-none items-center gap-2.5 [&::-webkit-details-marker]:hidden">
           <BellAlertIcon className="h-5 w-5 text-brand" />
           <h2 className="font-heading text-2xl font-semibold tracking-tight text-foreground">
-            Monitoreo y alertas
+            {t("monitoring.title")}
           </h2>
           <ChevronDownIcon className="h-5 w-5 text-foreground/40 transition-transform duration-200 group-open:rotate-180" />
         </summary>
 
         <div className="space-y-6 pt-6">
           <p className="max-w-2xl text-base leading-relaxed text-foreground/65">
-            Media Ledger centraliza resultados y alerta cuando detecta desvíos:
-            inactividad, subejecución de presupuesto o diferencias contra el
-            plan. El aviso llega por Teams y por correo. Abajo, un ejemplo de
-            alerta de inactividad en cada canal.
+            {t("monitoring.intro")}
           </p>
 
           <div className="grid gap-8 lg:grid-cols-2">
@@ -86,25 +94,24 @@ export default function KnowledgePage() {
             <div className="space-y-3">
               <div className="flex items-center gap-2 text-sm font-semibold text-foreground/70">
                 <EnvelopeIcon className="h-4 w-4" />
-                Correo
+                {t("monitoring.email")}
               </div>
               <EmailAlertMockup />
             </div>
           </div>
 
           <p className="text-sm leading-relaxed text-foreground/45">
-            Datos de ejemplo. El contenido varía según el canal y el tipo de
-            alerta.
+            {t("monitoring.sampleNote")}
           </p>
         </div>
       </details>
 
-      {/* Responsables y desarrolladores */}
+      {/* Owners and developers */}
       <details className="group">
         <summary className="flex w-fit cursor-pointer list-none items-center gap-2.5 [&::-webkit-details-marker]:hidden">
           <UserGroupIcon className="h-5 w-5 text-brand" />
           <h2 className="font-heading text-2xl font-semibold tracking-tight text-foreground">
-            Responsables y desarrolladores
+            {t("team.title")}
           </h2>
           <ChevronDownIcon className="h-5 w-5 text-foreground/40 transition-transform duration-200 group-open:rotate-180" />
         </summary>
@@ -120,7 +127,7 @@ export default function KnowledgePage() {
                   {person.name}
                 </p>
                 <p className="text-xs text-foreground/45">
-                  {person.role} · {person.org}
+                  {t(`team.roles.${person.role}`)} · {person.org}
                 </p>
               </div>
               <a

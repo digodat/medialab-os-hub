@@ -2,11 +2,13 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { InformationCircleIcon } from "@heroicons/react/24/outline";
+import { useTranslations } from "next-intl";
 
 export function SectionInfoButton({ title, details }: { title: string; details: string[] }) {
   const [isOpen, setIsOpen] = useState(false);
   const wrapperRef = useRef<HTMLSpanElement>(null);
   const popoverId = useId();
+  const t = useTranslations("multiClient.technicalDetails");
 
   useEffect(() => {
     if (!isOpen) return;
@@ -29,10 +31,10 @@ export function SectionInfoButton({ title, details }: { title: string; details: 
       <button
         type="button"
         onClick={() => setIsOpen((current) => !current)}
-        aria-label="Ver detalles técnicos"
+        aria-label={t("button")}
         aria-expanded={isOpen}
         aria-controls={popoverId}
-        title="Ver detalles técnicos"
+        title={t("button")}
         className="inline-flex h-6 w-6 items-center justify-center rounded-full text-foreground/45 transition-colors hover:text-brand"
       >
         <InformationCircleIcon className="h-5 w-5" />

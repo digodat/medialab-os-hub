@@ -1,0 +1,54 @@
+{
+  "mediaPlatforms": "Google Ads, Meta, TikTok e DV 360",
+  "hero": {
+    "scrollDown": "Rolar para baixo"
+  },
+  "intro": {
+    "title": "Uma única plataforma para operar a mídia de cada cliente",
+    "lead": "O Media Ledger centraliza e automatiza a implantação de campanhas em {platforms} e registra cada etapa. Nasceu com a Falabella e foi projetado para atender todos os clientes de mídia da Monks.",
+    "body1": "O Media Ledger é a plataforma da Monks que automatiza a implantação de campanhas publicitárias em {platforms}. As equipes de mídia carregam o brief, a plataforma monta as campanhas em cada plataforma e registra cada etapa, sem trocar de conta nem configurar campanha por campanha.",
+    "body2": "Hoje esse trabalho é manual e repetitivo. O Media Ledger o encurta e o padroniza. As campanhas nascem pausadas e o investimento só é ativado depois de uma revisão humana."
+  },
+  "ledger": {
+    "title": "Por que Ledger",
+    "term": "ledger: livro-razão",
+    "body1": "Na contabilidade, o livro-razão é o registro onde fica lançada, em ordem e de forma permanente, cada movimentação de uma empresa. Por extensão, é qualquer registro confiável do que entra e do que sai.",
+    "body2": "O Media Ledger faz o mesmo com o investimento em mídia: cada brief, cada envio e cada alteração fica registrado, com seu autor e sua data."
+  },
+  "steps": {
+    "title": "Do brief à campanha no ar"
+  },
+  "falabella": {
+    "title": "Nasceu com a Falabella",
+    "body": "A primeira versão está em produção e opera o investimento da Falabella no Chile, na Colômbia e no Peru. Ela pega as estratégias de mídia aprovadas no <oss></oss> e as implanta nas quatro plataformas a partir de um único fluxo, sem trocar de conta nem configurar cada campanha manualmente.",
+    "resultsTitle": "Resultados desde a entrada em produção",
+    "screenshotAlt": "Captura de tela da versão da Falabella com a visualização de campanhas do OSS"
+  },
+  "multiClient": {
+    "title": "Da Falabella para todos os clientes",
+    "body": "A versão para a Monks parte do mesmo código. O envio às plataformas, os jobs e a performance se mantêm; o que muda é a entrada e a forma de operar vários clientes em uma mesma plataforma.",
+    "durationsNote": "Durações estimadas a partir do início do trabalho.",
+    "productLink": "Ver o produto",
+    "multiClientLink": "Ver o design multicliente"
+  },
+  "capabilities": {
+    "title": "Mais velocidade, menos risco"
+  },
+  "security": {
+    "title": "Segurança desde o design",
+    "link": "Ver o status de segurança"
+  },
+  "roadmap": {
+    "title": "Para onde vai",
+    "link": "Ver o roteiro"
+  },
+  "oss": {
+    "title": "O que é o OSS?",
+    "close": "Fechar",
+    "body1": "O OSS é o sistema de planejamento de mídia da Falabella. É onde as estratégias de cada campanha —orçamentos, objetivos, segmentação e calendário— são definidas e aprovadas antes de serem executadas.",
+    "body2": "A versão da Falabella do Media Ledger pega essas estratégias já aprovadas no OSS e se encarrega de implantá-las no Google Ads, Meta, TikTok e DV 360, nos três mercados, sem reconfigurar cada campanha manualmente."
+  },
+  "coverage": {
+    "comingSoon": "Em breve"
+  }
+}

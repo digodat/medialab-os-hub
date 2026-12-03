@@ -20,18 +20,23 @@ import {
   XMarkIcon,
 } from "@heroicons/react/24/outline";
 import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 
 import {
   appendSecurityChangeAction,
   upsertSecurityFindingAction,
 } from "@/app/(hub)/security/actions";
 import type { FindingFormValues } from "@/components/security/finding-modal";
+import type { Locale } from "@/i18n/config";
+import { useL10n } from "@/i18n/use-l10n";
 import { STATUS_OPTIONS, StatusSelect } from "@/components/security/status-select";
 import {
   SECURITY_CATEGORIES,
   type NumberedSecurityFinding,
 } from "@/lib/security/security-catalog";
 import {
+  SEVERITY_LABELS,
+  TASK_STATUS_LABELS,
   type SecurityFindingRecord,
   type Severity,
   type TaskStatus,
@@ -119,18 +124,22 @@ function matchesField(text: string, query: string) {
   return normalize(text).includes(normalize(query));
 }
 
-// Build the searchable strings for a record's full change history: status,
-// author, both raw and display date formats, and reason.
-function getHistorySearchFields(record?: SecurityFindingRecord | null) {
+// Build the searchable strings for a record's full change history: status
+// (as shown in the active locale), author, both raw and display date formats,
+// and reason.
+function getHistorySearchFields(
+  record: SecurityFindingRecord | null | undefined,
+  locale: Locale,
+) {
   if (!record?.history.length) {
     return [];
   }
 
   return record.history.flatMap((entry) => [
-    entry.status,
+    TASK_STATUS_LABELS[entry.status]?.[locale] ?? entry.status,
     entry.author,
     entry.date,
-    formatDisplayDate(entry.date),
+    formatDisplayDate(entry.date, locale),
     entry.reason,
   ]);
 }
@@ -138,8 +147,9 @@ function getHistorySearchFields(record?: SecurityFindingRecord | null) {
 function matchesHistory(
   record: SecurityFindingRecord | undefined,
   query: string,
+  locale: Locale,
 ) {
-  return getHistorySearchFields(record).some((field) =>
+  return getHistorySearchFields(record, locale).some((field) =>
     matchesField(field, query),
   );
 }
@@ -148,13 +158,14 @@ function matchesFinding(
   finding: NumberedSecurityFinding,
   record: SecurityFindingRecord | undefined,
   query: string,
+  locale: Locale,
 ) {
   const trimmed = query.trim();
   if (!trimmed) return true;
   return (
     matchesField(finding.title, trimmed) ||
     matchesField(finding.detail, trimmed) ||
-    matchesHistory(record, trimmed)
+    matchesHistory(record, trimmed, locale)
   );
 }
 
@@ -195,6 +206,7 @@ function StatusPill({
   regex: RegExp | null;
   muted?: boolean;
 }) {
+  const l = useL10n();
   const style = STATUS_STYLES[status];
   return (
     <span
@@ -203,7 +215,7 @@ function StatusPill({
       }`}
     >
       <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${style.dot}`} />
-      <HighlightText text={status} regex={regex} />
+      <HighlightText text={l(TASK_STATUS_LABELS[status])} regex={regex} />
     </span>
   );
 }
@@ -245,6 +257,9 @@ function getRecordStatus(
 
 export function TaskList({ findings, initialRecords }: TaskListProps) {
   const router = useRouter();
+  const t = useTranslations("security");
+  const l = useL10n();
+  const locale = useLocale();
   const [records, setRecords] =
     useState<Record<string, SecurityFindingRecord>>(initialRecords);
   const [findingModal, setFindingModal] = useState<FindingModalState | null>(
@@ -323,9 +338,17 @@ export function TaskList({ findings, initialRecords }: TaskListProps) {
           (statusFilter === null ||
             getRecordStatus(finding, records) === statusFilter) &&
           (!isSearching ||
-            matchesFinding(finding, records[finding.id], trimmedQuery)),
+            matchesFinding(finding, records[finding.id], trimmedQuery, locale)),
       ),
-    [findings, isSearching, trimmedQuery, severityFilter, statusFilter, records],
+    [
+      findings,
+      isSearching,
+      trimmedQuery,
+      severityFilter,
+      statusFilter,
+      records,
+      locale,
+    ],
   );
 
   const grouped = useMemo(
@@ -418,7 +441,7 @@ export function TaskList({ findings, initialRecords }: TaskListProps) {
     // change history), not when the title already matches.
     return (
       (matchesField(finding.detail, trimmedQuery) ||
-        matchesHistory(records[finding.id], trimmedQuery)) &&
+        matchesHistory(records[finding.id], trimmedQuery, locale)) &&
       !matchesField(finding.title, trimmedQuery)
     );
   };
@@ -477,7 +500,7 @@ export function TaskList({ findings, initialRecords }: TaskListProps) {
       previousStatus,
       kind: mode,
       reason: reason.trim(),
-      author: "Guardando...",
+      author: t("tasks.saving"),
       date,
       createdAt: new Date().toISOString(),
     };
@@ -624,7 +647,7 @@ export function TaskList({ findings, initialRecords }: TaskListProps) {
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h3 className="section-title text-[2rem] leading-none font-semibold tracking-tight text-foreground">
-            Tareas
+            {t("tasks.title")}
           </h3>
           <div className="flex flex-wrap items-center gap-4">
             <button
@@ -633,7 +656,7 @@ export function TaskList({ findings, initialRecords }: TaskListProps) {
               className="inline-flex items-center gap-1.5 rounded-full bg-brand px-3.5 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90"
             >
               <PlusIcon className="h-4 w-4" />
-              Agregar tarea
+              {t("tasks.add")}
             </button>
             <div
               className="t-input-dissolve relative w-full sm:w-64"
@@ -644,7 +667,7 @@ export function TaskList({ findings, initialRecords }: TaskListProps) {
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Buscar..."
+                placeholder={t("tasks.searchPlaceholder")}
                 className={`relative z-[2] w-full rounded-full border border-foreground/10 bg-white/50 py-2.5 pl-10 pr-10 text-sm text-foreground placeholder:text-foreground/35 outline-none transition-colors focus:border-brand ${
                   isClearing
                     ? "[-webkit-text-fill-color:transparent] caret-transparent"
@@ -660,7 +683,7 @@ export function TaskList({ findings, initialRecords }: TaskListProps) {
                 <button
                   type="button"
                   onClick={handleClearSearch}
-                  aria-label="Limpiar búsqueda"
+                  aria-label={t("tasks.clearSearch")}
                   className="absolute right-3 top-1/2 z-[3] -translate-y-1/2 rounded-full p-1 text-foreground/35 transition-colors hover:bg-foreground/5 hover:text-foreground"
                 >
                   <XMarkIcon className="h-4 w-4" />
@@ -673,13 +696,13 @@ export function TaskList({ findings, initialRecords }: TaskListProps) {
         <div className="bg-white/50 backdrop-blur-sm border border-foreground/10 rounded-xl p-4">
           <div className="flex items-center justify-between gap-3">
             <span className="text-sm font-semibold tracking-tight text-foreground">
-              Progreso
+              {t("tasks.progress")}
             </span>
             <span className="font-mono text-xs text-foreground/55">
               <span className="font-bold text-foreground">
                 {progress.resueltas}/{progress.total}
               </span>{" "}
-              resueltas
+              {t("tasks.resolved")}
               <span className="ml-2 text-foreground/40">{progress.percent}%</span>
             </span>
           </div>
@@ -689,7 +712,7 @@ export function TaskList({ findings, initialRecords }: TaskListProps) {
             aria-valuemin={0}
             aria-valuemax={progress.total}
             aria-valuenow={progress.resueltas}
-            aria-label="Tareas resueltas"
+            aria-label={t("tasks.resolvedAria")}
           >
             <div
               className="h-full rounded-full bg-teal-500 transition-[width] duration-500 ease-out"
@@ -701,7 +724,7 @@ export function TaskList({ findings, initialRecords }: TaskListProps) {
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
             <span className="w-20 shrink-0 text-[11px] font-semibold uppercase tracking-wide text-foreground/35">
-              Estado
+              {t("tasks.statusFilter")}
             </span>
             {statusCounts.map(({ status, count }) => {
               const isActive = statusFilter === status;
@@ -720,7 +743,7 @@ export function TaskList({ findings, initialRecords }: TaskListProps) {
                         : "hover:opacity-80"
                   }`}
                 >
-                  {count} {status}
+                  {count} {l(TASK_STATUS_LABELS[status])}
                 </button>
               );
             })}
@@ -728,7 +751,7 @@ export function TaskList({ findings, initialRecords }: TaskListProps) {
 
           <div className="flex flex-wrap items-center gap-2">
             <span className="w-20 shrink-0 text-[11px] font-semibold uppercase tracking-wide text-foreground/35">
-              Severidad
+              {t("tasks.severityFilter")}
             </span>
             {counts.map(({ severity, count }) => {
               const isActive = severityFilter === severity;
@@ -746,7 +769,7 @@ export function TaskList({ findings, initialRecords }: TaskListProps) {
                         : "hover:opacity-80"
                   }`}
                 >
-                  {count} {severity}
+                  {count} {l(SEVERITY_LABELS[severity])}
                 </button>
               );
             })}
@@ -755,13 +778,13 @@ export function TaskList({ findings, initialRecords }: TaskListProps) {
 
         {isFiltering && (
           <p className="text-right font-mono text-xs text-foreground/40">
-            {resultCount} {resultCount === 1 ? "resultado" : "resultados"}
+            {t("tasks.results", { count: resultCount })}
           </p>
         )}
 
         {isFiltering && resultCount === 0 ? (
           <p className="py-8 text-center text-sm text-foreground/45">
-            Sin tareas que coincidan con los filtros.
+            {t("tasks.noMatches")}
           </p>
         ) : (
           <div className="space-y-4">
@@ -797,7 +820,7 @@ export function TaskList({ findings, initialRecords }: TaskListProps) {
                           isCategoryOpen ? "rotate-90" : ""
                         }`}
                       />
-                      {category.name}
+                      {l(category.name)}
                     </h4>
                     <span className="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-bold bg-foreground/5 text-foreground/45">
                       {category.items.length}
@@ -857,14 +880,14 @@ export function TaskList({ findings, initialRecords }: TaskListProps) {
                                 </h5>
                                 {latestEntry ? (
                                   <p className="mt-1 pl-6 text-[11px] text-foreground/45">
-                                    Última actualización:{" "}
+                                    {t("tasks.lastUpdate")}{" "}
                                     <HighlightText
                                       text={latestEntry.author}
                                       regex={highlightRegex}
                                     />{" "}
                                     ·{" "}
                                     <HighlightText
-                                      text={formatDisplayDate(latestEntry.date)}
+                                      text={formatDisplayDate(latestEntry.date, locale)}
                                       regex={highlightRegex}
                                     />
                                   </p>
@@ -877,7 +900,7 @@ export function TaskList({ findings, initialRecords }: TaskListProps) {
                               >
                                 <button
                                   type="button"
-                                  aria-label="Editar hallazgo"
+                                  aria-label={t("tasks.editFinding")}
                                   onClick={() => openEditFinding(finding)}
                                   className="rounded-full border border-foreground/10 p-1.5 text-foreground/50 transition-colors hover:bg-white/70 hover:text-foreground"
                                 >
@@ -889,7 +912,7 @@ export function TaskList({ findings, initialRecords }: TaskListProps) {
                                   onClick={() => openNoteChange(finding)}
                                   className="rounded-full border border-foreground/10 px-2.5 py-1 text-[11px] font-semibold text-foreground/60 transition-colors hover:bg-white/70 hover:text-foreground disabled:opacity-50"
                                 >
-                                  Agregar actualización
+                                  {t("tasks.addUpdate")}
                                 </button>
                                 <StatusSelect
                                   value={currentStatus}
@@ -901,7 +924,7 @@ export function TaskList({ findings, initialRecords }: TaskListProps) {
                                 <span
                                   className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${SEVERITY_STYLES[finding.severity]}`}
                                 >
-                                  {finding.severity}
+                                  {l(SEVERITY_LABELS[finding.severity])}
                                 </span>
                               </div>
                             </div>
@@ -918,7 +941,7 @@ export function TaskList({ findings, initialRecords }: TaskListProps) {
                                 {annotatedHistory.length > 0 ? (
                                   <div className="space-y-2">
                                     <h6 className="text-[11px] font-semibold uppercase tracking-wide text-foreground/45">
-                                      Historial de cambios
+                                      {t("tasks.history")}
                                     </h6>
                                     <div className="space-y-2">
                                       {[...annotatedHistory]
@@ -932,7 +955,7 @@ export function TaskList({ findings, initialRecords }: TaskListProps) {
                                               {kind === "note" ? (
                                                 <span className="inline-flex items-center gap-1 rounded-full bg-foreground/5 px-2 py-0.5 font-semibold text-foreground/60">
                                                   <ChatBubbleLeftEllipsisIcon className="h-3 w-3" />
-                                                  Comentario
+                                                  {t("tasks.comment")}
                                                 </span>
                                               ) : (
                                                 <span className="inline-flex items-center gap-1.5">
@@ -964,6 +987,7 @@ export function TaskList({ findings, initialRecords }: TaskListProps) {
                                                 <HighlightText
                                                   text={formatDisplayDate(
                                                     entry.date,
+                                                    locale,
                                                   )}
                                                   regex={highlightRegex}
                                                 />
@@ -998,23 +1022,27 @@ export function TaskList({ findings, initialRecords }: TaskListProps) {
         open={pendingChange !== null}
         title={
           pendingChange?.mode === "note"
-            ? "Agregar actualización"
-            : "Registrar cambio de estado"
+            ? t("changeModal.noteTitle")
+            : t("changeModal.statusTitle")
         }
         description={
           pendingChange
             ? pendingChange.mode === "note"
-              ? `Vas a agregar una nota al hallazgo "${pendingChange.findingTitle}".`
-              : `Vas a actualizar el estado del hallazgo "${pendingChange.findingTitle}".`
+              ? t("changeModal.noteDescription", {
+                  title: pendingChange.findingTitle,
+                })
+              : t("changeModal.statusDescription", {
+                  title: pendingChange.findingTitle,
+                })
             : ""
         }
-        statusLabel={pendingChange?.status ?? "No comenzada"}
+        statusLabel={l(TASK_STATUS_LABELS[pendingChange?.status ?? "No comenzada"])}
         isSubmitting={isSubmitting}
         showSuccess={showSuccess}
         successMessage={
           pendingChange?.mode === "note"
-            ? "Actualización agregada"
-            : "Estado actualizado"
+            ? t("changeModal.noteSuccess")
+            : t("changeModal.statusSuccess")
         }
         errorMessage={modalError}
         onClose={closeModal}

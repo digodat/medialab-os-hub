@@ -1,0 +1,54 @@
+{
+  "mediaPlatforms": "Google Ads, Meta, TikTok, and DV 360",
+  "hero": {
+    "scrollDown": "Scroll down"
+  },
+  "intro": {
+    "title": "One platform to run every client's media",
+    "lead": "Media Ledger centralizes and automates campaign deployment on {platforms} and records every step. It started with Falabella and is designed to scale to all of Monks' media clients.",
+    "body1": "Media Ledger is the Monks platform that automates the deployment of ad campaigns on {platforms}. Media teams load the brief, the platform builds the campaigns on each platform and records every step, without switching accounts or setting up campaigns one by one.",
+    "body2": "Today that work is manual and repetitive. Media Ledger shortens and standardizes it. Campaigns are created paused, and spend is activated only after a human review."
+  },
+  "ledger": {
+    "title": "Why Ledger",
+    "term": "ledger: general ledger",
+    "body1": "In accounting, the general ledger is the record where every transaction of a company is entered, in order and permanently. By extension, it is any reliable record of what comes in and goes out.",
+    "body2": "Media Ledger does the same with media investment: every brief, every deployment, and every change is recorded, with its author and date."
+  },
+  "steps": {
+    "title": "From brief to live campaign"
+  },
+  "falabella": {
+    "title": "Born with Falabella",
+    "body": "The first version is in production and runs Falabella's media investment in Chile, Colombia, and Peru. It takes the media strategies approved in <oss></oss> and deploys them on all four platforms from a single flow, without switching accounts or setting up each campaign by hand.",
+    "resultsTitle": "Results since going live",
+    "screenshotAlt": "Screenshot of the Falabella version showing the OSS campaigns view"
+  },
+  "multiClient": {
+    "title": "From Falabella to every client",
+    "body": "The Monks version starts from the same code. Deployment to the platforms, the jobs, and performance stay the same; what changes is the input and how several clients are run on one platform.",
+    "durationsNote": "Estimated durations from the start of the work.",
+    "productLink": "See the product",
+    "multiClientLink": "See the multi-client design"
+  },
+  "capabilities": {
+    "title": "More speed, less risk"
+  },
+  "security": {
+    "title": "Security by design",
+    "link": "See the security status"
+  },
+  "roadmap": {
+    "title": "Where it's headed",
+    "link": "See the roadmap"
+  },
+  "oss": {
+    "title": "What is OSS?",
+    "close": "Close",
+    "body1": "OSS is Falabella's media planning system. It is where the strategy for each campaign —budgets, objectives, targeting, and schedule— is defined and approved before it runs.",
+    "body2": "The Falabella version of Media Ledger takes those strategies once approved in OSS and deploys them on Google Ads, Meta, TikTok, and DV 360, in all three markets, without reconfiguring each campaign by hand."
+  },
+  "coverage": {
+    "comingSoon": "Coming soon"
+  }
+}

@@ -2,6 +2,8 @@
 
 import { useEffect, useId, useRef } from "react";
 import { XMarkIcon } from "@heroicons/react/24/outline";
+import { useLocale, useTranslations } from "next-intl";
+import { useL10n } from "@/i18n/use-l10n";
 import {
   ARCHITECTURE_HISTORY,
   formatArchitectureHistoryDate,
@@ -17,6 +19,7 @@ export function ArchitectureHistoryModal({
   open: boolean;
   onClose: () => void;
 }) {
+  const t = useTranslations("architecture.history");
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
 
@@ -49,7 +52,7 @@ export function ArchitectureHistoryModal({
       <button
         type="button"
         tabIndex={-1}
-        aria-label="Cerrar"
+        aria-label={t("close")}
         className="absolute inset-0"
         onClick={onClose}
       />
@@ -67,11 +70,11 @@ export function ArchitectureHistoryModal({
             id={titleId}
             className="font-heading text-lg font-semibold tracking-tight text-foreground"
           >
-            Historial de cambios
+            {t("title")}
           </h2>
           <button
             type="button"
-            aria-label="Cerrar"
+            aria-label={t("close")}
             onClick={onClose}
             className="rounded-full p-1.5 text-foreground/40 transition-colors hover:bg-foreground/5 hover:text-foreground"
           >
@@ -88,7 +91,7 @@ export function ArchitectureHistoryModal({
             </ol>
           ) : (
             <p className="py-8 text-center text-sm text-foreground/45">
-              Todavía no hay cambios registrados.
+              {t("empty")}
             </p>
           )}
         </div>
@@ -98,11 +101,14 @@ export function ArchitectureHistoryModal({
 }
 
 function HistoryEntryCard({ entry }: { entry: ArchitectureHistoryEntry }) {
+  const locale = useLocale();
+  const l = useL10n();
+  const details = entry.details ? l(entry.details) : [];
   return (
     <li className="rounded-xl border border-foreground/8 bg-white/60 px-4 py-3">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-foreground/55">
         <time dateTime={entry.date} className="font-semibold text-foreground/70">
-          {formatArchitectureHistoryDate(entry.date)}
+          {formatArchitectureHistoryDate(entry.date, locale)}
         </time>
         {entry.author ? (
           <>
@@ -112,16 +118,16 @@ function HistoryEntryCard({ entry }: { entry: ArchitectureHistoryEntry }) {
         ) : null}
       </div>
       <p className="mt-1.5 text-sm font-medium leading-snug text-foreground">
-        {entry.summary}
+        {l(entry.summary)}
       </p>
       {entry.description ? (
         <p className="mt-2 text-xs leading-relaxed text-foreground/60">
-          {entry.description}
+          {l(entry.description)}
         </p>
       ) : null}
-      {entry.details && entry.details.length > 0 ? (
+      {details.length > 0 ? (
         <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-foreground/60">
-          {entry.details.map((detail) => (
+          {details.map((detail) => (
             <li key={detail} className="flex gap-2">
               <span
                 aria-hidden

@@ -2,16 +2,16 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { XMarkIcon } from "@heroicons/react/24/outline";
+import { useTranslations } from "next-intl";
 
 import { SuccessCheck } from "@/components/ui/success-check";
-import type { TaskStatus } from "@/lib/security/security-status";
 import { getTodayDateInputValue } from "@/lib/security/security-status";
 
 type ChangeModalProps = {
   open: boolean;
   title: string;
   description: string;
-  statusLabel: TaskStatus;
+  statusLabel: string;
   initialDate?: string;
   isSubmitting: boolean;
   showSuccess: boolean;
@@ -40,11 +40,12 @@ export function ChangeModal({
   initialDate,
   isSubmitting,
   showSuccess,
-  successMessage = "Cambio guardado",
+  successMessage,
   errorMessage,
   onClose,
   onSubmit,
 }: ChangeModalProps) {
+  const t = useTranslations("security.changeModal");
   const titleId = useId();
   const descriptionId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -147,7 +148,7 @@ export function ChangeModal({
       <button
         type="button"
         tabIndex={-1}
-        aria-label="Cerrar"
+        aria-label={t("close")}
         className="absolute inset-0 bg-foreground/20 backdrop-blur-[2px]"
         onClick={() => {
           if (!isSubmitting) {
@@ -172,7 +173,7 @@ export function ChangeModal({
           >
             <SuccessCheck className="text-[64px] text-emerald-600" />
             <p className="text-base font-semibold text-foreground">
-              {successMessage}
+              {successMessage ?? t("defaultSuccess")}
             </p>
           </div>
         ) : (
@@ -194,7 +195,7 @@ export function ChangeModal({
           </div>
           <button
             type="button"
-            aria-label="Cerrar"
+            aria-label={t("close")}
             disabled={isSubmitting}
             onClick={onClose}
             className="rounded-full p-1.5 text-foreground/40 transition-colors hover:bg-foreground/5 hover:text-foreground disabled:opacity-50"
@@ -206,7 +207,7 @@ export function ChangeModal({
         <div className="space-y-4">
           <div>
             <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-foreground/45">
-              Estado
+              {t("status")}
             </p>
             <p className="inline-flex rounded-full bg-foreground/5 px-3 py-1 text-sm font-semibold text-foreground">
               {statusLabel}
@@ -215,7 +216,7 @@ export function ChangeModal({
 
           <label className="block">
             <span className="mb-2 block text-xs font-semibold uppercase tracking-wide text-foreground/45">
-              Fecha
+              {t("date")}
             </span>
             <input
               ref={dateInputRef}
@@ -229,13 +230,13 @@ export function ChangeModal({
 
           <label className="block">
             <span className="mb-2 block text-xs font-semibold uppercase tracking-wide text-foreground/45">
-              Motivo del cambio
+              {t("reason")}
             </span>
             <textarea
               value={reason}
               disabled={isSubmitting}
               rows={4}
-              placeholder="Describí por qué se actualiza este estado..."
+              placeholder={t("reasonPlaceholder")}
               onChange={(event) => setReason(event.target.value)}
               className="w-full resize-y rounded-xl border border-foreground/10 bg-white px-3 py-2.5 text-sm text-foreground placeholder:text-foreground/35 outline-none transition-colors focus:border-brand disabled:opacity-60"
             />
@@ -255,7 +256,7 @@ export function ChangeModal({
             onClick={onClose}
             className="rounded-full border border-foreground/10 px-4 py-2 text-sm font-semibold text-foreground/70 transition-colors hover:bg-foreground/5 disabled:opacity-50"
           >
-            Cancelar
+            {t("cancel")}
           </button>
           <button
             type="button"
@@ -263,7 +264,7 @@ export function ChangeModal({
             onClick={() => onSubmit({ date, reason })}
             className="rounded-full bg-brand px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
           >
-            {isSubmitting ? "Guardando..." : "Guardar cambio"}
+            {isSubmitting ? t("saving") : t("submit")}
           </button>
         </div>
           </>

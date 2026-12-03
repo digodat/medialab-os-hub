@@ -1,0 +1,73 @@
+{
+  "tasks": {
+    "title": "Tarefas",
+    "add": "Adicionar tarefa",
+    "searchPlaceholder": "Buscar...",
+    "clearSearch": "Limpar busca",
+    "progress": "Progresso",
+    "resolved": "resolvidas",
+    "resolvedAria": "Tarefas resolvidas",
+    "statusFilter": "Status",
+    "severityFilter": "Severidade",
+    "results": "{count, plural, one {# resultado} other {# resultados}}",
+    "noMatches": "Nenhuma tarefa corresponde aos filtros.",
+    "lastUpdate": "Última atualização:",
+    "editFinding": "Editar achado",
+    "addUpdate": "Adicionar atualização",
+    "history": "Histórico de alterações",
+    "comment": "Comentário",
+    "saving": "Salvando..."
+  },
+  "changeModal": {
+    "close": "Fechar",
+    "status": "Status",
+    "date": "Data",
+    "reason": "Motivo da alteração",
+    "reasonPlaceholder": "Descreva por que este status está sendo atualizado...",
+    "cancel": "Cancelar",
+    "saving": "Salvando...",
+    "submit": "Salvar alteração",
+    "defaultSuccess": "Alteração salva",
+    "noteTitle": "Adicionar atualização",
+    "statusTitle": "Registrar mudança de status",
+    "noteDescription": "Você vai adicionar uma nota ao achado \"{title}\".",
+    "statusDescription": "Você vai atualizar o status do achado \"{title}\".",
+    "noteSuccess": "Atualização adicionada",
+    "statusSuccess": "Status atualizado"
+  },
+  "findingModal": {
+    "close": "Fechar",
+    "createTitle": "Novo achado",
+    "editTitle": "Editar achado",
+    "created": "Achado criado",
+    "updated": "Achado atualizado",
+    "severity": "Severidade",
+    "category": "Categoria",
+    "title": "Título",
+    "titlePlaceholder": "Resumo breve do achado",
+    "detail": "Detalhe",
+    "detailPlaceholder": "Descrição do achado e da correção sugerida...",
+    "cancel": "Cancelar",
+    "saving": "Salvando...",
+    "create": "Criar achado",
+    "save": "Salvar alterações"
+  },
+  "errors": {
+    "notFound": "Não encontramos esse achado de segurança.",
+    "invalidStatus": "O status selecionado não é válido.",
+    "reasonRequired": "O motivo da alteração é obrigatório.",
+    "invalidDate": "A data não é válida.",
+    "saveChangeFailed": "Não conseguimos salvar a alteração. Tente novamente.",
+    "invalidSeverity": "A severidade não é válida.",
+    "invalidCategory": "A categoria não é válida.",
+    "titleRequired": "O título é obrigatório.",
+    "detailRequired": "O detalhe é obrigatório.",
+    "duplicateId": "Já existe um achado com esse identificador.",
+    "saveFindingFailed": "Não conseguimos salvar o achado. Tente novamente."
+  },
+  "connectionError": {
+    "title": "Não conseguimos nos conectar ao banco de dados.",
+    "body": "Não foi possível carregar o status dos achados de segurança. Tente recarregar a página.",
+    "unknown": "Erro desconhecido."
+  }
+}
