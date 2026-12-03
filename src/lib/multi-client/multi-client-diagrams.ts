@@ -2,8 +2,9 @@ import {
   BuildingOffice2Icon,
   ChartBarIcon,
   ClipboardDocumentListIcon,
+  CursorArrowRaysIcon,
   DocumentTextIcon,
-  FunnelIcon,
+  NoSymbolIcon,
   UserGroupIcon,
   UserIcon,
   UserPlusIcon,
@@ -77,11 +78,18 @@ export type MembershipNodeSpec = NodeBase &
     pills: string[];
   };
 
+export type DecisionNodeSpec = NodeBase &
+  NodeDetail & {
+    kind: "decision";
+    title: string;
+  };
+
 export type FlowNodeSpec =
   | ServiceNodeSpec
   | GroupNodeSpec
   | StatusNodeSpec
-  | MembershipNodeSpec;
+  | MembershipNodeSpec
+  | DecisionNodeSpec;
 
 export type FlowEdgeSpec = {
   id: string;
@@ -123,7 +131,7 @@ const CLIENT_RESOURCE_LOGOS = [
 ];
 
 
-const MEMBERSHIP_ROLE_NAMES = ["Client Manager", "Lead del cliente", "Operador", "Lectura"];
+const OPERATION_ROLE_NAMES = ["Lead", "Operador", "Lectura"];
 
 const ACTOR_HEIGHT = 64;
 
@@ -953,140 +961,197 @@ const tokens: FlowDiagramSpec = {
   ],
 };
 
-const permissions: FlowDiagramSpec = {
+const delegation: FlowDiagramSpec = {
   nodes: [
     service({
       id: "admins",
       x: 0,
-      y: 20,
+      y: 40,
       width: 220,
       height: ACTOR_HEIGHT,
       icon: UserIcon,
-      title: "Admins de plataforma",
+      title: "Admin de plataforma",
       subtitle: "Perfil técnico · global",
       roleTone: "admin",
       description:
-        "Rol técnico, de desarrollo. Dan de alta y de baja a los clientes y asignan un Client Manager a cada uno. Es un rol global: no pasa por membresías.",
+        "Rol técnico y global, fuera de las membresías. Da de alta y de baja a los clientes y les asigna un Client Manager. Puede ver los datos de todos los clientes para controlar calidad y consistencia.",
     }),
     service({
       id: "client-managers",
-      x: 0,
-      y: 170,
+      x: 320,
+      y: 40,
       width: 220,
       height: ACTOR_HEIGHT,
       icon: UserIcon,
-      title: "Client Managers",
-      subtitle: "Por cliente",
+      title: "Client Manager",
+      subtitle: "Uno por cliente o más",
       roleTone: "client-manager",
       description:
-        "Gestionan las membresías de su cliente: quién tiene acceso y con qué rol. También la configuración general y la conexión de las cuentas.",
-    }),
-    service({
-      id: "user",
-      x: 0,
-      y: 300,
-      width: 220,
-      icon: UserIcon,
-      title: "Usuario",
-      subtitle: "Cuenta de Google",
-      description: "Cada persona entra con su cuenta de Google de Monks.",
-    }),
-    service({
-      id: "google-group",
-      x: 0,
-      y: 400,
-      width: 220,
-      logos: [logo("google")],
-      title: "Grupo de Google",
-      subtitle: "Un grupo por equipo",
-      description:
-        "Las membresías se pueden mapear a grupos de Google, así el alta y la baja de personas se manejan en el grupo.",
+        "Administra su cliente: quién tiene acceso y con qué rol, la configuración general y la conexión de las cuentas. Solo puede dar los roles de operación; no puede nombrar a otro Client Manager.",
     }),
     {
       kind: "membership",
-      id: "membership",
-      x: 330,
-      y: 250,
+      id: "client-teams",
+      x: 640,
+      y: 22,
       width: 300,
-      height: 130,
-      title: "Membresía",
-      subtitle: "usuario · cliente · rol",
-      pills: MEMBERSHIP_ROLE_NAMES,
+      height: 100,
+      title: "Equipo del cliente",
+      subtitle: "Personas o grupos de Google",
+      pills: OPERATION_ROLE_NAMES,
       description:
-        "Une un usuario con un cliente y un rol. Un usuario puede tener membresías en varios clientes. Se guardan en Firestore, en el plano de control.",
+        "Cada acceso es una membresía: une a una persona, o a un grupo de Google, con un cliente y un rol. Si es un grupo, quien entra al grupo hereda el acceso y quien sale lo pierde.",
+      details: [
+        "Lead: aprueba los briefs y el envío de campañas.",
+        "Operador: carga los briefs y prepara las campañas.",
+        "Lectura: consulta datos y alertas, sin modificar nada.",
+      ],
     },
     service({
-      id: "client",
-      x: 760,
-      y: 26,
-      width: 200,
-      icon: BuildingOffice2Icon,
-      title: "Cliente",
-      subtitle: "Uno o varios por equipo",
-      description: "Cliente de Monks desplegado en la plataforma.",
-    }),
-    service({
-      id: "client-filter",
-      x: 330,
-      y: 450,
-      width: 300,
-      icon: FunnelIcon,
-      title: "Filtro por cliente",
-      subtitle: "Capa única de acceso a datos",
-      description:
-        "El usuario elige el cliente para el que opera. Una capa única de acceso a datos valida su membresía en Firestore y solo consulta el dataset y las filas de ese cliente.",
-      details: [
-        "En Cloud SQL, como segunda barrera, la capa le pasa a Postgres el cliente seleccionado y Row Level Security filtra por él.",
-        "En BigQuery, la app tiene lectura dataset por dataset y la capa elige el dataset del cliente seleccionado.",
-      ],
-    }),
-    service({
       id: "audit-log",
-      x: 720,
-      y: 450,
-      width: 200,
+      x: 320,
+      y: 200,
+      width: 220,
       icon: ClipboardDocumentListIcon,
       title: "Audit log",
-      subtitle: "Registro de cambios",
+      subtitle: "Quién, qué y cuándo",
       description:
-        "Registra los cambios de permisos, de tokens y de configuración: quién, qué y cuándo. Se guarda en Firestore.",
+        "Registra cada alta, baja y cambio de rol, además de los cambios de tokens y de configuración. Se guarda en Firestore.",
     }),
   ],
   edges: [
     {
-      id: "admins-client",
+      id: "admins-managers",
       source: "admins",
       from: "right",
-      target: "client",
+      target: "client-managers",
       to: "left",
-      label: "alta y asigna Client Manager",
+      label: "asigna",
     },
     {
-      id: "managers-membership",
+      id: "managers-teams",
       source: "client-managers",
       from: "right",
-      target: "membership",
-      to: "top",
-      label: "gestiona",
+      target: "client-teams",
+      to: "left",
+      label: "da acceso",
     },
-    { id: "user-membership", source: "user", from: "right", target: "membership", to: "left-hi" },
-    { id: "group-membership", source: "google-group", from: "right", target: "membership", to: "left-lo" },
-    { id: "membership-client", source: "membership", from: "right-hi", target: "client", to: "bottom" },
+    { id: "admins-audit", source: "admins", from: "bottom", target: "audit-log", to: "left" },
+    { id: "managers-audit", source: "client-managers", from: "bottom", target: "audit-log", to: "top" },
+    { id: "teams-audit", source: "client-teams", from: "bottom", target: "audit-log", to: "right" },
+  ],
+};
+
+const accessCheck: FlowDiagramSpec = {
+  nodes: [
+    service({
+      id: "user",
+      x: 0,
+      y: 150,
+      width: 190,
+      icon: UserIcon,
+      title: "Usuario",
+      subtitle: "Cuenta de Google de Monks",
+      description: "Cada persona entra con su cuenta de Google de Monks. No hay usuarios ni contraseñas propias.",
+    }),
+    service({
+      id: "login",
+      x: 250,
+      y: 150,
+      width: 200,
+      logos: [logo("identity-aware-proxy")],
+      title: "Login de Google",
+      subtitle: "IAP",
+      description:
+        "Identity-Aware Proxy deja entrar solo a cuentas autorizadas. Al panel entran los admins y los Client Managers; a la app, los equipos.",
+    }),
+    service({
+      id: "client-selection",
+      x: 510,
+      y: 150,
+      width: 190,
+      icon: CursorArrowRaysIcon,
+      title: "Elige el cliente",
+      subtitle: "En la app",
+      description: "El usuario elige el cliente para el que va a operar. La app nunca confía en esa elección sin validarla.",
+    }),
     {
-      id: "membership-filter",
-      source: "membership",
+      kind: "decision",
+      id: "access-decision",
+      x: 760,
+      y: 150,
+      width: 200,
+      height: 52,
+      title: "¿Tiene acceso?",
+      description:
+        "La capa única de acceso a datos valida el acceso antes de cada consulta. Por defecto, nadie ve nada.",
+      details: [
+        "Sí, si tiene una membresía en ese cliente, propia o por un grupo de Google.",
+        "Sí, si es admin de plataforma: ve todos los clientes para controlar calidad y consistencia.",
+      ],
+    },
+    service({
+      id: "memberships",
+      x: 760,
+      y: 20,
+      width: 200,
+      logos: [logo("firestore")],
+      title: "Membresías",
+      subtitle: "Firestore",
+      description: "Las membresías y los roles viven en Firestore, en el plano de control. La app solo los lee.",
+    }),
+    service({
+      id: "client-data",
+      x: 1030,
+      y: 150,
+      width: 230,
+      logos: [logo("bigquery"), logo("cloud-sql")],
+      title: "Datos de ese cliente",
+      subtitle: "BigQuery y Cloud SQL",
+      description: "La consulta solo trae datos del cliente elegido.",
+      details: [
+        "En BigQuery, la capa consulta el dataset de ese cliente.",
+        "En Cloud SQL, Row Level Security filtra las filas de ese cliente como segunda barrera.",
+      ],
+    }),
+    service({
+      id: "access-denied",
+      x: 760,
+      y: 280,
+      width: 200,
+      icon: NoSymbolIcon,
+      title: "Acceso denegado",
+      subtitle: "No ve ningún dato",
+      description: "Sin membresía en ese cliente, la app rechaza el pedido y no consulta ningún dato.",
+    }),
+  ],
+  edges: [
+    { id: "user-login", source: "user", from: "right", target: "login", to: "left" },
+    { id: "login-selection", source: "login", from: "right", target: "client-selection", to: "left" },
+    { id: "selection-decision", source: "client-selection", from: "right", target: "access-decision", to: "left" },
+    {
+      id: "memberships-decision",
+      source: "memberships",
       from: "bottom",
-      target: "client-filter",
+      target: "access-decision",
       to: "top",
-      label: "define",
+      label: "consulta",
     },
     {
-      id: "membership-audit",
-      source: "membership",
-      from: "right-lo",
-      target: "audit-log",
+      id: "decision-data",
+      source: "access-decision",
+      from: "right",
+      target: "client-data",
+      to: "left",
+      label: "sí",
+    },
+    {
+      id: "decision-denied",
+      source: "access-decision",
+      from: "bottom",
+      target: "access-denied",
       to: "top",
-      label: "cambios",
+      label: "no",
     },
   ],
 };
@@ -1283,7 +1348,8 @@ export const MULTI_CLIENT_DIAGRAMS: Record<MultiClientDiagramKey, FlowDiagramSpe
   architecture,
   provisioning,
   tokens,
-  permissions,
+  delegation,
+  accessCheck,
   cost,
   releases,
 };

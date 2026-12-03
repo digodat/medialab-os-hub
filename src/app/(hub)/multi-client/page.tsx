@@ -1,5 +1,6 @@
 import {
   BanknotesIcon,
+  CheckIcon,
   CircleStackIcon,
   ExclamationTriangleIcon,
   KeyIcon,
@@ -53,6 +54,43 @@ const MODEL_PROPERTIES = [
     description: "Un solo proyecto de GCP, un panel y una app compartida por todos los clientes.",
   },
 ];
+
+type RolePermission = boolean | string;
+
+const ROLE_COLUMNS = ["Admin de plataforma", "Client Manager", "Lead", "Operador", "Lectura"];
+
+const ROLE_PERMISSIONS: { action: string; permissions: RolePermission[] }[] = [
+  { action: "Dar de alta y de baja clientes", permissions: [true, false, false, false, false] },
+  { action: "Asignar Client Managers", permissions: [true, false, false, false, false] },
+  {
+    action: "Dar acceso al cliente (lead, operador, lectura)",
+    permissions: [false, true, false, false, false],
+  },
+  {
+    action: "Configurar el cliente y conectar las cuentas de las plataformas",
+    permissions: [false, true, false, false, false],
+  },
+  { action: "Cargar briefs y preparar campañas", permissions: [false, false, true, true, false] },
+  { action: "Aprobar briefs y el envío de campañas", permissions: [false, false, true, false, false] },
+  {
+    action: "Ver datos y alertas",
+    permissions: ["Todos los clientes", "Su cliente", "Su cliente", "Su cliente", "Su cliente"],
+  },
+];
+
+function RolePermissionCell({ permission }: { permission: RolePermission }) {
+  if (typeof permission === "string") {
+    return <span className="text-foreground/70">{permission}</span>;
+  }
+  if (permission) {
+    return <CheckIcon aria-label="Sí" className="mx-auto h-4 w-4 text-brand" />;
+  }
+  return (
+    <span aria-label="No" className="text-foreground/25">
+      —
+    </span>
+  );
+}
 
 const RISKS = [
   {
@@ -194,9 +232,51 @@ export default function MultiClientPage() {
         id="permisos"
         Icon={ShieldCheckIcon}
         title="Permisos"
-        intro="Hay dos niveles de administración. Los admins de plataforma tienen un rol técnico y global: despliegan clientes y asignan un Client Manager a cada uno. Los Client Managers administran su cliente: quién tiene acceso y con qué rol. El resto de los usuarios opera según su membresía."
+        intro="Hay dos niveles de administración. Los admins de plataforma, con un rol técnico y global, dan de alta clientes y les asignan un Client Manager. Cada Client Manager decide quién accede a su cliente y con qué rol. Después, en cada pedido, la app valida ese acceso antes de mostrar un dato."
       >
-        <FlowDiagramDynamic diagramKey="permissions" />
+        <div className="space-y-3">
+          <p className="text-sm font-semibold tracking-tight text-foreground/70">
+            Quién da los accesos
+          </p>
+          <FlowDiagramDynamic diagramKey="delegation" />
+        </div>
+        <div className="space-y-3">
+          <p className="text-sm font-semibold tracking-tight text-foreground/70">
+            Cómo se valida cada pedido
+          </p>
+          <FlowDiagramDynamic diagramKey="accessCheck" />
+        </div>
+        <div className="space-y-3">
+          <p className="text-sm font-semibold tracking-tight text-foreground/70">
+            Qué puede hacer cada rol
+          </p>
+          <div className="overflow-hidden rounded-2xl border border-foreground/10 bg-white/50 backdrop-blur-sm">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-foreground/10 text-xs uppercase tracking-wide text-foreground/45">
+                  <th className="w-1/3 px-5 py-3 font-bold">Acción</th>
+                  {ROLE_COLUMNS.map((role) => (
+                    <th key={role} className="px-3 py-3 text-center font-bold">
+                      {role}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-foreground/10">
+                {ROLE_PERMISSIONS.map((row) => (
+                  <tr key={row.action}>
+                    <td className="px-5 py-3 font-semibold text-foreground">{row.action}</td>
+                    {row.permissions.map((permission, columnIndex) => (
+                      <td key={ROLE_COLUMNS[columnIndex]} className="px-3 py-3 text-center">
+                        <RolePermissionCell permission={permission} />
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
       </SectionBlock>
 
       <SectionBlock
