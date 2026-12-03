@@ -322,6 +322,7 @@ export default function MultiClientPage() {
         title="Costo por cliente"
         intro="El costo de cada cliente se calcula todos los días: lo que es solo suyo, más su parte de lo que se comparte. Los admins y los Client Managers lo ven en el panel y reciben un resumen por mail cada mes."
         technicalDetails={[
+          "El costo cloud sirve para controlar el margen de cada cliente, no para fijar precios.",
           "Todo recurso o job de un cliente lleva su etiqueta, puesta por un helper único y controlada por un check en CI que bloquea el merge si falta.",
           "La etiqueta va en la plantilla de los Cloud Run Jobs, en cada consulta de BigQuery al lanzarla, en el dataset, en el bucket y en cada pedido a Gemini. Las etiquetas no son retroactivas.",
           "La facturación se exporta a BigQuery con la exportación detallada, que trae el costo por recurso.",
@@ -385,12 +386,6 @@ export default function MultiClientPage() {
       >
         <FlowDiagramDynamic diagramKey="releases" />
       </SectionBlock>
-
-      <p className="max-w-3xl border-t border-foreground/10 pt-6 text-sm leading-relaxed text-foreground/45">
-        Nota sobre pricing: el costo cloud sirve para controlar el margen, no para fijar el
-        precio. Si se cobra a los clientes, conviene un fee por tier (por inversión gestionada o
-        por cantidad de cuentas o plataformas) más un piso.
-      </p>
     </div>
   );
 }
