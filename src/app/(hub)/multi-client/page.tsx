@@ -55,7 +55,7 @@ const RISKS = [
   {
     risk: "Acceso a datos de otros clientes",
     mitigation:
-      "Nadie tiene roles de datos a nivel proyecto, solo por dataset, bucket o secreto. No hay roles básicos (Owner, Editor) en producción.",
+      "Los permisos de datos se limitan a la base, el bucket o el secreto de cada cliente (en Cloud SQL, con condiciones de IAM sobre la instancia). No hay roles básicos (Owner, Editor) en producción.",
   },
   {
     risk: "Cuotas del proyecto compartidas",
@@ -72,6 +72,11 @@ const RISKS = [
   {
     risk: "Cliente que exige su propio GCP",
     mitigation: "La automatización recibe el proyecto destino como parámetro y crea los recursos ahí.",
+  },
+  {
+    risk: "Costo fijo de una base por cliente",
+    mitigation:
+      "Cada instancia de Cloud SQL arranca en el tamaño mínimo y se agranda solo si el uso del cliente lo pide.",
   },
   {
     risk: "Desarrollo y pruebas sobre el mismo proyecto",
@@ -243,7 +248,7 @@ export default function MultiClientPage() {
         id="versiones"
         Icon={RocketLaunchIcon}
         title="Versiones"
-        intro="Todos los clientes están siempre en la misma versión. Cada release despliega el código una vez y actualiza los recursos y los datasets de todos los clientes de forma automatizada."
+        intro="Todos los clientes están siempre en la misma versión. Cada release despliega el código una vez y actualiza los recursos y las bases de todos los clientes de forma automatizada."
       >
         <FlowDiagramDynamic diagramKey="releases" />
       </SectionBlock>

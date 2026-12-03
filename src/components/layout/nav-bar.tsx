@@ -8,6 +8,7 @@ const NAV_LINKS = [
   { href: "/", label: "Inicio" },
   { href: "/architecture", label: "Arquitectura" },
   { href: "/multi-client", label: "Diseño multicliente" },
+  { href: "/product", label: "Producto" },
   { href: "/roadmap", label: "Hoja de Ruta" },
   { href: "/security", label: "Seguridad" },
   { href: "/knowledge", label: "Conocimiento" },

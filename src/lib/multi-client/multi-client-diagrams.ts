@@ -104,7 +104,7 @@ const MEDIA_PLATFORM_LOGOS = [
 ];
 
 const CLIENT_RESOURCE_LOGOS = [
-  logo("bigquery"),
+  logo("cloud-sql"),
   logo("cloud-storage"),
   logo("iam"),
   logo("secret-manager"),
@@ -236,7 +236,7 @@ const architecture: FlowDiagramSpec = {
       subtitle: "Service account",
       monospaceTitle: true,
       description:
-        "Identidad del cliente. Solo tiene permisos sobre el dataset, el bucket y los secretos de ese cliente.",
+        "Identidad del worker del cliente. Solo tiene permisos sobre la base, el bucket y los secretos de ese cliente.",
     }),
     service({
       id: "client-worker",
@@ -254,14 +254,20 @@ const architecture: FlowDiagramSpec = {
       ],
     }),
     service({
-      id: "client-dataset",
+      id: "client-database",
       x: 1070,
       y: 60,
-      logos: [logo("bigquery")],
-      title: "client_<id>",
-      subtitle: "Dataset de BigQuery",
+      logos: [logo("cloud-sql")],
+      title: "sql-client-<id>",
+      subtitle: "Instancia de Cloud SQL",
       monospaceTitle: true,
-      description: "Dataset de BigQuery con los datos de un solo cliente.",
+      description:
+        "Instancia de Cloud SQL (Postgres) con los datos de un solo cliente: briefs, campañas enviadas y métricas.",
+      details: [
+        "Una instancia por cliente: sus datos nunca comparten base con los de otro.",
+        "La app entra con las credenciales del cliente activo, guardadas en un secreto propio; el worker entra con la SA del cliente.",
+        "Se crea con un tamaño mínimo y se agranda según el uso del cliente.",
+      ],
     }),
     service({
       id: "client-bucket",
@@ -347,7 +353,7 @@ const architecture: FlowDiagramSpec = {
       to: "bottom",
       label: "corre con",
     },
-    { id: "sa-dataset", source: "client-sa", from: "right", target: "client-dataset", to: "left" },
+    { id: "sa-database", source: "client-sa", from: "right", target: "client-database", to: "left" },
     { id: "sa-bucket", source: "client-sa", from: "right-lo", target: "client-bucket", to: "left" },
     { id: "sa-secrets", source: "client-sa", from: "right-lo", target: "client-secrets", to: "left" },
     {
@@ -419,7 +425,7 @@ const provisioning: FlowDiagramSpec = {
       logos: CLIENT_RESOURCE_LOGOS,
       title: "Recursos del cliente",
       description:
-        "Dataset, bucket, service account, secretos y Cloud Run Job del cliente, todos en el mismo proyecto de GCP.",
+        "Instancia de Cloud SQL, bucket, service account, secretos y Cloud Run Job del cliente, todos en el mismo proyecto de GCP.",
     }),
     service({
       id: "resources-registry",
@@ -786,16 +792,15 @@ const cost: FlowDiagramSpec = {
         "El job de cada cliente lleva el label client_id y el billing export agrupa su costo.",
     }),
     service({
-      id: "bigquery-cost",
+      id: "database-cost",
       x: 0,
       y: 100,
       width: 230,
-      logos: [logo("bigquery")],
-      title: "Jobs de BigQuery",
+      logos: [logo("cloud-sql")],
+      title: "Cloud SQL del cliente",
       subtitle: "label client_id",
       description:
-        "Los jobs llevan el label client_id. Se miden con el billing export y con INFORMATION_SCHEMA.JOBS.",
-      details: ["Con reservas de slots, se prorratea por total_slot_ms."],
+        "La instancia de cada cliente lleva el label client_id, así que su cómputo y su storage salen directo del billing export.",
     }),
     service({
       id: "storage-cost",
@@ -804,9 +809,8 @@ const cost: FlowDiagramSpec = {
       width: 230,
       logos: [logo("cloud-storage")],
       title: "Storage",
-      subtitle: "Dataset y bucket del cliente",
-      description:
-        "INFORMATION_SCHEMA.TABLE_STORAGE por dataset, y buckets con label client_id.",
+      subtitle: "Bucket del cliente",
+      description: "Los buckets llevan el label client_id y el billing export agrupa su costo.",
     }),
     service({
       id: "llm-cost",
@@ -833,23 +837,12 @@ const cost: FlowDiagramSpec = {
     service({
       id: "billing-export",
       x: 340,
-      y: 50,
+      y: 100,
       width: 230,
       logos: [logo("billing")],
       title: "Billing export",
       subtitle: "Agrupado por client_id",
       description: "Export de facturación a BigQuery, agrupado por el label client_id.",
-    }),
-    service({
-      id: "information-schema",
-      x: 340,
-      y: 200,
-      width: 230,
-      logos: [logo("bigquery")],
-      title: "INFORMATION_SCHEMA",
-      subtitle: "JOBS y TABLE_STORAGE",
-      monospaceTitle: true,
-      description: "Vistas de BigQuery con el uso de slots y el storage por dataset.",
     }),
     service({
       id: "usage-table",
@@ -876,9 +869,8 @@ const cost: FlowDiagramSpec = {
   ],
   edges: [
     { id: "worker-billing", source: "worker-cost", from: "right", target: "billing-export", to: "left-hi" },
-    { id: "bigquery-billing", source: "bigquery-cost", from: "right", target: "billing-export", to: "left-lo" },
-    { id: "bigquery-schema", source: "bigquery-cost", from: "right-lo", target: "information-schema", to: "left-hi" },
-    { id: "storage-schema", source: "storage-cost", from: "right", target: "information-schema", to: "left-lo" },
+    { id: "database-billing", source: "database-cost", from: "right", target: "billing-export", to: "left" },
+    { id: "storage-billing", source: "storage-cost", from: "right", target: "billing-export", to: "left-lo" },
     { id: "llm-usage", source: "llm-cost", from: "right", target: "usage-table", to: "left-hi" },
     {
       id: "shared-usage",
@@ -889,7 +881,6 @@ const cost: FlowDiagramSpec = {
       label: "prorrateo",
     },
     { id: "billing-panel", source: "billing-export", from: "right", target: "cost-panel", to: "left-hi" },
-    { id: "schema-panel", source: "information-schema", from: "right", target: "cost-panel", to: "left" },
     { id: "usage-panel", source: "usage-table", from: "right", target: "cost-panel", to: "left-lo" },
   ],
 };
@@ -929,15 +920,15 @@ const releases: FlowDiagramSpec = {
         "En cada release se actualizan de forma automatizada los recursos de todos los clientes.",
     }),
     service({
-      id: "dataset-migrations",
+      id: "database-migrations",
       x: 300,
       y: 240,
       width: 250,
-      logos: [logo("bigquery")],
-      title: "Migraciones de datasets",
+      logos: [logo("cloud-sql")],
+      title: "Migraciones de las bases",
       subtitle: "Job idempotente",
       description:
-        "Un job idempotente recorre los datasets de todos los clientes y aplica las migraciones pendientes.",
+        "Un job idempotente recorre las bases de todos los clientes y aplica las migraciones pendientes.",
     }),
     service({
       id: "all-clients",
@@ -953,10 +944,10 @@ const releases: FlowDiagramSpec = {
   edges: [
     { id: "release-app", source: "release", from: "right-hi", target: "app-deploy", to: "left" },
     { id: "release-module", source: "release", from: "right", target: "resources-update", to: "left" },
-    { id: "release-migrations", source: "release", from: "right-lo", target: "dataset-migrations", to: "left" },
+    { id: "release-migrations", source: "release", from: "right-lo", target: "database-migrations", to: "left" },
     { id: "app-clients", source: "app-deploy", from: "right", target: "all-clients", to: "left-hi" },
     { id: "module-clients", source: "resources-update", from: "right", target: "all-clients", to: "left" },
-    { id: "migrations-clients", source: "dataset-migrations", from: "right", target: "all-clients", to: "left-lo" },
+    { id: "migrations-clients", source: "database-migrations", from: "right", target: "all-clients", to: "left-lo" },
   ],
 };
 

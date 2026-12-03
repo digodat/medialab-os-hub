@@ -7,12 +7,14 @@ import {
   ShieldCheckIcon,
   BookOpenIcon,
   Squares2X2Icon,
+  CubeIcon,
 } from "@heroicons/react/24/outline";
 import { prefetchArchitectureDiagramChunk } from "@/lib/architecture/prefetch-diagram-chunk";
 
 const SECTIONS = [
   { href: "/architecture", Icon: CpuChipIcon, label: "Arquitectura" },
   { href: "/multi-client", Icon: Squares2X2Icon, label: "Diseño multicliente" },
+  { href: "/product", Icon: CubeIcon, label: "Producto" },
   { href: "/roadmap", Icon: Bars3BottomLeftIcon, label: "Hoja de Ruta" },
   { href: "/security", Icon: ShieldCheckIcon, label: "Seguridad" },
   { href: "/knowledge", Icon: BookOpenIcon, label: "Conocimiento" },
@@ -20,7 +22,7 @@ const SECTIONS = [
 
 export function HomeSectionsGrid() {
   return (
-    <div className="grid grid-cols-2 md:grid-cols-5 gap-3 md:gap-4">
+    <div className="grid grid-cols-2 md:grid-cols-6 gap-3 md:gap-4">
       {SECTIONS.map(({ href, Icon, label }) => {
         const prefetchDiagram = href === "/architecture";
         return (
