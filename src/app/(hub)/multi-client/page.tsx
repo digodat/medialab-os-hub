@@ -93,6 +93,40 @@ function RolePermissionCell({ permission }: { permission: RolePermission }) {
   );
 }
 
+const PLATFORM_ACCESS: { platform: string; access: string; stored: string; expiry: string }[] = [
+  {
+    platform: "Google Ads",
+    access: "Vincula sus cuentas al MCC de Monks aceptando la invitación.",
+    stored: "Un refresh token con acceso a esas cuentas.",
+    expiry: "Se corta si se revoca el acceso o se desvincula la cuenta.",
+  },
+  {
+    platform: "Meta",
+    access:
+      "Comparte con el Business Manager de Monks sus cuentas publicitarias, páginas, píxeles y catálogos.",
+    stored: "El token de un usuario del sistema propio del cliente, con solo sus activos asignados.",
+    expiry: "No vence. Deja de ver lo que el cliente deje de compartir.",
+  },
+  {
+    platform: "TikTok",
+    access: "Autoriza la app de Monks para sus anunciantes, o los comparte con el Business Center de Monks.",
+    stored: "El token de los anunciantes autorizados.",
+    expiry: "No vence hasta que el cliente lo revoca.",
+  },
+  {
+    platform: "DV360",
+    access: "Agrega la cuenta de servicio del cliente como usuaria de sus anunciantes.",
+    stored: "Nada: el worker entra con esa cuenta de servicio.",
+    expiry: "Mientras siga como usuaria.",
+  },
+  {
+    platform: "Merchant Center",
+    access: "Agrega la cuenta de servicio del cliente como usuaria de su cuenta.",
+    stored: "Nada: el worker entra con esa cuenta de servicio.",
+    expiry: "Mientras siga como usuaria.",
+  },
+];
+
 const RISK_GROUPS: {
   category: string;
   risks: { risk: string; mitigation: string }[];
@@ -137,6 +171,11 @@ const RISK_GROUPS: {
         risk: "Un cliente que consume de más afecta a los demás",
         mitigation:
           "Cuotas de BigQuery por cuenta de servicio de cada cliente, límites de concurrencia por cliente y alertas de consumo.",
+      },
+      {
+        risk: "El developer token de Google Ads es uno solo para todos los clientes",
+        mitigation:
+          "Su cuota diaria se comparte: el uso se mide por cliente y el orquestador limita las ejecuciones de cada uno. Si hace falta más, se pide el acceso estándar o un aumento a Google.",
       },
       {
         risk: "Límite de 100 cuentas de servicio por proyecto",
@@ -260,9 +299,36 @@ export default function MultiClientPage() {
         id="tokens"
         Icon={KeyIcon}
         title="Tokens de las plataformas de medios"
-        intro="Cada cliente tiene sus propias credenciales en cada plataforma de medios: no se comparten entre clientes. Su Client Manager las carga y conecta las cuentas desde el panel, y quedan en secretos que solo puede leer la cuenta de servicio de ese cliente."
+        intro="Hay dos tipos de credenciales. Las de Monks identifican a la plataforma Media Ledger ante Google, Meta y TikTok: se aprueban una sola vez y las usan todos los clientes. Los accesos a las cuentas son de cada cliente: el cliente le da acceso a Monks como lo pide cada plataforma, el Client Manager lo conecta y verifica desde el panel, y el token queda en secretos que solo lee la cuenta de servicio de ese cliente."
       >
         <FlowDiagramDynamic diagramKey="tokens" />
+        <div className="overflow-hidden rounded-2xl border border-foreground/10 bg-white/50 backdrop-blur-sm">
+          <table className="w-full text-left text-sm">
+            <thead>
+              <tr className="border-b border-foreground/10 text-xs uppercase tracking-wide text-foreground/45">
+                <th className="w-40 px-5 py-3 font-bold">Plataforma</th>
+                <th className="px-5 py-3 font-bold">Cómo da acceso el cliente</th>
+                <th className="px-5 py-3 font-bold">Qué se guarda</th>
+                <th className="w-56 px-5 py-3 font-bold">Vencimiento</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-foreground/10">
+              {PLATFORM_ACCESS.map((row) => (
+                <tr key={row.platform}>
+                  <td className="px-5 py-3.5 align-top font-semibold text-foreground">{row.platform}</td>
+                  <td className="px-5 py-3.5 align-top leading-relaxed text-foreground/60">{row.access}</td>
+                  <td className="px-5 py-3.5 align-top leading-relaxed text-foreground/60">{row.stored}</td>
+                  <td className="px-5 py-3.5 align-top leading-relaxed text-foreground/60">{row.expiry}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="max-w-3xl text-sm leading-relaxed text-foreground/55">
+          Si un cliente prefiere operar con sus propias credenciales (por ejemplo, su propio MCC con
+          su developer token), se guardan en sus secretos y su worker las usa en lugar de las de
+          Monks.
+        </p>
       </SectionBlock>
 
       <SectionBlock

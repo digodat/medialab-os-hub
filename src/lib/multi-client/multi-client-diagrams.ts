@@ -823,22 +823,22 @@ const tokens: FlowDiagramSpec = {
       y: 0,
       logos: [logo("cloud-scheduler")],
       title: "Job diario",
-      subtitle: "Tokens vencidos o revocados",
+      subtitle: "Accesos vencidos o revocados",
       description:
-        "Revisa todos los días el estado de los tokens y avisa en el panel cuando uno vence o se revoca.",
+        "Revisa todos los días que cada conexión siga viendo las cuentas del cliente y avisa en el panel cuando un acceso se revoca o un token deja de servir.",
     }),
     service({
       id: "connection-metadata",
       x: 270,
       y: 0,
       logos: [logo("firestore")],
-      title: "Metadata de conexiones",
+      title: "Estado de las conexiones",
       subtitle: "Firestore",
-      description: "En Firestore solo se guarda metadata, nunca el token.",
+      description: "En Firestore solo se guarda metadata, nunca un token.",
       details: [
-        "Cuentas conectadas.",
+        "Plataformas conectadas y cuentas habilitadas.",
         "Quién las conectó y cuándo.",
-        "Estado del token.",
+        "Estado del acceso.",
       ],
     }),
     service({
@@ -848,9 +848,10 @@ const tokens: FlowDiagramSpec = {
       height: ACTOR_HEIGHT,
       icon: UserIcon,
       title: "Client Manager",
-      subtitle: "Conecta las cuentas",
+      subtitle: "Conecta las plataformas",
       roleTone: "client-manager",
-      description: "El Client Manager del cliente conecta las cuentas de las plataformas desde el panel.",
+      description:
+        "Pide al cliente que dé acceso a sus cuentas y después conecta cada plataforma desde el panel.",
     }),
     service({
       id: "connect-panel",
@@ -858,9 +859,9 @@ const tokens: FlowDiagramSpec = {
       y: 140,
       logos: [logo("cloud-run")],
       title: "Panel de configuración",
-      subtitle: "Conectar Google Ads",
+      subtitle: "Conecta y verifica el acceso",
       description:
-        "El panel inicia el flujo OAuth con la plataforma y recibe el refresh token del cliente.",
+        "Según la plataforma, inicia la autorización o recibe el token, y lista las cuentas que se ven. El Client Manager elige cuáles quedan habilitadas para el cliente.",
     }),
     service({
       id: "media-platforms",
@@ -869,9 +870,9 @@ const tokens: FlowDiagramSpec = {
       height: 70,
       logos: MEDIA_PLATFORM_LOGOS,
       title: "Plataformas de medios",
-      subtitle: "OAuth y APIs",
+      subtitle: "Cuentas del cliente",
       description:
-        "El Client Manager autoriza el acceso en la plataforma. Después, el worker usa esas credenciales para llamar a las APIs.",
+        "El cliente da acceso a sus cuentas a Monks: vincula, comparte o autoriza según cada plataforma.",
     }),
     service({
       id: "client-secret",
@@ -879,12 +880,27 @@ const tokens: FlowDiagramSpec = {
       y: 280,
       logos: [logo("secret-manager")],
       title: "Secretos del cliente",
-      subtitle: "Secret Manager",
+      subtitle: "Solo su cuenta de servicio",
       description:
-        "Todas las credenciales de plataforma de un cliente se guardan en sus propios secretos. Solo las puede leer la cuenta de servicio de ese cliente.",
+        "Los tokens que dan acceso a las cuentas de un cliente. Solo los puede leer la cuenta de servicio de ese cliente.",
       details: [
-        "Las credenciales de la plataforma del cliente, por ejemplo su developer token de Google Ads o su app de Meta.",
-        "El refresh token que se obtiene al conectar las cuentas por OAuth.",
+        "Google Ads: refresh token con acceso a sus cuentas.",
+        "Meta: token del usuario del sistema del cliente.",
+        "TikTok: token de los anunciantes autorizados.",
+      ],
+    }),
+    service({
+      id: "monks-credentials",
+      x: 270,
+      y: 400,
+      logos: [logo("secret-manager")],
+      title: "Credenciales de Monks",
+      subtitle: "Compartidas, aprobadas una vez",
+      description:
+        "Las credenciales de las apps de Monks en cada plataforma. Identifican a Monks, no dan acceso a las cuentas de ningún cliente.",
+      details: [
+        "Developer token de Google Ads.",
+        "App de Meta y app de TikTok.",
       ],
     }),
     service({
@@ -895,7 +911,10 @@ const tokens: FlowDiagramSpec = {
       title: "Worker del cliente",
       subtitle: "Con la cuenta del cliente",
       description:
-        "El worker usa solo las credenciales de su cliente para operar sus cuentas. Ningún cliente comparte credenciales con otro.",
+        "Usa las credenciales de Monks y los tokens de su cliente para operar solo las cuentas habilitadas de ese cliente.",
+      details: [
+        "En DV360 y Merchant Center entra con la cuenta de servicio del cliente, que el cliente agrega como usuaria: no hay token que guardar.",
+      ],
     }),
   ],
   edges: [
@@ -913,17 +932,17 @@ const tokens: FlowDiagramSpec = {
       from: "top",
       target: "connection-metadata",
       to: "bottom",
-      label: "metadata",
+      label: "cuentas habilitadas",
     },
     { id: "user-panel", source: "client-user", from: "right", target: "connect-panel", to: "left" },
     {
-      id: "panel-oauth",
+      id: "panel-platforms",
       source: "connect-panel",
       from: "right",
       target: "media-platforms",
       to: "left",
       direction: "two-way",
-      label: "OAuth",
+      label: "verifica el acceso",
     },
     {
       id: "panel-secret",
@@ -931,7 +950,7 @@ const tokens: FlowDiagramSpec = {
       from: "bottom",
       target: "client-secret",
       to: "top",
-      label: "refresh token",
+      label: "token",
     },
     {
       id: "secret-worker",
@@ -939,7 +958,14 @@ const tokens: FlowDiagramSpec = {
       from: "right",
       target: "client-worker",
       to: "left",
-      label: "solo su cuenta",
+      label: "solo su cliente",
+    },
+    {
+      id: "monks-worker",
+      source: "monks-credentials",
+      from: "right",
+      target: "client-worker",
+      to: "bottom",
     },
     {
       id: "worker-platforms",
