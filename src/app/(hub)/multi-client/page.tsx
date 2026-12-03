@@ -34,20 +34,23 @@ type SectionId = (typeof SECTIONS)[number]["id"];
 
 const MODEL_PROPERTIES = [
   {
-    title: "Un deploy, una migración",
-    description: "La app y los workers se despliegan una sola vez para todos los clientes.",
+    title: "Un despliegue para todos",
+    description:
+      "El panel, la app y los workers se despliegan una sola vez para todos los clientes, y las migraciones corren sobre todos a la vez.",
   },
   {
     title: "Costo por cliente",
-    description: "Exacto en lo variable y prorrateado en lo fijo.",
+    description:
+      "Exacto en el cómputo, BigQuery y storage de cada cliente; lo compartido (servicios, bases y orquestador) se prorratea.",
   },
   {
     title: "Aislamiento",
-    description: "Datos y credenciales aislados por cliente; la app es compartida.",
+    description:
+      "Tokens, datasets y archivos aislados por cliente; solo el worker de cada cliente toca sus tokens y las plataformas.",
   },
   {
     title: "Soporte bajo",
-    description: "Un solo proyecto de GCP y una sola app para operar.",
+    description: "Un solo proyecto de GCP, un panel y una app compartida por todos los clientes.",
   },
 ];
 
@@ -55,7 +58,16 @@ const RISKS = [
   {
     risk: "Acceso a datos de otros clientes",
     mitigation:
-      "Los permisos de datos se limitan a la base, el bucket o el secreto de cada cliente (en Cloud SQL, con condiciones de IAM sobre la instancia). No hay roles básicos (Owner, Editor) en producción.",
+      "Nadie tiene roles de datos a nivel proyecto, solo por dataset, bucket o secreto. No hay roles básicos (Owner, Editor) en producción.",
+  },
+  {
+    risk: "La app de operación puede leer todos los datasets",
+    mitigation:
+      "El permiso se da dataset por dataset, nunca a nivel proyecto. Una capa única de acceso a datos exige el cliente seleccionado y valida la membresía antes de cada consulta, y las consultas quedan etiquetadas por cliente.",
+  },
+  {
+    risk: "Los datos operativos de todos los clientes comparten Cloud SQL",
+    mitigation: "Cada fila lleva su cliente y Row Level Security filtra por el cliente seleccionado.",
   },
   {
     risk: "Cuotas del proyecto compartidas",
@@ -72,11 +84,6 @@ const RISKS = [
   {
     risk: "Cliente que exige su propio GCP",
     mitigation: "La automatización recibe el proyecto destino como parámetro y crea los recursos ahí.",
-  },
-  {
-    risk: "Costo fijo de una base por cliente",
-    mitigation:
-      "Cada instancia de Cloud SQL arranca en el tamaño mínimo y se agranda solo si el uso del cliente lo pide.",
   },
   {
     risk: "Desarrollo y pruebas sobre el mismo proyecto",
@@ -112,14 +119,6 @@ function SectionBlock({
       </div>
       {children}
     </section>
-  );
-}
-
-function Code({ children }: { children: ReactNode }) {
-  return (
-    <code className="rounded-full bg-brand-subtle/70 px-1.5 py-0.5 font-mono text-[0.85em] text-brand">
-      {children}
-    </code>
   );
 }
 
@@ -168,7 +167,7 @@ export default function MultiClientPage() {
         id="arquitectura"
         Icon={CircleStackIcon}
         title="Arquitectura"
-        intro="Un plano de control compartido y un conjunto de recursos por cliente creados de forma automatizada. Los workers corren con la service account de su cliente, así que solo acceden a los datos y tokens de ese cliente."
+        intro="Son dos servicios separados. Al plano de control solo entran los admins de plataforma, que despliegan clientes, y los Client Managers, que configuran cada cliente; su configuración vive en Firestore. Los equipos entran directo a la app MediaLab OS, cargan los briefs a implementar en su propio módulo y operan el cliente que eligen. Todo lo que toca las plataformas y los tokens pasa por el worker de cada cliente: extraer datos y enviar campañas. Las alertas tienen su propio módulo: una evaluación por cliente compara lo planificado con lo que está corriendo usando modelos en Cloud Run y Vertex AI, deja las alertas en la app y las envía por Slack y Gmail. Usá pinch, Ctrl o Cmd + rueda o los botones para hacer zoom."
       >
         <FlowDiagramDynamic diagramKey="architecture" />
       </SectionBlock>
@@ -177,7 +176,7 @@ export default function MultiClientPage() {
         id="alta"
         Icon={UserPlusIcon}
         title="Alta de clientes"
-        intro="El alta se hace desde el panel. La creación de los recursos del cliente va a estar automatizada (utilizando, por ejemplo, Terraform). La baja usa la misma automatización para eliminarlos."
+        intro="El alta la hace un admin de plataforma desde el panel. La creación de los recursos del cliente va a estar automatizada (utilizando, por ejemplo, Terraform). Al final, el admin asigna un Client Manager, que desde ahí configura el cliente. La baja usa la misma automatización para eliminar los recursos."
       >
         <FlowDiagramDynamic diagramKey="provisioning" />
       </SectionBlock>
@@ -186,7 +185,7 @@ export default function MultiClientPage() {
         id="tokens"
         Icon={KeyIcon}
         title="Tokens de las plataformas de medios"
-        intro="Las credenciales de la plataforma son compartidas. Las de cada cliente se obtienen con OAuth desde el panel y quedan en un secreto que solo puede leer la service account de ese cliente."
+        intro="Las credenciales de la plataforma son compartidas. Las de cada cliente las conecta su Client Manager con OAuth desde el panel y quedan en un secreto que solo puede leer la service account de ese cliente."
       >
         <FlowDiagramDynamic diagramKey="tokens" />
       </SectionBlock>
@@ -195,7 +194,7 @@ export default function MultiClientPage() {
         id="permisos"
         Icon={ShieldCheckIcon}
         title="Permisos"
-        intro="Usuarios, clientes y membresías. Cada membresía une un usuario con un cliente y un rol."
+        intro="Hay dos niveles de administración. Los admins de plataforma tienen un rol técnico y global: despliegan clientes y asignan un Client Manager a cada uno. Los Client Managers administran su cliente: quién tiene acceso y con qué rol. El resto de los usuarios opera según su membresía."
       >
         <FlowDiagramDynamic diagramKey="permissions" />
       </SectionBlock>
@@ -204,13 +203,7 @@ export default function MultiClientPage() {
         id="costos"
         Icon={BanknotesIcon}
         title="Costo por cliente"
-        intro={
-          <>
-            Todo recurso o job lleva el label <Code>client_id</Code>, garantizado por un helper
-            único y un check en CI. El panel muestra el costo directo más la parte prorrateada,
-            por cliente y por mes.
-          </>
-        }
+        intro="Todo recurso o job lleva una etiqueta con el cliente al que pertenece, garantizada por un helper único y un check en CI. El panel muestra el costo directo más la parte prorrateada, por cliente y por mes."
       >
         <FlowDiagramDynamic diagramKey="cost" />
       </SectionBlock>
@@ -248,7 +241,7 @@ export default function MultiClientPage() {
         id="versiones"
         Icon={RocketLaunchIcon}
         title="Versiones"
-        intro="Todos los clientes están siempre en la misma versión. Cada release despliega el código una vez y actualiza los recursos y las bases de todos los clientes de forma automatizada."
+        intro="Todos los clientes están siempre en la misma versión. Cada release despliega el código una vez y actualiza los recursos y los datasets de todos los clientes de forma automatizada."
       >
         <FlowDiagramDynamic diagramKey="releases" />
       </SectionBlock>

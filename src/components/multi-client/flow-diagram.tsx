@@ -28,6 +28,11 @@ import {
   type NodeProps,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
+import {
+  ArrowsPointingInIcon,
+  MagnifyingGlassMinusIcon,
+  MagnifyingGlassPlusIcon,
+} from "@heroicons/react/24/outline";
 
 import { cn } from "@/lib/utils";
 import {
@@ -43,6 +48,7 @@ import {
   type GroupNodeSpec,
   type MembershipNodeSpec,
   type NodeAnchor,
+  type RoleTone,
   type ServiceNodeSpec,
   type StatusNodeSpec,
 } from "@/lib/multi-client/multi-client-diagrams";
@@ -51,9 +57,17 @@ type NodeData<Spec extends FlowNodeSpec> = { spec: Spec };
 
 const HoveredNodeContext = createContext<string | null>(null);
 
-const ANCHORS: { name: NodeAnchor; position: Position; offset?: { top: string } }[] = [
+const ANCHORS: {
+  name: NodeAnchor;
+  position: Position;
+  offset?: { top?: string; left?: string };
+}[] = [
   { name: "top", position: Position.Top },
+  { name: "top-left", position: Position.Top, offset: { left: "28%" } },
+  { name: "top-right", position: Position.Top, offset: { left: "72%" } },
   { name: "bottom", position: Position.Bottom },
+  { name: "bottom-left", position: Position.Bottom, offset: { left: "28%" } },
+  { name: "bottom-right", position: Position.Bottom, offset: { left: "72%" } },
   { name: "left", position: Position.Left },
   { name: "left-hi", position: Position.Left, offset: { top: "28%" } },
   { name: "left-lo", position: Position.Left, offset: { top: "72%" } },
@@ -107,15 +121,26 @@ function hasDetail(spec: FlowNodeSpec) {
   return spec.kind !== "group" && Boolean(spec.description);
 }
 
+const ROLE_TONE_STYLES: Record<RoleTone, string> = {
+  admin: "border-brand/35 bg-brand-subtle/60",
+  "client-manager": "border-sky-300/70 bg-sky-50/80",
+  team: "",
+};
+
+const MAX_INLINE_LOGOS = 2;
+
 function ServiceNode({ id, data }: NodeProps) {
   const { spec } = data as NodeData<ServiceNodeSpec>;
   const hoverClasses = useHoverClasses(id);
   const Icon = spec.icon;
+  const stacksLogosAboveText = (spec.logos?.length ?? 0) > MAX_INLINE_LOGOS;
   return (
     <div
       className={cn(
         cardClass,
-        "flex h-full w-full items-center gap-2.5 px-3 py-2",
+        "flex h-full w-full px-3 py-2",
+        stacksLogosAboveText ? "flex-col justify-center gap-1.5" : "items-center gap-2.5",
+        spec.roleTone && ROLE_TONE_STYLES[spec.roleTone],
         hasDetail(spec) && "cursor-pointer",
         hoverClasses,
       )}
@@ -131,12 +156,7 @@ function ServiceNode({ id, data }: NodeProps) {
         <Icon className="h-5 w-5 shrink-0 text-brand" />
       ) : null}
       <div className="min-w-0 leading-tight">
-        <p
-          className={cn(
-            "truncate font-semibold tracking-tight text-foreground",
-            spec.monospaceTitle ? "font-mono text-[11px]" : "text-xs",
-          )}
-        >
+        <p className="truncate text-xs font-semibold tracking-tight text-foreground">
           {spec.title}
         </p>
         {spec.subtitle ? (
@@ -176,7 +196,7 @@ function StatusNode({ id, data }: NodeProps) {
     >
       <NodeHandles />
       <span className={cn("h-2 w-2 rounded-full", statusStyle.dot)} />
-      <span className="font-mono text-[11px] font-semibold">{spec.title}</span>
+      <span className="text-[11px] font-semibold">{spec.title}</span>
     </div>
   );
 }
@@ -201,7 +221,7 @@ function MembershipNode({ id, data }: NodeProps) {
         {spec.pills.map((pill) => (
           <span
             key={pill}
-            className="rounded-full border border-brand/20 bg-brand-subtle/70 px-2 py-0.5 font-mono text-[10px] font-semibold text-brand"
+            className="rounded-full border border-brand/20 bg-brand-subtle/70 px-2 py-0.5 text-[10px] font-semibold text-brand"
           >
             {pill}
           </span>
@@ -212,7 +232,7 @@ function MembershipNode({ id, data }: NodeProps) {
 }
 
 const groupHeaderClass =
-  "text-[11px] font-bold uppercase tracking-wide text-foreground/45";
+  "text-[11px] font-bold uppercase tracking-wide text-foreground/75";
 
 function GroupNode({ data }: NodeProps) {
   const { spec } = data as NodeData<GroupNodeSpec>;
@@ -220,11 +240,11 @@ function GroupNode({ data }: NodeProps) {
     <div className="relative h-full w-full">
       {spec.stacked ? (
         <>
-          <div className="absolute inset-0 translate-x-3 translate-y-3 rounded-2xl border border-dashed border-foreground/15" />
-          <div className="absolute inset-0 translate-x-1.5 translate-y-1.5 rounded-2xl border border-dashed border-foreground/20 bg-white/10" />
+          <div className="absolute inset-0 translate-x-3 translate-y-3 rounded-2xl border-[1.5px] border-dashed border-foreground/25" />
+          <div className="absolute inset-0 translate-x-1.5 translate-y-1.5 rounded-2xl border-[1.5px] border-dashed border-foreground/35 bg-white/10" />
         </>
       ) : null}
-      <div className="absolute inset-0 rounded-2xl border border-dashed border-foreground/25 bg-white/30">
+      <div className="absolute inset-0 rounded-2xl border-[1.5px] border-dashed border-foreground/50 bg-white/30">
         <NodeHandles />
         <span className={cn("absolute left-4 top-3", groupHeaderClass)}>{spec.title}</span>
       </div>
@@ -287,7 +307,7 @@ function toFlowEdge(
     sourceHandle: sourceHandleId(spec.from),
     targetHandle: targetHandleId(spec.to),
     type: "smoothstep",
-    pathOptions: { borderRadius: 20 },
+    pathOptions: { borderRadius: 20, stepPosition: spec.stepPosition },
     animated: !isTwoWay,
     markerStart: isTwoWay ? arrowMarker(emphasis) : dotMarkerId,
     markerEnd: arrowMarker(emphasis),
@@ -339,17 +359,52 @@ function DotMarkerDefs({ visibleId, dimmedId }: { visibleId: string; dimmedId: s
 }
 
 const FIT_VIEW_OPTIONS = { padding: 0.08, maxZoom: 1 };
+const ZOOMABLE_MAX_ZOOM = 2.5;
+const ZOOM_ANIMATION = { duration: 250 };
+
+const zoomButtonClass =
+  "inline-flex h-8 w-8 items-center justify-center rounded-full border border-foreground/10 bg-white/80 text-foreground/60 shadow-sm backdrop-blur-sm transition-colors hover:border-brand/40 hover:text-brand";
+
+function ZoomControls() {
+  const { zoomIn, zoomOut, fitView } = useReactFlow();
+  return (
+    <div className="absolute right-3 top-3 z-40 flex items-center gap-1.5">
+      <button
+        type="button"
+        onClick={() => void zoomIn(ZOOM_ANIMATION)}
+        aria-label="Acercar"
+        title="Acercar"
+        className={zoomButtonClass}
+      >
+        <MagnifyingGlassPlusIcon className="h-4 w-4" />
+      </button>
+      <button
+        type="button"
+        onClick={() => void zoomOut(ZOOM_ANIMATION)}
+        aria-label="Alejar"
+        title="Alejar"
+        className={zoomButtonClass}
+      >
+        <MagnifyingGlassMinusIcon className="h-4 w-4" />
+      </button>
+      <button
+        type="button"
+        onClick={() => void fitView({ ...FIT_VIEW_OPTIONS, ...ZOOM_ANIMATION })}
+        aria-label="Ver el diagrama completo"
+        title="Ver el diagrama completo"
+        className={zoomButtonClass}
+      >
+        <ArrowsPointingInIcon className="h-4 w-4" />
+      </button>
+    </div>
+  );
+}
 
 function DetailPopover({ spec }: { spec: FlowNodeSpec }) {
   if (spec.kind === "group" || !spec.description) return null;
   return (
     <div className="w-[320px] max-w-[90vw] rounded-xl border border-foreground/10 bg-white/85 px-4 py-3 text-left shadow-lg backdrop-blur-md">
-      <p
-        className={cn(
-          "font-bold tracking-tight text-foreground",
-          spec.kind === "service" && spec.monospaceTitle ? "font-mono text-[13px]" : "text-sm",
-        )}
-      >
+      <p className="text-sm font-bold tracking-tight text-foreground">
         {spec.title}
       </p>
       <p className="mt-1 text-[13px] leading-relaxed text-foreground/60">{spec.description}</p>
@@ -397,6 +452,7 @@ function FlowDiagramCanvas({ diagram, height }: { diagram: FlowDiagramSpec; heig
   );
 
   const selectedSpec = diagram.nodes.find((spec) => spec.id === selectedNodeId);
+  const isViewportInteractive = Boolean(diagram.zoomable) && selectedNodeId === null;
 
   useEffect(() => {
     const container = containerRef.current;
@@ -454,15 +510,15 @@ function FlowDiagramCanvas({ diagram, height }: { diagram: FlowDiagramSpec; heig
           fitView
           fitViewOptions={FIT_VIEW_OPTIONS}
           minZoom={0.2}
-          maxZoom={1}
+          maxZoom={diagram.zoomable ? ZOOMABLE_MAX_ZOOM : 1}
           nodesDraggable={false}
           nodesConnectable={false}
           elementsSelectable={false}
-          panOnDrag={false}
+          panOnDrag={isViewportInteractive}
           panOnScroll={false}
           zoomOnScroll={false}
-          zoomOnPinch={false}
-          zoomOnDoubleClick={false}
+          zoomOnPinch={isViewportInteractive}
+          zoomOnDoubleClick={isViewportInteractive}
           preventScrolling={false}
           proOptions={{ hideAttribution: true }}
         >
@@ -475,6 +531,7 @@ function FlowDiagramCanvas({ diagram, height }: { diagram: FlowDiagramSpec; heig
           />
         </ReactFlow>
       </HoveredNodeContext.Provider>
+      {diagram.zoomable ? <ZoomControls /> : null}
       {selectedSpec ? (
         <div className="pointer-events-none absolute inset-0 z-50 flex items-center justify-center p-6">
           <div className="pointer-events-auto max-h-full overflow-y-auto rounded-xl">

@@ -365,7 +365,7 @@ export const ROADMAP_EPICS: RoadmapEpic[] = [
     dependsOn: ["monks-textos"],
     detail: [
       "Clientes, usuarios y membresías con roles.",
-      "La app se conecta a la base del cliente activo.",
+      "La app toma los datos del cliente elegido y valida la membresía antes de cada consulta.",
     ],
   },
   {
@@ -377,8 +377,8 @@ export const ROADMAP_EPICS: RoadmapEpic[] = [
     status: "planned",
     dependsOn: ["monks-panel"],
     detail: [
-      "Creación de la base, el bucket, la service account y los secretos del cliente.",
-      "Estados provisioning, active y error en el panel.",
+      "Creación del dataset, el bucket, la cuenta de servicio, los secretos y el worker del cliente.",
+      "Estados En creación, Activo y Error en el panel.",
       "Baja con la misma automatización.",
     ],
   },
@@ -419,7 +419,7 @@ export const ROADMAP_EPICS: RoadmapEpic[] = [
     dependsOn: ["monks-workers"],
     detail: [
       "Label client_id en todos los recursos y costo por cliente en el panel.",
-      "Cada release migra las bases de todos los clientes.",
+      "Cada release actualiza los recursos y los datasets de todos los clientes.",
       "Lista para varios clientes (Hito C).",
     ],
   },

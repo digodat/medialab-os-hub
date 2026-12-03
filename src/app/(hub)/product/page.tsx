@@ -230,7 +230,7 @@ const PHASES = [
   {
     name: "Multicliente",
     scope:
-      "Panel de clientes y membresías, alta automatizada, tokens por OAuth, workers por cliente, costo por cliente y releases a todas las bases.",
+      "Panel de clientes y membresías, alta automatizada, tokens por OAuth, workers por cliente, costo por cliente y releases a todos los clientes.",
     weeks: "6–8",
     milestone: "C",
   },
