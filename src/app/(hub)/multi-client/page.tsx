@@ -12,6 +12,7 @@ import {
 import { getTranslations } from "next-intl/server";
 import type { ComponentType, ReactNode, SVGProps } from "react";
 
+import { ArchitectureTabs } from "@/components/multi-client/architecture-tabs";
 import { FlowDiagramDynamic } from "@/components/multi-client/flow-diagram-dynamic";
 import { SectionAnchorLink } from "@/components/multi-client/section-anchor-link";
 import { SectionInfoButton } from "@/components/multi-client/section-info-button";
@@ -491,8 +492,10 @@ export default async function MultiClientPage() {
         Icon={CircleStackIcon}
         title={t("architecture.title")}
         intro={t("architecture.intro")}
+        technicalDetails={t.raw("architecture.details") as string[]}
+        technicalDetailsTitle={detailsTitle(t("architecture.title"))}
       >
-        <FlowDiagramDynamic diagramKey="architecture" />
+        <ArchitectureTabs />
       </SectionBlock>
 
       <SectionBlock

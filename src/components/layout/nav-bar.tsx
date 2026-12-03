@@ -5,12 +5,10 @@ import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { BrandWordmark } from "@/components/layout/brand-wordmark";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
-import { prefetchArchitectureDiagramChunk } from "@/lib/architecture/prefetch-diagram-chunk";
 
 // Labels live in messages under common.nav.<key>.
 const NAV_LINKS = [
   { href: "/", key: "home" },
-  { href: "/architecture", key: "architecture" },
   { href: "/multi-client", key: "multiClient" },
   { href: "/product", key: "product" },
   { href: "/roadmap", key: "roadmap" },
@@ -63,17 +61,10 @@ export function NavBar() {
           {NAV_LINKS.map(({ href, key }) => {
             const label = t(key);
             const isActive = matchesHref(pathname, href);
-            const prefetchDiagram = href === "/architecture";
             return (
               <Link
                 key={href}
                 href={href}
-                onMouseEnter={
-                  prefetchDiagram ? prefetchArchitectureDiagramChunk : undefined
-                }
-                onFocus={
-                  prefetchDiagram ? prefetchArchitectureDiagramChunk : undefined
-                }
                 className={`grid text-sm tracking-tight transition-colors duration-200 ${
                   isActive
                     ? "text-brand"

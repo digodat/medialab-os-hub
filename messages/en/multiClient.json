@@ -23,7 +23,22 @@
   },
   "architecture": {
     "title": "Architecture",
-    "intro": "There are two separate services. Only platform admins, who deploy clients, and Client Managers, who configure each client, can access the control plane; its configuration lives in Firestore. Teams go straight to the Media Ledger app, upload the briefs to implement in their own module, and operate the client they choose. Everything that touches the platforms and the tokens goes through each client's worker: extracting data and deploying campaigns. Alerts have their own module: a per-client evaluation compares what was planned with what is running using models on Cloud Run and Vertex AI, posts the alerts in the app, and sends them through Slack and Gmail. Use pinch, Ctrl or Cmd + scroll wheel, or the buttons to zoom."
+    "intro": "There are two separate pieces: a panel where administrators onboard and configure each client, and the application where media teams upload briefs and run campaigns. Each client has its own space for data and credentials, and one automated process per client is the only one that talks to the media platforms. Everyone signs in with their Monks Google account.",
+    "details": [
+      "The panel and the operations app are two separate Cloud Run services, each behind its own IAP. Only platform admins and Client Managers can access the panel; its configuration lives in Firestore.",
+      "Everything that touches the platforms and the tokens goes through each client's worker, a Cloud Run Job running with the client's service account: it pulls data and deploys campaigns.",
+      "Alerts have their own module: a per-client evaluation compares what was planned with what is running using models on Cloud Run and Vertex AI, posts the alerts in the app and sends them through Slack and Gmail.",
+      "Every action by a person is recorded in an activity log in the app's Cloud SQL. There are four media platforms today, and more can be added by adding a connector to the worker."
+    ],
+    "tabs": {
+      "ariaLabel": "Diagram level of detail",
+      "overview": "Overview",
+      "technical": "Technical detail"
+    },
+    "hints": {
+      "overview": "Click a module to see what it does.",
+      "technical": "Use pinch, Ctrl or Cmd + scroll wheel, or the buttons to zoom. Click a component to see the details."
+    }
   },
   "onboarding": {
     "title": "Client onboarding",

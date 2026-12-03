@@ -163,11 +163,11 @@ function ServiceNode({ id, data }: NodeProps) {
         <Icon className="h-5 w-5 shrink-0 text-brand" />
       ) : null}
       <div className="min-w-0 leading-tight">
-        <p className="truncate text-xs font-semibold tracking-tight text-foreground">
+        <p className="truncate text-[13px] font-bold tracking-tight text-foreground">
           {l(spec.title)}
         </p>
         {spec.subtitle ? (
-          <p className="truncate text-[10px] text-foreground/45">{l(spec.subtitle)}</p>
+          <p className="truncate text-xs font-medium text-foreground/70">{l(spec.subtitle)}</p>
         ) : null}
       </div>
     </div>
@@ -204,7 +204,7 @@ function StatusNode({ id, data }: NodeProps) {
     >
       <NodeHandles />
       <span className={cn("h-2 w-2 rounded-full", statusStyle.dot)} />
-      <span className="text-[11px] font-semibold">{l(spec.title)}</span>
+      <span className="text-xs font-bold">{l(spec.title)}</span>
     </div>
   );
 }
@@ -223,14 +223,14 @@ function MembershipNode({ id, data }: NodeProps) {
     >
       <NodeHandles />
       <div className="leading-tight">
-        <p className="text-xs font-semibold tracking-tight text-foreground">{l(spec.title)}</p>
-        <p className="font-mono text-[10px] text-foreground/45">{l(spec.subtitle)}</p>
+        <p className="text-[13px] font-bold tracking-tight text-foreground">{l(spec.title)}</p>
+        <p className="font-mono text-[11px] font-medium text-foreground/70">{l(spec.subtitle)}</p>
       </div>
       <div className="flex flex-wrap gap-1.5">
         {l(spec.pills).map((pill) => (
           <span
             key={pill}
-            className="rounded-full border border-brand/20 bg-brand-subtle/70 px-2 py-0.5 text-[10px] font-semibold text-brand"
+            className="rounded-full border border-brand/20 bg-brand-subtle/70 px-2 py-0.5 text-[11px] font-semibold text-brand"
           >
             {pill}
           </span>
@@ -275,7 +275,7 @@ function DecisionNode({ id, data }: NodeProps) {
     >
       <NodeHandles />
       <QuestionMarkCircleIcon className="h-5 w-5 shrink-0 text-brand" />
-      <span className="text-xs font-semibold tracking-tight text-foreground">{l(spec.title)}</span>
+      <span className="text-[13px] font-bold tracking-tight text-foreground">{l(spec.title)}</span>
     </div>
   );
 }
@@ -344,9 +344,9 @@ function toFlowEdge(
     style: { stroke: brandColor, ...EDGE_STROKES[emphasis] },
     label,
     labelStyle: {
-      fontSize: 10,
+      fontSize: 11,
       fontWeight: 600,
-      fill: "color-mix(in srgb, var(--foreground) 60%, transparent)",
+      fill: "color-mix(in srgb, var(--foreground) 75%, transparent)",
     },
     labelShowBg: true,
     labelBgStyle: { fill: "var(--app-background)", fillOpacity: 0.95 },

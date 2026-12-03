@@ -23,7 +23,22 @@
   },
   "architecture": {
     "title": "Arquitetura",
-    "intro": "São dois serviços separados. No plano de controle só entram os admins da plataforma, que implantam clientes, e os Client Managers, que configuram cada cliente; sua configuração fica no Firestore. As equipes entram direto no app Media Ledger, carregam os briefs a implementar em seu próprio módulo e operam o cliente que escolherem. Tudo o que envolve as plataformas e os tokens passa pelo worker de cada cliente: extrair dados e enviar campanhas. Os alertas têm seu próprio módulo: uma avaliação por cliente compara o planejado com o que está rodando usando modelos no Cloud Run e na Vertex AI, registra os alertas no app e os envia pelo Slack e pelo Gmail. Use pinça, Ctrl ou Cmd + roda do mouse ou os botões para dar zoom."
+    "intro": "São duas peças separadas: um painel onde os administradores cadastram e configuram cada cliente, e a aplicação onde as equipes de mídia carregam os briefs e operam as campanhas. Cada cliente tem seu próprio espaço de dados e credenciais, e um processo automático por cliente é o único que fala com as plataformas de mídia. Todas as pessoas entram com a conta Google da Monks.",
+    "details": [
+      "O painel e o app de operação são dois serviços de Cloud Run separados, cada um atrás do seu próprio IAP. No painel só entram os admins da plataforma e os Client Managers; sua configuração fica no Firestore.",
+      "Tudo o que envolve as plataformas e os tokens passa pelo worker de cada cliente, um Cloud Run Job com a conta de serviço do cliente: extrai dados e envia campanhas.",
+      "Os alertas têm seu próprio módulo: uma avaliação por cliente compara o planejado com o que está rodando usando modelos no Cloud Run e na Vertex AI, registra os alertas no app e os envia pelo Slack e pelo Gmail.",
+      "Cada ação das pessoas fica em um registro de atividade no Cloud SQL do app. Hoje são quatro plataformas de mídia, e é possível adicionar mais incluindo um conector no worker."
+    ],
+    "tabs": {
+      "ariaLabel": "Nível de detalhe do diagrama",
+      "overview": "Visão geral",
+      "technical": "Detalhe técnico"
+    },
+    "hints": {
+      "overview": "Clique em um módulo para ver o que ele faz.",
+      "technical": "Use pinça, Ctrl ou Cmd + roda do mouse ou os botões para dar zoom. Clique em um componente para ver o detalhe."
+    }
   },
   "onboarding": {
     "title": "Cadastro de clientes",
