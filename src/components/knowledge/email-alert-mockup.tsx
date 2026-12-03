@@ -1,15 +1,20 @@
 import { ArrowRightIcon } from "@heroicons/react/24/outline";
+import { getTranslations } from "next-intl/server";
 
 // Static visual mockup of how an inactivity alert would look as an email.
 // Not connected to any data source.
+// Labels resolve from knowledge.mockup.facts.<key>; a null value means the
+// value is localized too (knowledge.mockup.detectionValue).
 const FACTS = [
-  { label: "Campaña", value: "CL_BlackFriday_Search_Conversiones" },
-  { label: "Plataforma", value: "Google Ads" },
-  { label: "Mercado", value: "Chile" },
-  { label: "Detección", value: "Sin entregas hace 26 h" },
-];
+  { key: "campaign", value: "CL_BlackFriday_Search_Conversiones" },
+  { key: "platform", value: "Google Ads" },
+  { key: "market", value: "Chile" },
+  { key: "detection", value: null },
+] as const;
 
-export function EmailAlertMockup() {
+export async function EmailAlertMockup() {
+  const t = await getTranslations("knowledge.mockup");
+
   return (
     <div className="overflow-hidden rounded-xl border border-foreground/10 bg-white shadow-sm">
       {/* Window chrome to read as an email client */}
@@ -17,7 +22,7 @@ export function EmailAlertMockup() {
         <span className="h-3 w-3 rounded-full bg-red-400" />
         <span className="h-3 w-3 rounded-full bg-amber-400" />
         <span className="h-3 w-3 rounded-full bg-emerald-400" />
-        <span className="ml-3 text-xs text-foreground/40">Bandeja de entrada</span>
+        <span className="ml-3 text-xs text-foreground/40">{t("email.inbox")}</span>
       </div>
 
       <div className="p-5">
@@ -34,7 +39,7 @@ export function EmailAlertMockup() {
               </span>
             </p>
             <p className="truncate text-xs leading-tight text-foreground/45">
-              Para: equipo-medios@falabella.com
+              {t("email.to", { email: "equipo-medios@falabella.com" })}
             </p>
           </div>
           <span className="ml-auto shrink-0 text-xs text-foreground/40">
@@ -44,33 +49,29 @@ export function EmailAlertMockup() {
 
         {/* Subject */}
         <h4 className="mt-4 text-base font-semibold tracking-tight text-foreground">
-          [Alta] Inactividad — Google Ads / Chile
+          {t("email.subject")}
         </h4>
 
         {/* Body */}
         <div className="mt-3 space-y-3 text-sm leading-relaxed text-foreground/70">
-          <p>Hola equipo,</p>
-          <p>
-            Una campaña activa dejó de registrar entregas. Revisá su estado para
-            descartar un problema de configuración, presupuesto o pausa no
-            intencional.
-          </p>
+          <p>{t("email.greeting")}</p>
+          <p>{t("email.body")}</p>
         </div>
 
         {/* Details */}
         <dl className="mt-4 overflow-hidden rounded-lg border border-foreground/10">
           {FACTS.map((fact, index) => (
             <div
-              key={fact.label}
+              key={fact.key}
               className={`flex items-start justify-between gap-4 px-4 py-2.5 ${
                 index % 2 === 0 ? "bg-foreground/[0.02]" : ""
               }`}
             >
               <dt className="shrink-0 text-xs font-medium uppercase tracking-wide text-foreground/40">
-                {fact.label}
+                {t(`facts.${fact.key}`)}
               </dt>
               <dd className="text-right text-sm font-medium text-foreground/80">
-                {fact.value}
+                {fact.value ?? t("detectionValue")}
               </dd>
             </div>
           ))}
@@ -79,14 +80,14 @@ export function EmailAlertMockup() {
         {/* CTA */}
         <div className="mt-5">
           <span className="inline-flex items-center gap-1.5 rounded-md bg-brand px-4 py-2 text-sm font-semibold text-white">
-            Revisar en el hub
+            {t("email.cta")}
             <ArrowRightIcon className="h-4 w-4" />
           </span>
         </div>
 
         {/* Footer */}
         <p className="mt-5 border-t border-foreground/10 pt-4 text-xs leading-relaxed text-foreground/40">
-          Mensaje automático de Media Ledger. No responder.
+          {t("email.footer")}
         </p>
       </div>
     </div>

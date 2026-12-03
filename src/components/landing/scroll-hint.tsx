@@ -4,11 +4,17 @@ import { ChevronDownIcon } from "@heroicons/react/24/outline";
 
 // Scrolls smoothly to the element identified by targetId. Used on the landing
 // hero to invite the user to reveal the content below the fold.
-export function ScrollHint({ targetId }: { targetId: string }) {
+export function ScrollHint({
+  targetId,
+  label,
+}: {
+  targetId: string;
+  label: string;
+}) {
   return (
     <button
       type="button"
-      aria-label="Desplazar hacia abajo"
+      aria-label={label}
       onClick={() =>
         document
           .getElementById(targetId)

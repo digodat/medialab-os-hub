@@ -1,0 +1,23 @@
+{
+  "metadata": {
+    "title": "Media Ledger Hub",
+    "description": "Media Ledger documentation hub"
+  },
+  "languageSwitcher": {
+    "label": "Language"
+  },
+  "nav": {
+    "home": "Home",
+    "architecture": "Architecture",
+    "multiClient": "Multi-client design",
+    "product": "Product",
+    "roadmap": "Roadmap",
+    "security": "Security",
+    "knowledge": "Knowledge"
+  },
+  "narrowScreen": {
+    "title": "Screen too narrow",
+    "body": "This app needs a screen at least 1100px wide. Open it on a computer or widen your browser window."
+  },
+  "sectionTitle": "{section} — Media Ledger Hub"
+}

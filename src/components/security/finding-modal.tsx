@@ -2,14 +2,16 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { ChevronDownIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { useTranslations } from "next-intl";
 
 import { SuccessCheck } from "@/components/ui/success-check";
+import { useL10n } from "@/i18n/use-l10n";
 import {
   type CategoryKey,
   SECURITY_CATEGORIES,
   SEVERITY_VALUES,
 } from "@/lib/security/security-catalog";
-import type { Severity } from "@/lib/security/security-status";
+import { SEVERITY_LABELS, type Severity } from "@/lib/security/security-status";
 
 export type FindingFormValues = {
   severity: Severity;
@@ -59,6 +61,8 @@ export function FindingModal({
   onClose,
   onSubmit,
 }: FindingModalProps) {
+  const t = useTranslations("security.findingModal");
+  const l = useL10n();
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
   const firstFieldRef = useRef<HTMLSelectElement>(null);
@@ -164,7 +168,7 @@ export function FindingModal({
       <button
         type="button"
         tabIndex={-1}
-        aria-label="Cerrar"
+        aria-label={t("close")}
         className="absolute inset-0 bg-foreground/20 backdrop-blur-[2px]"
         onClick={() => {
           if (!isSubmitting) {
@@ -188,7 +192,7 @@ export function FindingModal({
           >
             <SuccessCheck className="text-[64px] text-emerald-600" />
             <p className="text-base font-semibold text-foreground">
-              {mode === "create" ? "Hallazgo creado" : "Hallazgo actualizado"}
+              {mode === "create" ? t("created") : t("updated")}
             </p>
           </div>
         ) : (
@@ -199,7 +203,7 @@ export function FindingModal({
                   id={titleId}
                   className="text-lg font-semibold tracking-tight text-foreground"
                 >
-                  {mode === "create" ? "Nuevo hallazgo" : "Editar hallazgo"}
+                  {mode === "create" ? t("createTitle") : t("editTitle")}
                 </h2>
                 {mode === "edit" && findingCode ? (
                   <span className="rounded-full bg-foreground/5 px-2 py-0.5 font-mono text-xs font-semibold text-foreground/55">
@@ -209,7 +213,7 @@ export function FindingModal({
               </div>
               <button
                 type="button"
-                aria-label="Cerrar"
+                aria-label={t("close")}
                 disabled={isSubmitting}
                 onClick={onClose}
                 className="rounded-full p-1.5 text-foreground/40 transition-colors hover:bg-foreground/5 hover:text-foreground disabled:opacity-50"
@@ -220,7 +224,7 @@ export function FindingModal({
 
             <div className="space-y-4">
               <label className="block">
-                <span className={labelClass}>Severidad</span>
+                <span className={labelClass}>{t("severity")}</span>
                 <div className="relative">
                   <select
                     ref={firstFieldRef}
@@ -236,7 +240,7 @@ export function FindingModal({
                   >
                     {SEVERITY_VALUES.map((severity) => (
                       <option key={severity} value={severity}>
-                        {severity}
+                        {l(SEVERITY_LABELS[severity])}
                       </option>
                     ))}
                   </select>
@@ -245,7 +249,7 @@ export function FindingModal({
               </label>
 
               <label className="block">
-                <span className={labelClass}>Categoría</span>
+                <span className={labelClass}>{t("category")}</span>
                 <div className="relative">
                   <select
                     value={values.category}
@@ -260,7 +264,7 @@ export function FindingModal({
                   >
                     {SECURITY_CATEGORIES.map((category) => (
                       <option key={category.key} value={category.key}>
-                        {category.name}
+                        {l(category.name)}
                       </option>
                     ))}
                   </select>
@@ -269,12 +273,12 @@ export function FindingModal({
               </label>
 
               <label className="block">
-                <span className={labelClass}>Título</span>
+                <span className={labelClass}>{t("title")}</span>
                 <input
                   type="text"
                   value={values.title}
                   disabled={isSubmitting}
-                  placeholder="Resumen breve del hallazgo"
+                  placeholder={t("titlePlaceholder")}
                   onChange={(event) =>
                     setValues((prev) => ({ ...prev, title: event.target.value }))
                   }
@@ -283,12 +287,12 @@ export function FindingModal({
               </label>
 
               <label className="block">
-                <span className={labelClass}>Detalle</span>
+                <span className={labelClass}>{t("detail")}</span>
                 <textarea
                   value={values.detail}
                   disabled={isSubmitting}
                   rows={4}
-                  placeholder="Descripción del hallazgo y la remediación sugerida..."
+                  placeholder={t("detailPlaceholder")}
                   onChange={(event) =>
                     setValues((prev) => ({ ...prev, detail: event.target.value }))
                   }
@@ -310,7 +314,7 @@ export function FindingModal({
                 onClick={onClose}
                 className="rounded-full border border-foreground/10 px-4 py-2 text-sm font-semibold text-foreground/70 transition-colors hover:bg-foreground/5 disabled:opacity-50"
               >
-                Cancelar
+                {t("cancel")}
               </button>
               <button
                 type="button"
@@ -319,10 +323,10 @@ export function FindingModal({
                 className="rounded-full bg-brand px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
               >
                 {isSubmitting
-                  ? "Guardando..."
+                  ? t("saving")
                   : mode === "create"
-                    ? "Crear hallazgo"
-                    : "Guardar cambios"}
+                    ? t("create")
+                    : t("save")}
               </button>
             </div>
           </>

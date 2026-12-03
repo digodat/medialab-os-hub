@@ -1,0 +1,41 @@
+{
+  "monitoring": {
+    "title": "Monitoreo y alertas",
+    "intro": "Media Ledger centraliza resultados y alerta cuando detecta desvíos: inactividad, subejecución de presupuesto o diferencias contra el plan. El aviso llega por Teams y por correo. Abajo, un ejemplo de alerta de inactividad en cada canal.",
+    "email": "Correo",
+    "sampleNote": "Datos de ejemplo. El contenido varía según el canal y el tipo de alerta."
+  },
+  "team": {
+    "title": "Responsables y desarrolladores",
+    "roles": {
+      "owner": "Responsable",
+      "developer": "Desarrollador",
+      "developerFemale": "Desarrolladora"
+    }
+  },
+  "mockup": {
+    "facts": {
+      "campaign": "Campaña",
+      "platform": "Plataforma",
+      "market": "Mercado",
+      "detection": "Detección"
+    },
+    "detectionValue": "Sin entregas hace 26 h",
+    "email": {
+      "inbox": "Bandeja de entrada",
+      "to": "Para: {email}",
+      "subject": "[Alta] Inactividad — Google Ads / Chile",
+      "greeting": "Hola equipo,",
+      "body": "Una campaña activa dejó de registrar entregas. Revisá su estado para descartar un problema de configuración, presupuesto o pausa no intencional.",
+      "cta": "Revisar en el hub",
+      "footer": "Mensaje automático de Media Ledger. No responder."
+    },
+    "teams": {
+      "important": "Importante",
+      "title": "Inactividad detectada",
+      "body": "Esta campaña lleva sin entregas. Revisá configuración y presupuesto en Media Ledger o en la plataforma de origen.",
+      "viewInLedger": "Ver en Media Ledger",
+      "openInGoogleAds": "Abrir en Google Ads"
+    }
+  }
+}

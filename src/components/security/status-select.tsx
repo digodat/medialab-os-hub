@@ -3,7 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronDownIcon } from "@heroicons/react/24/outline";
 
-import type { TaskStatus } from "@/lib/security/security-status";
+import { useL10n } from "@/i18n/use-l10n";
+import {
+  TASK_STATUS_LABELS,
+  type TaskStatus,
+} from "@/lib/security/security-status";
 
 // Status colors are intentionally different from the severity badge palette
 // (which uses red/orange/amber/emerald).
@@ -54,6 +58,7 @@ export function StatusSelect({
   disabled?: boolean;
   onChangeRequest: (next: TaskStatus) => void;
 }) {
+  const l = useL10n();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -89,7 +94,7 @@ export function StatusSelect({
         className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold transition-colors disabled:opacity-50 ${current.bg} ${current.text}`}
       >
         <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${current.dot}`} />
-        {current.value}
+        {l(TASK_STATUS_LABELS[current.value])}
         <ChevronDownIcon
           className={`h-3 w-3 transition-transform duration-150 ${open ? "rotate-180" : ""}`}
         />
@@ -112,7 +117,7 @@ export function StatusSelect({
               }`}
             >
               <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${option.dot}`} />
-              {option.value}
+              {l(TASK_STATUS_LABELS[option.value])}
             </button>
           ))}
         </div>

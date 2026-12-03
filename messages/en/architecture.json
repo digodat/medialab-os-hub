@@ -1,0 +1,12 @@
+{
+  "intro": "Interactive infrastructure diagram. Drag or scroll sideways to move around, pinch or use Ctrl + wheel to zoom, and click any component to see its details.",
+  "actions": {
+    "reset": "Reset diagram",
+    "history": "Change history"
+  },
+  "history": {
+    "title": "Change history",
+    "close": "Close",
+    "empty": "No changes recorded yet."
+  }
+}

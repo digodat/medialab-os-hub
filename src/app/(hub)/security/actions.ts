@@ -1,6 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
+import { getTranslations } from "next-intl/server";
 
 import {
   type CategoryKey,
@@ -43,6 +44,19 @@ export type UpsertFindingResult =
       error: string;
     };
 
+type ErrorTranslator = (key: "notFound" | "duplicateId") => string;
+
+// Persistence errors carry Spanish messages; map the user-facing ones by
+// status code and keep technical ones (e.g. missing config) as they are.
+function persistenceErrorMessage(
+  error: SecurityPersistenceError,
+  t: ErrorTranslator,
+) {
+  if (error.status === 404) return t("notFound");
+  if (error.status === 409) return t("duplicateId");
+  return error.message;
+}
+
 function slugify(value: string) {
   return value
     .normalize("NFD")
@@ -60,19 +74,20 @@ export async function appendSecurityChangeAction(payload: {
   date: string;
   mode: SecurityChangeKind;
 }): Promise<AppendSecurityChangeResult> {
+  const t = await getTranslations("security.errors");
   const findingId = payload.findingId.trim();
 
   if (!findingId) {
     return {
       success: false,
-      error: "No encontramos ese hallazgo de seguridad.",
+      error: t("notFound"),
     };
   }
 
   if (!isTaskStatus(payload.status)) {
     return {
       success: false,
-      error: "El estado seleccionado no es válido.",
+      error: t("invalidStatus"),
     };
   }
 
@@ -84,14 +99,14 @@ export async function appendSecurityChangeAction(payload: {
   if (!reason) {
     return {
       success: false,
-      error: "El motivo del cambio es obligatorio.",
+      error: t("reasonRequired"),
     };
   }
 
   if (!isValidHistoryDate(payload.date)) {
     return {
       success: false,
-      error: "La fecha no es válida.",
+      error: t("invalidDate"),
     };
   }
 
@@ -118,13 +133,13 @@ export async function appendSecurityChangeAction(payload: {
     if (error instanceof SecurityPersistenceError) {
       return {
         success: false,
-        error: error.message,
+        error: persistenceErrorMessage(error, t),
       };
     }
 
     return {
       success: false,
-      error: "No pudimos guardar el cambio. Intentá de nuevo.",
+      error: t("saveChangeFailed"),
     };
   }
 }
@@ -136,23 +151,24 @@ export async function upsertSecurityFindingAction(payload: {
   title: string;
   detail: string;
 }): Promise<UpsertFindingResult> {
+  const t = await getTranslations("security.errors");
   const title = payload.title.trim();
   const detail = payload.detail.trim();
 
   if (!isSeverity(payload.severity)) {
-    return { success: false, error: "La severidad no es válida." };
+    return { success: false, error: t("invalidSeverity") };
   }
 
   if (!isCategoryKey(payload.category)) {
-    return { success: false, error: "La categoría no es válida." };
+    return { success: false, error: t("invalidCategory") };
   }
 
   if (!title) {
-    return { success: false, error: "El título es obligatorio." };
+    return { success: false, error: t("titleRequired") };
   }
 
   if (!detail) {
-    return { success: false, error: "El detalle es obligatorio." };
+    return { success: false, error: t("detailRequired") };
   }
 
   const existingId = payload.id?.trim();
@@ -174,12 +190,12 @@ export async function upsertSecurityFindingAction(payload: {
     console.error("Security finding upsert failed", error);
 
     if (error instanceof SecurityPersistenceError) {
-      return { success: false, error: error.message };
+      return { success: false, error: persistenceErrorMessage(error, t) };
     }
 
     return {
       success: false,
-      error: "No pudimos guardar el hallazgo. Intentá de nuevo.",
+      error: t("saveFindingFailed"),
     };
   }
 }

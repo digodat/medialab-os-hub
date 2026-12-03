@@ -35,6 +35,10 @@ import {
   QuestionMarkCircleIcon,
 } from "@heroicons/react/24/outline";
 
+import { useLocale } from "next-intl";
+
+import { pick, type L10n } from "@/i18n/config";
+import { useL10n } from "@/i18n/use-l10n";
 import { cn } from "@/lib/utils";
 import {
   MULTI_CLIENT_DIAGRAM_HEIGHTS,
@@ -134,6 +138,7 @@ const MAX_INLINE_LOGOS = 2;
 function ServiceNode({ id, data }: NodeProps) {
   const { spec } = data as NodeData<ServiceNodeSpec>;
   const hoverClasses = useHoverClasses(id);
+  const l = useL10n();
   const Icon = spec.icon;
   const stacksLogosAboveText = (spec.logos?.length ?? 0) > MAX_INLINE_LOGOS;
   return (
@@ -159,10 +164,10 @@ function ServiceNode({ id, data }: NodeProps) {
       ) : null}
       <div className="min-w-0 leading-tight">
         <p className="truncate text-xs font-semibold tracking-tight text-foreground">
-          {spec.title}
+          {l(spec.title)}
         </p>
         {spec.subtitle ? (
-          <p className="truncate text-[10px] text-foreground/45">{spec.subtitle}</p>
+          <p className="truncate text-[10px] text-foreground/45">{l(spec.subtitle)}</p>
         ) : null}
       </div>
     </div>
@@ -187,6 +192,7 @@ const STATUS_STYLES: Record<ClientStatus, { pill: string; dot: string }> = {
 function StatusNode({ id, data }: NodeProps) {
   const { spec } = data as NodeData<StatusNodeSpec>;
   const hoverClasses = useHoverClasses(id);
+  const l = useL10n();
   const statusStyle = STATUS_STYLES[spec.status];
   return (
     <div
@@ -198,7 +204,7 @@ function StatusNode({ id, data }: NodeProps) {
     >
       <NodeHandles />
       <span className={cn("h-2 w-2 rounded-full", statusStyle.dot)} />
-      <span className="text-[11px] font-semibold">{spec.title}</span>
+      <span className="text-[11px] font-semibold">{l(spec.title)}</span>
     </div>
   );
 }
@@ -206,6 +212,7 @@ function StatusNode({ id, data }: NodeProps) {
 function MembershipNode({ id, data }: NodeProps) {
   const { spec } = data as NodeData<MembershipNodeSpec>;
   const hoverClasses = useHoverClasses(id);
+  const l = useL10n();
   return (
     <div
       className={cn(
@@ -216,11 +223,11 @@ function MembershipNode({ id, data }: NodeProps) {
     >
       <NodeHandles />
       <div className="leading-tight">
-        <p className="text-xs font-semibold tracking-tight text-foreground">{spec.title}</p>
-        <p className="font-mono text-[10px] text-foreground/45">{spec.subtitle}</p>
+        <p className="text-xs font-semibold tracking-tight text-foreground">{l(spec.title)}</p>
+        <p className="font-mono text-[10px] text-foreground/45">{l(spec.subtitle)}</p>
       </div>
       <div className="flex flex-wrap gap-1.5">
-        {spec.pills.map((pill) => (
+        {l(spec.pills).map((pill) => (
           <span
             key={pill}
             className="rounded-full border border-brand/20 bg-brand-subtle/70 px-2 py-0.5 text-[10px] font-semibold text-brand"
@@ -238,6 +245,7 @@ const groupHeaderClass =
 
 function GroupNode({ data }: NodeProps) {
   const { spec } = data as NodeData<GroupNodeSpec>;
+  const l = useL10n();
   return (
     <div className="relative h-full w-full">
       {spec.stacked ? (
@@ -248,7 +256,7 @@ function GroupNode({ data }: NodeProps) {
       ) : null}
       <div className="absolute inset-0 rounded-2xl border-[1.5px] border-dashed border-foreground/50 bg-white/30">
         <NodeHandles />
-        <span className={cn("absolute left-4 top-3", groupHeaderClass)}>{spec.title}</span>
+        <span className={cn("absolute left-4 top-3", groupHeaderClass)}>{l(spec.title)}</span>
       </div>
     </div>
   );
@@ -257,6 +265,7 @@ function GroupNode({ data }: NodeProps) {
 function DecisionNode({ id, data }: NodeProps) {
   const { spec } = data as NodeData<DecisionNodeSpec>;
   const hoverClasses = useHoverClasses(id);
+  const l = useL10n();
   return (
     <div
       className={cn(
@@ -266,7 +275,7 @@ function DecisionNode({ id, data }: NodeProps) {
     >
       <NodeHandles />
       <QuestionMarkCircleIcon className="h-5 w-5 shrink-0 text-brand" />
-      <span className="text-xs font-semibold tracking-tight text-foreground">{spec.title}</span>
+      <span className="text-xs font-semibold tracking-tight text-foreground">{l(spec.title)}</span>
     </div>
   );
 }
@@ -315,6 +324,7 @@ function arrowMarker(emphasis: EdgeEmphasis) {
 
 function toFlowEdge(
   spec: FlowEdgeSpec,
+  label: string | undefined,
   emphasis: EdgeEmphasis,
   dotMarkerIds: Record<"visible" | "dimmed", string>,
 ): Edge {
@@ -332,7 +342,7 @@ function toFlowEdge(
     markerStart: isTwoWay ? arrowMarker(emphasis) : dotMarkerId,
     markerEnd: arrowMarker(emphasis),
     style: { stroke: brandColor, ...EDGE_STROKES[emphasis] },
-    label: spec.label,
+    label,
     labelStyle: {
       fontSize: 10,
       fontWeight: 600,
@@ -385,15 +395,26 @@ const ZOOM_ANIMATION = { duration: 250 };
 const zoomButtonClass =
   "inline-flex h-8 w-8 items-center justify-center rounded-full border border-foreground/10 bg-white/80 text-foreground/60 shadow-sm backdrop-blur-sm transition-colors hover:border-brand/40 hover:text-brand";
 
+const ZOOM_LABELS: Record<"zoomIn" | "zoomOut" | "fitView", L10n> = {
+  zoomIn: { es: "Acercar", en: "Zoom in", pt: "Aproximar" },
+  zoomOut: { es: "Alejar", en: "Zoom out", pt: "Afastar" },
+  fitView: {
+    es: "Ver el diagrama completo",
+    en: "View the full diagram",
+    pt: "Ver o diagrama completo",
+  },
+};
+
 function ZoomControls() {
   const { zoomIn, zoomOut, fitView } = useReactFlow();
+  const l = useL10n();
   return (
     <div className="absolute right-3 top-3 z-40 flex items-center gap-1.5">
       <button
         type="button"
         onClick={() => void zoomIn(ZOOM_ANIMATION)}
-        aria-label="Acercar"
-        title="Acercar"
+        aria-label={l(ZOOM_LABELS.zoomIn)}
+        title={l(ZOOM_LABELS.zoomIn)}
         className={zoomButtonClass}
       >
         <MagnifyingGlassPlusIcon className="h-4 w-4" />
@@ -401,8 +422,8 @@ function ZoomControls() {
       <button
         type="button"
         onClick={() => void zoomOut(ZOOM_ANIMATION)}
-        aria-label="Alejar"
-        title="Alejar"
+        aria-label={l(ZOOM_LABELS.zoomOut)}
+        title={l(ZOOM_LABELS.zoomOut)}
         className={zoomButtonClass}
       >
         <MagnifyingGlassMinusIcon className="h-4 w-4" />
@@ -410,8 +431,8 @@ function ZoomControls() {
       <button
         type="button"
         onClick={() => void fitView({ ...FIT_VIEW_OPTIONS, ...ZOOM_ANIMATION })}
-        aria-label="Ver el diagrama completo"
-        title="Ver el diagrama completo"
+        aria-label={l(ZOOM_LABELS.fitView)}
+        title={l(ZOOM_LABELS.fitView)}
         className={zoomButtonClass}
       >
         <ArrowsPointingInIcon className="h-4 w-4" />
@@ -421,16 +442,18 @@ function ZoomControls() {
 }
 
 function DetailPopover({ spec }: { spec: FlowNodeSpec }) {
+  const l = useL10n();
   if (spec.kind === "group" || !spec.description) return null;
+  const details = spec.details ? l(spec.details) : [];
   return (
     <div className="w-[320px] max-w-[90vw] rounded-xl border border-foreground/10 bg-white/85 px-4 py-3 text-left shadow-lg backdrop-blur-md">
       <p className="text-sm font-bold tracking-tight text-foreground">
-        {spec.title}
+        {l(spec.title)}
       </p>
-      <p className="mt-1 text-[13px] leading-relaxed text-foreground/60">{spec.description}</p>
-      {spec.details?.length ? (
+      <p className="mt-1 text-[13px] leading-relaxed text-foreground/60">{l(spec.description)}</p>
+      {details.length ? (
         <ul className="mt-3 space-y-1.5 border-t border-foreground/10 pt-2.5">
-          {spec.details.map((detail) => (
+          {details.map((detail) => (
             <li key={detail} className="flex gap-2 text-[12px] leading-relaxed text-foreground/60">
               <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-brand" />
               {detail}
@@ -447,6 +470,8 @@ function FlowDiagramCanvas({ diagram, height }: { diagram: FlowDiagramSpec; heig
   const containerRef = useRef<HTMLDivElement>(null);
   const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+  // Locale (not the useL10n resolver) keeps the edge memo stable between renders.
+  const locale = useLocale();
 
   const instanceId = useId().replace(/[^a-zA-Z0-9]/g, "");
   const dotMarkerIds = useMemo(
@@ -466,9 +491,14 @@ function FlowDiagramCanvas({ diagram, height }: { diagram: FlowDiagramSpec; heig
   const edges = useMemo(
     () =>
       diagram.edges.map((spec) =>
-        toFlowEdge(spec, edgeEmphasis(spec, hoveredNodeId), dotMarkerIds),
+        toFlowEdge(
+          spec,
+          spec.label ? pick(spec.label, locale) : undefined,
+          edgeEmphasis(spec, hoveredNodeId),
+          dotMarkerIds,
+        ),
       ),
-    [diagram.edges, hoveredNodeId, dotMarkerIds],
+    [diagram.edges, hoveredNodeId, dotMarkerIds, locale],
   );
 
   const selectedSpec = diagram.nodes.find((spec) => spec.id === selectedNodeId);

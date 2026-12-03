@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import {
   CpuChipIcon,
   Bars3BottomLeftIcon,
@@ -12,18 +13,20 @@ import {
 import { prefetchArchitectureDiagramChunk } from "@/lib/architecture/prefetch-diagram-chunk";
 
 const SECTIONS = [
-  { href: "/architecture", Icon: CpuChipIcon, label: "Arquitectura" },
-  { href: "/multi-client", Icon: Squares2X2Icon, label: "Diseño multicliente" },
-  { href: "/product", Icon: CubeIcon, label: "Producto" },
-  { href: "/roadmap", Icon: Bars3BottomLeftIcon, label: "Hoja de Ruta" },
-  { href: "/security", Icon: ShieldCheckIcon, label: "Seguridad" },
-  { href: "/knowledge", Icon: BookOpenIcon, label: "Conocimiento" },
+  { href: "/architecture", Icon: CpuChipIcon, key: "architecture" },
+  { href: "/multi-client", Icon: Squares2X2Icon, key: "multiClient" },
+  { href: "/product", Icon: CubeIcon, key: "product" },
+  { href: "/roadmap", Icon: Bars3BottomLeftIcon, key: "roadmap" },
+  { href: "/security", Icon: ShieldCheckIcon, key: "security" },
+  { href: "/knowledge", Icon: BookOpenIcon, key: "knowledge" },
 ] as const;
 
 export function HomeSectionsGrid() {
+  const t = useTranslations("common.nav");
   return (
     <div className="grid grid-cols-2 md:grid-cols-6 gap-3 md:gap-4">
-      {SECTIONS.map(({ href, Icon, label }) => {
+      {SECTIONS.map(({ href, Icon, key }) => {
+        const label = t(key);
         const prefetchDiagram = href === "/architecture";
         return (
           <Link

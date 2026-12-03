@@ -1,4 +1,5 @@
 import { connection } from "next/server";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import { RoadmapPageClient } from "@/components/roadmap/roadmap-page-client";
 import {
@@ -6,14 +7,16 @@ import {
   weekOffsetOf,
 } from "@/lib/roadmap/roadmap-data";
 
-export const metadata = {
-  title: "Hoja de Ruta — Media Ledger Hub",
-};
+export async function generateMetadata() {
+  const t = await getTranslations("common");
+  return { title: t("sectionTitle", { section: t("nav.roadmap") }) };
+}
 
 export default async function RoadmapPage() {
   await connection();
 
-  const timeline = buildTimeline();
+  const locale = await getLocale();
+  const timeline = buildTimeline(locale);
   const todayOffset = weekOffsetOf(new Date(), timeline.totalWeeks);
 
   return (

@@ -1,0 +1,81 @@
+{
+  "nav": {
+    "ariaLabel": "Contenido de la sección",
+    "model": "Modelo",
+    "architecture": "Arquitectura",
+    "onboarding": "Alta de clientes",
+    "tokens": "Tokens",
+    "permissions": "Permisos",
+    "costs": "Costo por cliente",
+    "risks": "Riesgos",
+    "releases": "Versiones"
+  },
+  "technicalDetails": {
+    "title": "{section}: detalles técnicos",
+    "button": "Ver detalles técnicos"
+  },
+  "model": {
+    "title": "Modelo",
+    "intro": "Una app compartida para todos los clientes y recursos propios de cada cliente creados de forma automatizada, todo en un único proyecto de GCP. La personalización por cliente se hace solo con configuración, nunca con versiones distintas del código.",
+    "details": [
+      "Si un cliente exige su propio proyecto de GCP, la automatización recibe el proyecto destino como parámetro y crea los recursos ahí, sin cambiar el código."
+    ]
+  },
+  "architecture": {
+    "title": "Arquitectura",
+    "intro": "Son dos servicios separados. Al plano de control solo entran los admins de plataforma, que despliegan clientes, y los Client Managers, que configuran cada cliente; su configuración vive en Firestore. Los equipos entran directo a la app Media Ledger, cargan los briefs a implementar en su propio módulo y operan el cliente que eligen. Todo lo que toca las plataformas y los tokens pasa por el worker de cada cliente: extraer datos y enviar campañas. Las alertas tienen su propio módulo: una evaluación por cliente compara lo planificado con lo que está corriendo usando modelos en Cloud Run y Vertex AI, deja las alertas en la app y las envía por Slack y Gmail. Usá pinch, Ctrl o Cmd + rueda o los botones para hacer zoom."
+  },
+  "onboarding": {
+    "title": "Alta de clientes",
+    "intro": "El alta la hace un admin de plataforma desde el panel. La creación de los recursos del cliente va a estar automatizada (utilizando, por ejemplo, Terraform). Al final, el admin asigna un Client Manager, que desde ahí configura el cliente. La baja usa la misma automatización para eliminar los recursos."
+  },
+  "tokens": {
+    "title": "Tokens de las plataformas de medios",
+    "intro": "Hay dos tipos de credenciales. Las de Monks identifican a la plataforma Media Ledger ante Google, Meta y TikTok: se aprueban una sola vez y las usan todos los clientes. Los accesos a las cuentas son de cada cliente: el cliente le da acceso a Monks como lo pide cada plataforma, el Client Manager lo conecta y verifica desde el panel, y el token queda en secretos que solo lee la cuenta de servicio de ese cliente.",
+    "table": {
+      "platform": "Plataforma",
+      "access": "Cómo da acceso el cliente",
+      "stored": "Qué se guarda",
+      "expiry": "Vencimiento"
+    },
+    "ownCredentials": "Si un cliente prefiere operar con sus propias credenciales (por ejemplo, su propio MCC con su developer token), se guardan en sus secretos y su worker las usa en lugar de las de Monks."
+  },
+  "permissions": {
+    "title": "Permisos",
+    "intro": "Hay dos niveles de administración. Los admins de plataforma, con un rol técnico y global, dan de alta clientes y les asignan un Client Manager. Cada Client Manager decide quién accede a su cliente y con qué rol. Después, en cada pedido, la app valida ese acceso antes de mostrar un dato.",
+    "delegation": "Quién da los accesos",
+    "accessCheck": "Cómo se valida cada pedido",
+    "matrix": "Qué puede hacer cada rol",
+    "action": "Acción",
+    "yes": "Sí",
+    "no": "No"
+  },
+  "costs": {
+    "title": "Costo por cliente",
+    "intro": "El costo de cada cliente se calcula todos los días: lo que es solo suyo, más su parte de lo que se comparte. Los admins y los Client Managers lo ven en el panel y reciben un resumen por mail cada mes.",
+    "details": [
+      "El costo cloud sirve para controlar el margen de cada cliente, no para fijar precios.",
+      "Todo recurso o job de un cliente lleva su etiqueta, puesta por un helper único y controlada por un check en CI que bloquea el merge si falta.",
+      "La etiqueta va en la plantilla de los Cloud Run Jobs, en cada consulta de BigQuery al lanzarla, en el dataset, en el bucket y en cada pedido a Gemini. Las etiquetas no son retroactivas.",
+      "La facturación se exporta a BigQuery con la exportación detallada, que trae el costo por recurso.",
+      "Si BigQuery usa capacidad reservada, el costo de las consultas se reparte por el tiempo de procesamiento de cada cliente.",
+      "Lo compartido se reparte con el uso que registran la app y los modelos; lo que no tiene dueño queda como no atribuido.",
+      "Cada día se concilia contra el total de la factura, y el mes se cierra unos días después de terminar."
+    ]
+  },
+  "risks": {
+    "title": "Riesgos de compartir proyecto",
+    "risk": "Riesgo",
+    "mitigation": "Cómo lo mitigamos"
+  },
+  "releases": {
+    "title": "Versiones",
+    "intro": "Todos los clientes están siempre en la misma versión. Cada versión nueva se prueba primero en staging y, si pasa, llega a producción en orden: primero las bases, después los servicios compartidos y por último los jobs de cada cliente.",
+    "details": [
+      "El paso de staging a producción es automático cuando las pruebas pasan.",
+      "Las migraciones son compatibles hacia atrás, así el código anterior sigue funcionando durante el despliegue. No se revierten: se corrigen con una migración nueva.",
+      "Los servicios compartidos reciben tráfico de forma gradual. Los jobs de todos los clientes pasan a la nueva imagen a la vez.",
+      "Si algo falla, los servicios vuelven a su revisión anterior y los jobs a la imagen anterior."
+    ]
+  }
+}

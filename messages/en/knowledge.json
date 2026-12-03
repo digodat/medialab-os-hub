@@ -1,0 +1,41 @@
+{
+  "monitoring": {
+    "title": "Monitoring and alerts",
+    "intro": "Media Ledger centralizes results and sends an alert when it detects deviations: inactivity, budget underspend, or gaps against the plan. Alerts arrive through Teams and email. Below is a sample inactivity alert for each channel.",
+    "email": "Email",
+    "sampleNote": "Sample data. Content varies by channel and alert type."
+  },
+  "team": {
+    "title": "Owners and developers",
+    "roles": {
+      "owner": "Owner",
+      "developer": "Developer",
+      "developerFemale": "Developer"
+    }
+  },
+  "mockup": {
+    "facts": {
+      "campaign": "Campaign",
+      "platform": "Platform",
+      "market": "Market",
+      "detection": "Detection"
+    },
+    "detectionValue": "No deliveries for 26 h",
+    "email": {
+      "inbox": "Inbox",
+      "to": "To: {email}",
+      "subject": "[High] Inactivity — Google Ads / Chile",
+      "greeting": "Hi team,",
+      "body": "An active campaign stopped recording deliveries. Check its status to rule out a setup issue, a budget problem, or an unintended pause.",
+      "cta": "Review in the hub",
+      "footer": "Automated message from Media Ledger. Do not reply."
+    },
+    "teams": {
+      "important": "Important",
+      "title": "Inactivity detected",
+      "body": "This campaign has had no deliveries. Check its setup and budget in Media Ledger or in the source platform.",
+      "viewInLedger": "View in Media Ledger",
+      "openInGoogleAds": "Open in Google Ads"
+    }
+  }
+}
