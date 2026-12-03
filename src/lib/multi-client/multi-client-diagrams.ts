@@ -422,7 +422,7 @@ const architecture: FlowDiagramSpec = {
       title: "Tokens del cliente",
       subtitle: "Secret Manager",
       description:
-        "Un secreto por plataforma con el refresh token del cliente. Solo lo puede leer la cuenta de servicio de ese cliente.",
+        "Las credenciales de cada plataforma del cliente y sus refresh tokens. Solo los puede leer la cuenta de servicio de ese cliente.",
     }),
     service({
       id: "media-platforms",
@@ -877,10 +877,14 @@ const tokens: FlowDiagramSpec = {
       x: 270,
       y: 280,
       logos: [logo("secret-manager")],
-      title: "Tokens del cliente",
+      title: "Secretos del cliente",
       subtitle: "Secret Manager",
       description:
-        "El refresh token se guarda en el secreto del cliente. Solo lo puede leer la cuenta de servicio de ese cliente.",
+        "Todas las credenciales de plataforma de un cliente se guardan en sus propios secretos. Solo las puede leer la cuenta de servicio de ese cliente.",
+      details: [
+        "Las credenciales de la plataforma del cliente, por ejemplo su developer token de Google Ads o su app de Meta.",
+        "El refresh token que se obtiene al conectar las cuentas por OAuth.",
+      ],
     }),
     service({
       id: "client-worker",
@@ -890,18 +894,7 @@ const tokens: FlowDiagramSpec = {
       title: "Worker del cliente",
       subtitle: "Con la cuenta del cliente",
       description:
-        "El worker combina las credenciales de la plataforma con el token del cliente para operar sus cuentas.",
-    }),
-    service({
-      id: "platform-credentials",
-      x: 580,
-      y: 420,
-      logos: [logo("secret-manager")],
-      title: "Credenciales de Monks",
-      subtitle: "Secretos compartidos",
-      description:
-        "Credenciales de Monks ante cada plataforma, compartidas por todos los clientes.",
-      details: ["Developer token de Google Ads.", "App de Meta."],
+        "El worker usa solo las credenciales de su cliente para operar sus cuentas. Ningún cliente comparte credenciales con otro.",
     }),
   ],
   edges: [
@@ -946,13 +939,6 @@ const tokens: FlowDiagramSpec = {
       target: "client-worker",
       to: "left",
       label: "solo su cuenta",
-    },
-    {
-      id: "credentials-worker",
-      source: "platform-credentials",
-      from: "top",
-      target: "client-worker",
-      to: "bottom",
     },
     {
       id: "worker-platforms",

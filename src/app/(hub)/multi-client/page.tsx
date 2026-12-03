@@ -93,40 +93,66 @@ function RolePermissionCell({ permission }: { permission: RolePermission }) {
   );
 }
 
-const RISKS = [
+const RISK_GROUPS: {
+  category: string;
+  risks: { risk: string; mitigation: string }[];
+}[] = [
   {
-    risk: "Acceso a datos de otros clientes",
-    mitigation:
-      "Nadie tiene roles de datos a nivel proyecto, solo por dataset, bucket o secreto. No hay roles básicos (Owner, Editor) en producción.",
+    category: "Datos y accesos",
+    risks: [
+      {
+        risk: "Acceso a datos de otros clientes",
+        mitigation:
+          "Nadie tiene roles de datos a nivel proyecto: los permisos se dan por dataset, bucket o secreto, y no hay roles básicos (Owner, Editor) en producción. Los admins de plataforma ven todos los clientes por diseño, para controlar calidad y consistencia.",
+      },
+      {
+        risk: "La app de operación puede leer todos los datasets",
+        mitigation:
+          "El permiso se da dataset por dataset, nunca a nivel proyecto. Una capa única de acceso a datos exige el cliente seleccionado y valida la membresía antes de cada consulta.",
+      },
+      {
+        risk: "Los datos operativos de todos los clientes comparten Cloud SQL",
+        mitigation: "Cada fila lleva su cliente y Row Level Security filtra por el cliente seleccionado.",
+      },
+      {
+        risk: "Un permiso mal dado a nivel proyecto expone a todos los clientes",
+        mitigation:
+          "Los permisos se dan solo por la automatización, con un check en CI, y una alerta avisa de cualquier cambio de permisos hecho a mano.",
+      },
+      {
+        risk: "La baja de un cliente no borra todos sus datos",
+        mitigation:
+          "Además de eliminar sus recursos, la baja borra las filas del cliente en Cloud SQL y sus documentos en Firestore.",
+      },
+    ],
   },
   {
-    risk: "La app de operación puede leer todos los datasets",
-    mitigation:
-      "El permiso se da dataset por dataset, nunca a nivel proyecto. Una capa única de acceso a datos exige el cliente seleccionado y valida la membresía antes de cada consulta, y las consultas quedan etiquetadas por cliente.",
+    category: "Capacidad",
+    risks: [
+      {
+        risk: "Cuotas del proyecto compartidas",
+        mitigation: "Colas y límites de concurrencia por cliente en el orquestador.",
+      },
+      {
+        risk: "Un cliente que consume de más afecta a los demás",
+        mitigation:
+          "Cuotas de BigQuery por cuenta de servicio de cada cliente, límites de concurrencia por cliente y alertas de consumo.",
+      },
+      {
+        risk: "Límite de 100 cuentas de servicio por proyecto",
+        mitigation: "Pedir un aumento antes de llegar a unos 80 clientes.",
+      },
+    ],
   },
   {
-    risk: "Los datos operativos de todos los clientes comparten Cloud SQL",
-    mitigation: "Cada fila lleva su cliente y Row Level Security filtra por el cliente seleccionado.",
-  },
-  {
-    risk: "Cuotas del proyecto compartidas",
-    mitigation: "Colas y límites de concurrencia por cliente.",
-  },
-  {
-    risk: "Límite de 100 service accounts por proyecto",
-    mitigation: "Pedir un aumento antes de llegar a unos 80 clientes.",
-  },
-  {
-    risk: "Cuotas de las APIs de medios compartidas",
-    mitigation: "Por ejemplo, el developer token de Google Ads. Mitigación a definir.",
-  },
-  {
-    risk: "Cliente que exige su propio GCP",
-    mitigation: "La automatización recibe el proyecto destino como parámetro y crea los recursos ahí.",
-  },
-  {
-    risk: "Desarrollo y pruebas sobre el mismo proyecto",
-    mitigation: "Desarrollo y staging van en proyectos separados de producción.",
+    category: "Operación",
+    risks: [
+      {
+        risk: "Un error afecta a todos los clientes a la vez",
+        mitigation:
+          "Desarrollo y staging van en proyectos separados de producción. Se suman despliegues graduales, migraciones probadas con backup previo y la posibilidad de pausar los workers.",
+      },
+    ],
   },
 ];
 
@@ -191,6 +217,9 @@ export default function MultiClientPage() {
         Icon={Squares2X2Icon}
         title="Modelo"
         intro="Una app compartida para todos los clientes y recursos propios de cada cliente creados de forma automatizada, todo en un único proyecto de GCP. La personalización por cliente se hace solo con configuración, nunca con versiones distintas del código."
+        technicalDetails={[
+          "Si un cliente exige su propio proyecto de GCP, la automatización recibe el proyecto destino como parámetro y crea los recursos ahí, sin cambiar el código.",
+        ]}
       >
         <div className="grid grid-cols-4 gap-4">
           {MODEL_PROPERTIES.map((property) => (
@@ -231,7 +260,7 @@ export default function MultiClientPage() {
         id="tokens"
         Icon={KeyIcon}
         title="Tokens de las plataformas de medios"
-        intro="Las credenciales de la plataforma son compartidas. Las de cada cliente las conecta su Client Manager con OAuth desde el panel y quedan en un secreto que solo puede leer la service account de ese cliente."
+        intro="Cada cliente tiene sus propias credenciales en cada plataforma de medios: no se comparten entre clientes. Su Client Manager las carga y conecta las cuentas desde el panel, y quedan en secretos que solo puede leer la cuenta de servicio de ese cliente."
       >
         <FlowDiagramDynamic diagramKey="tokens" />
       </SectionBlock>
@@ -314,21 +343,30 @@ export default function MultiClientPage() {
             <thead>
               <tr className="border-b border-foreground/10 text-xs uppercase tracking-wide text-foreground/45">
                 <th className="w-1/3 px-5 py-3 font-bold">Riesgo</th>
-                <th className="px-5 py-3 font-bold">Mitigación</th>
+                <th className="px-5 py-3 font-bold">Cómo lo mitigamos</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-foreground/10">
-              {RISKS.map((row) => (
-                <tr key={row.risk}>
-                  <td className="px-5 py-3.5 align-top font-semibold text-foreground">
-                    {row.risk}
-                  </td>
-                  <td className="px-5 py-3.5 align-top leading-relaxed text-foreground/60">
-                    {row.mitigation}
-                  </td>
+            {RISK_GROUPS.map((group) => (
+              <tbody key={group.category} className="divide-y divide-foreground/10 border-b border-foreground/10 last:border-b-0">
+                <tr className="bg-foreground/[0.03]">
+                  <th
+                    colSpan={2}
+                    scope="colgroup"
+                    className="px-5 py-2.5 text-xs font-bold uppercase tracking-wide text-foreground/70"
+                  >
+                    {group.category}
+                  </th>
                 </tr>
-              ))}
-            </tbody>
+                {group.risks.map((row) => (
+                  <tr key={row.risk}>
+                    <td className="px-5 py-3.5 align-top font-semibold text-foreground">{row.risk}</td>
+                    <td className="px-5 py-3.5 align-top leading-relaxed text-foreground/60">
+                      {row.mitigation}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            ))}
           </table>
         </div>
       </SectionBlock>
