@@ -1,5 +1,5 @@
 {
-  "mediaPlatforms": "Google Ads, Meta, TikTok e DV 360",
+  "mediaPlatforms": "Google Ads, Meta e TikTok (DV 360 em desenvolvimento)",
   "hero": {
     "scrollDown": "Rolar para baixo"
   },
@@ -20,13 +20,13 @@
   },
   "falabella": {
     "title": "Nasceu com a Falabella",
-    "body": "A primeira versão está em produção e opera o investimento da Falabella no Chile, na Colômbia e no Peru. Ela pega as estratégias de mídia aprovadas no <oss></oss> e as implanta nas quatro plataformas a partir de um único fluxo, sem trocar de conta nem configurar cada campanha manualmente.",
+    "body": "A primeira versão está em produção e opera o investimento da Falabella no Chile, na Colômbia e no Peru. Ela pega as estratégias de mídia aprovadas no <oss></oss> e as implanta no Google Ads, na Meta e no TikTok a partir de um único fluxo, sem trocar de conta nem configurar cada campanha manualmente.",
     "resultsTitle": "Resultados desde a entrada em produção",
-    "screenshotAlt": "Captura de tela da versão da Falabella com a visualização de campanhas do OSS"
+    "videoLabel": "Vídeo de demonstração do Media Ledger"
   },
   "multiClient": {
     "title": "Da Falabella para todos os clientes",
-    "body": "A versão para a Monks parte do mesmo código. O envio às plataformas, os jobs e a performance se mantêm; o que muda é a entrada e a forma de operar vários clientes em uma mesma plataforma.",
+    "body": "A versão para a Monks parte do mesmo código. O envio ao Google Ads, à Meta e ao TikTok, os jobs e a performance se mantêm; o DV 360 e os alertas estão em desenvolvimento; o que muda é a entrada e a forma de operar vários clientes em uma mesma plataforma.",
     "durationsNote": "Durações estimadas a partir do início do trabalho.",
     "productLink": "Ver o produto",
     "multiClientLink": "Ver o design multicliente"
@@ -49,6 +49,7 @@
     "body2": "A versão da Falabella do Media Ledger pega essas estratégias já aprovadas no OSS e se encarrega de implantá-las no Google Ads, Meta, TikTok e DV 360, nos três mercados, sem reconfigurar cada campanha manualmente."
   },
   "coverage": {
-    "comingSoon": "Em breve"
-  }
+    "comingSoon": "Em desenvolvimento"
+  },
+  "wip": "Em desenvolvimento"
 }

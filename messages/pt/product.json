@@ -4,7 +4,7 @@
   "sections": {
     "startingPoint": {
       "label": "Ponto de partida",
-      "intro": "O que acontece com cada módulo do app. O envio às plataformas, os jobs e a performance são mantidos; o que precisa ser construído é a entrada: brief, criativos e textos."
+      "intro": "O que acontece com cada módulo do app. O envio ao Google Ads, à Meta e ao TikTok, os jobs e a performance são mantidos; o DV360 e os alertas estão em desenvolvimento; o que precisa ser construído é a entrada: brief, criativos e textos."
     },
     "brief": {
       "label": "Brief geral",
@@ -23,7 +23,8 @@
     "module": "Módulo",
     "today": "Hoje",
     "monksVersion": "Versão Monks",
-    "decision": "Decisão"
+    "decision": "Decisão",
+    "wip": "Em desenvolvimento"
   },
   "phasesTable": {
     "phase": "Fase",

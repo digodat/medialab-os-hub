@@ -1,5 +1,5 @@
 {
-  "mediaPlatforms": "Google Ads, Meta, TikTok y DV 360",
+  "mediaPlatforms": "Google Ads, Meta y TikTok (DV 360, en desarrollo)",
   "hero": {
     "scrollDown": "Desplazar hacia abajo"
   },
@@ -20,13 +20,13 @@
   },
   "falabella": {
     "title": "Nació con Falabella",
-    "body": "La primera versión está en producción y opera la inversión de Falabella en Chile, Colombia y Perú. Toma las estrategias de medios aprobadas en <oss></oss> y las despliega en las cuatro plataformas desde un solo flujo, sin cambiar de cuenta ni configurar cada campaña a mano.",
+    "body": "La primera versión está en producción y opera la inversión de Falabella en Chile, Colombia y Perú. Toma las estrategias de medios aprobadas en <oss></oss> y las despliega en Google Ads, Meta y TikTok desde un solo flujo, sin cambiar de cuenta ni configurar cada campaña a mano.",
     "resultsTitle": "Resultados desde su salida a producción",
-    "screenshotAlt": "Captura de pantalla de la versión de Falabella con la vista de campañas de OSS"
+    "videoLabel": "Video de demostración de Media Ledger"
   },
   "multiClient": {
     "title": "De Falabella a todos los clientes",
-    "body": "La versión para Monks parte del mismo código. El envío a las plataformas, los jobs y la performance se mantienen; lo que cambia es la entrada y la forma de operar varios clientes sobre una misma plataforma.",
+    "body": "La versión para Monks parte del mismo código. El envío a Google Ads, Meta y TikTok, los jobs y la performance se mantienen; DV 360 y las alertas están en desarrollo; lo que cambia es la entrada y la forma de operar varios clientes sobre una misma plataforma.",
     "durationsNote": "Duraciones estimadas desde el inicio del trabajo.",
     "productLink": "Ver el producto",
     "multiClientLink": "Ver el diseño multicliente"
@@ -49,6 +49,7 @@
     "body2": "La versión de Falabella de Media Ledger toma esas estrategias ya aprobadas en OSS y se encarga de desplegarlas en Google Ads, Meta, TikTok y DV 360, en los tres mercados, sin reconfigurar cada campaña a mano."
   },
   "coverage": {
-    "comingSoon": "Próximamente"
-  }
+    "comingSoon": "En desarrollo"
+  },
+  "wip": "En desarrollo"
 }
