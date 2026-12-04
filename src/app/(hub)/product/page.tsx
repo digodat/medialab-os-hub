@@ -30,7 +30,7 @@ const SECTIONS = [
 type Section = (typeof SECTIONS)[number];
 type SectionId = Section["id"];
 
-type Decision = "keep" | "generalize" | "replace" | "later";
+type Decision = "keep" | "generalize" | "replace" | "complete" | "later";
 
 const DECISION_STYLES: Record<Decision, { label: L10n; className: string }> = {
   keep: {
@@ -45,13 +45,18 @@ const DECISION_STYLES: Record<Decision, { label: L10n; className: string }> = {
     label: { es: "Se reemplaza", en: "Replaced", pt: "Substituído" },
     className: "bg-amber-50 text-amber-700",
   },
+  complete: {
+    label: { es: "Se completa", en: "To be completed", pt: "Será concluído" },
+    className: "bg-sky-50 text-sky-700",
+  },
   later: {
     label: { es: "Más adelante", en: "Later", pt: "Mais adiante" },
     className: "bg-foreground/5 text-foreground/55",
   },
 };
 
-const MODULES: { name: L10n; today: L10n; next: L10n; decision: Decision }[] = [
+// `wip` flags modules that exist but are not fully working yet.
+const MODULES: { name: L10n; today: L10n; next: L10n; decision: Decision; wip?: boolean }[] = [
   {
     name: { es: "Brief", en: "Brief", pt: "Brief" },
     today: {
@@ -190,9 +195,9 @@ const MODULES: { name: L10n; today: L10n; next: L10n; decision: Decision }[] = [
   },
   {
     name: {
-      es: "Envío a Google Ads, Meta, TikTok y DV360",
-      en: "Deployment to Google Ads, Meta, TikTok and DV360",
-      pt: "Envio para Google Ads, Meta, TikTok e DV360",
+      es: "Envío a Google Ads, Meta y TikTok",
+      en: "Deployment to Google Ads, Meta and TikTok",
+      pt: "Envio para Google Ads, Meta e TikTok",
     },
     today: {
       es: "Nueve tipos de campaña y actualizaciones de Always On.",
@@ -201,6 +206,21 @@ const MODULES: { name: L10n; today: L10n; next: L10n; decision: Decision }[] = [
     },
     next: { es: "Sin cambios.", en: "No changes.", pt: "Sem mudanças." },
     decision: "keep",
+  },
+  {
+    name: { es: "Envío a DV360", en: "Deployment to DV360", pt: "Envio para DV360" },
+    today: {
+      es: "Crea la campaña, el pedido de inserción y la línea en borrador. No sube creativos ni arma la segmentación, y todavía no trae resultados.",
+      en: "Creates the campaign, insertion order and line item as drafts. It does not upload creatives or set up targeting, and it does not pull results yet.",
+      pt: "Cria a campanha, o pedido de inserção e a linha como rascunho. Não envia criativos nem monta a segmentação, e ainda não traz resultados.",
+    },
+    next: {
+      es: "Envío completo, con creativos, segmentación y resultados diarios.",
+      en: "Full deployment, with creatives, targeting and daily results.",
+      pt: "Envio completo, com criativos, segmentação e resultados diários.",
+    },
+    decision: "complete",
+    wip: true,
   },
   {
     name: {
@@ -218,17 +238,32 @@ const MODULES: { name: L10n; today: L10n; next: L10n; decision: Decision }[] = [
   },
   {
     name: {
-      es: "Performance y alertas de actividad",
-      en: "Performance and activity alerts",
-      pt: "Performance e alertas de atividade",
+      es: "Performance",
+      en: "Performance",
+      pt: "Performance",
     },
     today: {
-      es: "Métricas diarias de cada plataforma.",
-      en: "Daily metrics from each platform.",
-      pt: "Métricas diárias de cada plataforma.",
+      es: "Métricas diarias de Google Ads, Meta y TikTok.",
+      en: "Daily metrics from Google Ads, Meta and TikTok.",
+      pt: "Métricas diárias do Google Ads, da Meta e do TikTok.",
     },
-    next: { es: "Sin cambios.", en: "No changes.", pt: "Sem mudanças." },
+    next: { es: "Suma DV360.", en: "Adds DV360.", pt: "Inclui o DV360." },
     decision: "keep",
+  },
+  {
+    name: { es: "Alertas", en: "Alerts", pt: "Alertas" },
+    today: {
+      es: "Señales de ritmo de gasto dentro de la app. Todavía no se envían avisos.",
+      en: "Spend pacing signals inside the app. No notifications are sent yet.",
+      pt: "Sinais de ritmo de gasto dentro do app. Ainda não são enviados avisos.",
+    },
+    next: {
+      es: "Avisos por Slack y mail cuando una campaña se desvía o deja de gastar.",
+      en: "Slack and email notifications when a campaign drifts or stops spending.",
+      pt: "Avisos por Slack e e-mail quando uma campanha se desvia ou para de gastar.",
+    },
+    decision: "complete",
+    wip: true,
   },
   {
     name: { es: "Merchant Center", en: "Merchant Center", pt: "Merchant Center" },
@@ -238,9 +273,9 @@ const MODULES: { name: L10n; today: L10n; next: L10n; decision: Decision }[] = [
       pt: "Feeds e rótulos para Shopping e PMax.",
     },
     next: {
-      es: "Con los feeds de cada cliente.",
-      en: "With each client's feeds.",
-      pt: "Com os feeds de cada cliente.",
+      es: "Con los feeds de cada cliente y la nueva API de Merchant Center, porque Google apaga la actual a principios de 2027.",
+      en: "With each client's feeds and the new Merchant Center API, since Google shuts down the current one in early 2027.",
+      pt: "Com os feeds de cada cliente e a nova API do Merchant Center, porque o Google desliga a atual no início de 2027.",
     },
     decision: "keep",
   },
@@ -664,7 +699,14 @@ export default async function ProductPage() {
                 const decision = DECISION_STYLES[row.decision];
                 return (
                   <tr key={row.name.es}>
-                    <td className="px-5 py-3.5 align-top font-semibold text-foreground">{l(row.name)}</td>
+                    <td className="px-5 py-3.5 align-top font-semibold text-foreground">
+                      {l(row.name)}
+                      {row.wip ? (
+                        <span className="mt-1 block w-fit rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700">
+                          {t("modulesTable.wip")}
+                        </span>
+                      ) : null}
+                    </td>
                     <td className="px-5 py-3.5 align-top leading-relaxed text-foreground/60">{l(row.today)}</td>
                     <td className="px-5 py-3.5 align-top leading-relaxed text-foreground/60">{l(row.next)}</td>
                     <td className="px-5 py-3.5 align-top">

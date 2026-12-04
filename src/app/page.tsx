@@ -3,7 +3,6 @@ import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import falabellaLogo from "../../public/logos/falabella-home.png";
 import monksLogo from "../../public/logos/monks-home.webp";
-import screen4Screenshot from "../../public/landing/screen4.webp";
 import {
   AdjustmentsHorizontalIcon,
   BanknotesIcon,
@@ -31,7 +30,8 @@ import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import type { L10n } from "@/i18n/config";
 import { getL10n } from "@/i18n/server";
 
-const STEPS: { Icon: typeof ClipboardDocumentCheckIcon; title: L10n; body: L10n }[] = [
+// `wip` marks what is not fully working yet, so the page never reads as 100% done.
+const STEPS: { Icon: typeof ClipboardDocumentCheckIcon; title: L10n; body: L10n; wip?: L10n }[] = [
   {
     Icon: ClipboardDocumentCheckIcon,
     title: { es: "Brief", en: "Brief", pt: "Brief" },
@@ -40,14 +40,24 @@ const STEPS: { Icon: typeof ClipboardDocumentCheckIcon; title: L10n; body: L10n 
       en: "The media team loads the brief into the platform or imports it from a spreadsheet. Each line is validated before it reaches deployment.",
       pt: "A equipe de mídia carrega o brief na plataforma ou o importa de uma planilha. Cada linha é validada antes de chegar ao envio.",
     },
+    wip: {
+      es: "Hoy el brief llega desde la herramienta de planificación de Falabella.",
+      en: "Today the brief comes from Falabella's planning tool.",
+      pt: "Hoje o brief vem da ferramenta de planejamento da Falabella.",
+    },
   },
   {
     Icon: PaperAirplaneIcon,
     title: { es: "Despliegue", en: "Deployment", pt: "Implantação" },
     body: {
-      es: "Un asistente arma las campañas en Google Ads, Meta, TikTok y DV 360 con la nomenclatura y el tracking de cada cliente, y registra cada paso.",
-      en: "A wizard builds the campaigns on Google Ads, Meta, TikTok, and DV 360 with each client's naming and tracking, and records every step.",
-      pt: "Um assistente monta as campanhas no Google Ads, Meta, TikTok e DV 360 com a nomenclatura e o tracking de cada cliente, e registra cada etapa.",
+      es: "Un asistente arma las campañas en Google Ads, Meta y TikTok con la nomenclatura y el tracking de cada cliente, y registra cada paso.",
+      en: "A wizard builds the campaigns on Google Ads, Meta, and TikTok with each client's naming and tracking, and records every step.",
+      pt: "Um assistente monta as campanhas no Google Ads, na Meta e no TikTok com a nomenclatura e o tracking de cada cliente, e registra cada etapa.",
+    },
+    wip: {
+      es: "DV 360: hoy crea la campaña en borrador, sin creativos, segmentación ni resultados.",
+      en: "DV 360: today it creates the campaign as a draft, without creatives, targeting or results.",
+      pt: "DV 360: hoje cria a campanha como rascunho, sem criativos, segmentação nem resultados.",
     },
   },
   {
@@ -63,9 +73,14 @@ const STEPS: { Icon: typeof ClipboardDocumentCheckIcon; title: L10n; body: L10n 
     Icon: BellAlertIcon,
     title: { es: "Monitoreo", en: "Monitoring", pt: "Monitoramento" },
     body: {
-      es: "Resultados y alertas viven en un solo panel. Si una campaña se desvía o deja de gastar, el equipo recibe un aviso.",
-      en: "Results and alerts live in a single dashboard. If a campaign drifts or stops spending, the team gets notified.",
-      pt: "Resultados e alertas ficam em um único painel. Se uma campanha se desvia ou para de gastar, a equipe recebe um aviso.",
+      es: "Resultados y ritmo de gasto viven en un solo panel. Si una campaña se desvía o deja de gastar, el equipo recibe un aviso.",
+      en: "Results and spend pacing live in a single dashboard. If a campaign drifts or stops spending, the team gets notified.",
+      pt: "Resultados e ritmo de gasto ficam em um único painel. Se uma campanha se desvia ou para de gastar, a equipe recebe um aviso.",
+    },
+    wip: {
+      es: "Los avisos por Slack y mail todavía no se envían.",
+      en: "Slack and email notifications are not sent yet.",
+      pt: "Os avisos por Slack e e-mail ainda não são enviados.",
     },
   },
 ];
@@ -185,9 +200,9 @@ const CAPABILITIES: { Icon: typeof ShieldCheckIcon; title: L10n; body: L10n }[] 
     Icon: BoltIcon,
     title: { es: "Velocidad operativa", en: "Operational speed", pt: "Velocidade operacional" },
     body: {
-      es: "Un formulario reemplaza configurar campaña por campaña en Google Ads, Meta, TikTok y DV 360.",
-      en: "A single form replaces setting up campaign by campaign on Google Ads, Meta, TikTok, and DV 360.",
-      pt: "Um formulário substitui configurar campanha por campanha no Google Ads, Meta, TikTok e DV 360.",
+      es: "Un formulario reemplaza configurar campaña por campaña en Google Ads, Meta y TikTok. DV 360 está en desarrollo.",
+      en: "A single form replaces setting up campaign by campaign on Google Ads, Meta, and TikTok. DV 360 is in development.",
+      pt: "Um formulário substitui configurar campanha por campanha no Google Ads, na Meta e no TikTok. O DV 360 está em desenvolvimento.",
     },
   },
   {
@@ -355,6 +370,14 @@ export default async function HomePage() {
                 <p className="mt-1.5 text-sm leading-relaxed text-foreground/60">
                   {l(step.body)}
                 </p>
+                {step.wip ? (
+                  <p className="mt-3 text-xs leading-relaxed text-foreground/55">
+                    <span className="mr-1.5 inline-flex rounded-full bg-amber-50 px-2 py-0.5 font-semibold text-amber-700">
+                      {t("wip")}
+                    </span>
+                    {l(step.wip)}
+                  </p>
+                ) : null}
               </li>
             ))}
           </ol>
@@ -399,14 +422,17 @@ export default async function HomePage() {
             </div>
           </div>
 
-          <figure className="mt-12 overflow-hidden rounded-xl border-2 border-brand/70 bg-white shadow-sm shadow-foreground/5">
-            <Image
-              src={screen4Screenshot}
-              alt={t("falabella.screenshotAlt")}
-              width={1440}
-              height={781}
-              className="h-auto w-full"
-              sizes="(max-width: 1440px) 100vw, 1440px"
+          <figure className="mt-12 overflow-hidden rounded-xl border-2 border-brand/70 bg-black shadow-sm shadow-foreground/5">
+            <video
+              src="/landing/demo.mp4"
+              poster="/landing/demo-poster.jpg"
+              aria-label={t("falabella.videoLabel")}
+              width={1716}
+              height={1080}
+              controls
+              playsInline
+              preload="none"
+              className="block h-auto w-full"
             />
           </figure>
         </div>

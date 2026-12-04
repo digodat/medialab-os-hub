@@ -1,5 +1,5 @@
 {
-  "mediaPlatforms": "Google Ads, Meta, TikTok, and DV 360",
+  "mediaPlatforms": "Google Ads, Meta, and TikTok (DV 360 in development)",
   "hero": {
     "scrollDown": "Scroll down"
   },
@@ -20,13 +20,13 @@
   },
   "falabella": {
     "title": "Born with Falabella",
-    "body": "The first version is in production and runs Falabella's media investment in Chile, Colombia, and Peru. It takes the media strategies approved in <oss></oss> and deploys them on all four platforms from a single flow, without switching accounts or setting up each campaign by hand.",
+    "body": "The first version is in production and runs Falabella's media investment in Chile, Colombia, and Peru. It takes the media strategies approved in <oss></oss> and deploys them on Google Ads, Meta, and TikTok from a single flow, without switching accounts or setting up each campaign by hand.",
     "resultsTitle": "Results since going live",
-    "screenshotAlt": "Screenshot of the Falabella version showing the OSS campaigns view"
+    "videoLabel": "Media Ledger demo video"
   },
   "multiClient": {
     "title": "From Falabella to every client",
-    "body": "The Monks version starts from the same code. Deployment to the platforms, the jobs, and performance stay the same; what changes is the input and how several clients are run on one platform.",
+    "body": "The Monks version starts from the same code. Deployment to Google Ads, Meta, and TikTok, the jobs, and performance stay the same; DV 360 and alerts are in development; what changes is the input and how several clients are run on one platform.",
     "durationsNote": "Estimated durations from the start of the work.",
     "productLink": "See the product",
     "multiClientLink": "See the multi-client design"
@@ -49,6 +49,7 @@
     "body2": "The Falabella version of Media Ledger takes those strategies once approved in OSS and deploys them on Google Ads, Meta, TikTok, and DV 360, in all three markets, without reconfiguring each campaign by hand."
   },
   "coverage": {
-    "comingSoon": "Coming soon"
-  }
+    "comingSoon": "In development"
+  },
+  "wip": "In development"
 }
