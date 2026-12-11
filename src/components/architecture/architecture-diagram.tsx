@@ -498,9 +498,9 @@ const NODES: Node[] = [
       subtitle: same("Kubernetes"),
       logo: "/logos/google-kubernetes-engine.svg",
       description: {
-        es: "Google Kubernetes Engine (GKE): clúster de Kubernetes que aloja la UI de Media Ledger.",
-        en: "Google Kubernetes Engine (GKE): the Kubernetes cluster that hosts the Media Ledger UI.",
-        pt: "Google Kubernetes Engine (GKE): cluster Kubernetes que hospeda a UI do Media Ledger.",
+        es: "Google Kubernetes Engine (GKE): clúster de Kubernetes que aloja la UI de Media OS.",
+        en: "Google Kubernetes Engine (GKE): the Kubernetes cluster that hosts the Media OS UI.",
+        pt: "Google Kubernetes Engine (GKE): cluster Kubernetes que hospeda a UI do Media OS.",
       },
       rationaleTitle: {
         es: "¿Por qué GKE?",
@@ -555,9 +555,9 @@ const NODES: Node[] = [
       Icon: UserGroupIcon,
       iconOnly: true,
       description: {
-        es: "Miembros del equipo que acceden a Media Ledger desde el navegador. Aunque la herramienta es de uso interno, el tráfico entra por internet hacia el load balancer público.",
-        en: "Team members who access Media Ledger from the browser. Although the tool is for internal use, traffic comes in over the internet to the public load balancer.",
-        pt: "Membros do time que acessam o Media Ledger pelo navegador. Embora a ferramenta seja de uso interno, o tráfego entra pela internet até o load balancer público.",
+        es: "Miembros del equipo que acceden a Media OS desde el navegador. Aunque la herramienta es de uso interno, el tráfico entra por internet hacia el load balancer público.",
+        en: "Team members who access Media OS from the browser. Although the tool is for internal use, traffic comes in over the internet to the public load balancer.",
+        pt: "Membros do time que acessam o Media OS pelo navegador. Embora a ferramenta seja de uso interno, o tráfego entra pela internet até o load balancer público.",
       },
     },
     style: boxStyle(44, 44, 14),

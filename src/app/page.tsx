@@ -20,11 +20,11 @@ import {
   PaperAirplaneIcon,
   ArrowRightIcon,
 } from "@heroicons/react/24/outline";
+import { OsDefinition } from "@/components/landing/os-definition";
 import { HeroBrand } from "@/components/landing/hero-brand";
 import { CoreAnimation } from "@/components/landing/core-animation";
 import { CoverageDiagramDynamic } from "@/components/landing/coverage-diagram-dynamic";
 import { HomeSectionsGrid } from "@/components/landing/home-sections-grid";
-import { LedgerDefinition } from "@/components/landing/ledger-definition";
 import { OssTerm } from "@/components/landing/oss-term";
 import { ScrollHint } from "@/components/landing/scroll-hint";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
@@ -222,9 +222,9 @@ const SECURITY_POINTS: L10n[] = [
     pt: "Cada componente usa uma identidade própria com as permissões mínimas para operar.",
   },
   {
-    es: "Media Ledger valida datos y acciones sensibles antes de tocar las plataformas.",
-    en: "Media Ledger validates data and sensitive actions before touching the platforms.",
-    pt: "O Media Ledger valida dados e ações sensíveis antes de tocar nas plataformas.",
+    es: "Media OS valida datos y acciones sensibles antes de tocar las plataformas.",
+    en: "Media OS validates data and sensitive actions before touching the platforms.",
+    pt: "O Media OS valida dados e ações sensíveis antes de tocar nas plataformas.",
   },
   {
     es: "El acceso entra con la cuenta corporativa, y cada persona ve solo los clientes a los que tiene acceso.",
@@ -331,7 +331,7 @@ export default async function HomePage() {
           </div>
 
           <div className="mx-auto w-full max-w-[28vw] lg:mx-0 lg:justify-self-end">
-            <LedgerDefinition />
+            <OsDefinition />
           </div>
         </div>
 

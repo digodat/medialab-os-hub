@@ -1,5 +1,5 @@
 {
-  "intro": "The Monks version of Media Ledger starts from the current code and evolves separately from the Falabella version. It is built for any client: it does not depend on an external planning tool or on any one client's conventions.",
+  "intro": "The Monks version of Media OS starts from the current code and evolves separately from the Falabella version. It is built for any client: it does not depend on an external planning tool or on any one client's conventions.",
   "sectionNavLabel": "Section contents",
   "sections": {
     "startingPoint": {

@@ -46,7 +46,7 @@
   },
   "tokens": {
     "title": "Media platform tokens",
-    "intro": "There are two kinds of credentials. Monks' credentials identify the Media Ledger platform to Google, Meta, and TikTok: they are approved once and shared by all clients. Account access belongs to each client: the client grants Monks access the way each platform requires, the Client Manager connects and verifies it from the panel, and the token is stored in secrets that only that client's service account can read.",
+    "intro": "There are two kinds of credentials. Monks' credentials identify the Media OS platform to Google, Meta, and TikTok: they are approved once and shared by all clients. Account access belongs to each client: the client grants Monks access the way each platform requires, the Client Manager connects and verifies it from the panel, and the token is stored in secrets that only that client's service account can read.",
     "table": {
       "platform": "Platform",
       "access": "How the client grants access",

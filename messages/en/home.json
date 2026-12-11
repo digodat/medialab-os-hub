@@ -5,15 +5,15 @@
   },
   "intro": {
     "title": "One platform to run every client's media",
-    "lead": "Media Ledger centralizes and automates campaign deployment on {platforms} and records every step. It started with Falabella and is designed to scale to all of Monks' media clients.",
-    "body1": "Media Ledger is the Monks platform that automates the deployment of ad campaigns on {platforms}. Media teams load the brief, the platform builds the campaigns on each platform and records every step, without switching accounts or setting up campaigns one by one.",
-    "body2": "Today that work is manual and repetitive. Media Ledger shortens and standardizes it. Campaigns are created paused, and spend is activated only after a human review."
+    "lead": "Media OS centralizes and automates campaign deployment on {platforms} and records every step. It started with Falabella and is designed to scale to all of Monks' media clients.",
+    "body1": "Media OS is the Monks platform that automates the deployment of ad campaigns on {platforms}. Media teams load the brief, the platform builds the campaigns on each platform and records every step, without switching accounts or setting up campaigns one by one.",
+    "body2": "Today that work is manual and repetitive. Media OS shortens and standardizes it. Campaigns are created paused, and spend is activated only after a human review."
   },
-  "ledger": {
-    "title": "Why Ledger",
-    "term": "ledger: general ledger",
-    "body1": "In accounting, the general ledger is the record where every transaction of a company is entered, in order and permanently. By extension, it is any reliable record of what comes in and goes out.",
-    "body2": "Media Ledger does the same with media investment: every brief, every deployment, and every change is recorded, with its author and date."
+  "os": {
+    "title": "Why OS",
+    "term": "OS: operating system",
+    "body1": "Media OS is built to be the operating system for media at Monks: one place to plan, launch, monitor, and optimize every campaign, for every client.",
+    "body2": "Today it already deploys campaigns and sends alerts. What comes next builds on the same foundation, until all of media operations run on Media OS."
   },
   "steps": {
     "title": "From brief to live campaign"
@@ -46,7 +46,7 @@
     "title": "What is OSS?",
     "close": "Close",
     "body1": "OSS is Falabella's media planning system. It is where the strategy for each campaign —budgets, objectives, targeting, and schedule— is defined and approved before it runs.",
-    "body2": "The Falabella version of Media Ledger takes those strategies once approved in OSS and deploys them on Google Ads, Meta, TikTok, and DV 360, in all three markets, without reconfiguring each campaign by hand."
+    "body2": "The Falabella version of Media OS takes those strategies once approved in OSS and deploys them on Google Ads, Meta, TikTok, and DV 360, in all three markets, without reconfiguring each campaign by hand."
   },
   "coverage": {
     "comingSoon": "Coming soon"

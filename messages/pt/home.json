@@ -5,15 +5,15 @@
   },
   "intro": {
     "title": "Uma única plataforma para operar a mídia de cada cliente",
-    "lead": "O Media Ledger centraliza e automatiza a implantação de campanhas em {platforms} e registra cada etapa. Nasceu com a Falabella e foi projetado para atender todos os clientes de mídia da Monks.",
-    "body1": "O Media Ledger é a plataforma da Monks que automatiza a implantação de campanhas publicitárias em {platforms}. As equipes de mídia carregam o brief, a plataforma monta as campanhas em cada plataforma e registra cada etapa, sem trocar de conta nem configurar campanha por campanha.",
-    "body2": "Hoje esse trabalho é manual e repetitivo. O Media Ledger o encurta e o padroniza. As campanhas nascem pausadas e o investimento só é ativado depois de uma revisão humana."
+    "lead": "O Media OS centraliza e automatiza a implantação de campanhas em {platforms} e registra cada etapa. Nasceu com a Falabella e foi projetado para atender todos os clientes de mídia da Monks.",
+    "body1": "O Media OS é a plataforma da Monks que automatiza a implantação de campanhas publicitárias em {platforms}. As equipes de mídia carregam o brief, a plataforma monta as campanhas em cada plataforma e registra cada etapa, sem trocar de conta nem configurar campanha por campanha.",
+    "body2": "Hoje esse trabalho é manual e repetitivo. O Media OS o encurta e o padroniza. As campanhas nascem pausadas e o investimento só é ativado depois de uma revisão humana."
   },
-  "ledger": {
-    "title": "Por que Ledger",
-    "term": "ledger: livro-razão",
-    "body1": "Na contabilidade, o livro-razão é o registro onde fica lançada, em ordem e de forma permanente, cada movimentação de uma empresa. Por extensão, é qualquer registro confiável do que entra e do que sai.",
-    "body2": "O Media Ledger faz o mesmo com o investimento em mídia: cada brief, cada envio e cada alteração fica registrado, com seu autor e sua data."
+  "os": {
+    "title": "Por que OS",
+    "term": "OS: sistema operacional",
+    "body1": "O Media OS nasce para ser o sistema operacional da mídia na Monks: um único lugar para planejar, lançar, controlar e otimizar cada campanha, para cada cliente.",
+    "body2": "Hoje ele já implanta campanhas e envia alertas. O que vem pela frente se soma sobre a mesma base, até que toda a operação de mídia rode no Media OS."
   },
   "steps": {
     "title": "Do brief à campanha no ar"
@@ -46,7 +46,7 @@
     "title": "O que é o OSS?",
     "close": "Fechar",
     "body1": "O OSS é o sistema de planejamento de mídia da Falabella. É onde as estratégias de cada campanha —orçamentos, objetivos, segmentação e calendário— são definidas e aprovadas antes de serem executadas.",
-    "body2": "A versão da Falabella do Media Ledger pega essas estratégias já aprovadas no OSS e se encarrega de implantá-las no Google Ads, Meta, TikTok e DV 360, nos três mercados, sem reconfigurar cada campanha manualmente."
+    "body2": "A versão da Falabella do Media OS pega essas estratégias já aprovadas no OSS e se encarrega de implantá-las no Google Ads, Meta, TikTok e DV 360, nos três mercados, sem reconfigurar cada campanha manualmente."
   },
   "coverage": {
     "comingSoon": "Em breve"

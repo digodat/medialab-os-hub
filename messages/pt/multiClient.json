@@ -46,7 +46,7 @@
   },
   "tokens": {
     "title": "Tokens das plataformas de mídia",
-    "intro": "Existem dois tipos de credenciais. As da Monks identificam a plataforma Media Ledger perante o Google, a Meta e o TikTok: são aprovadas uma única vez e usadas por todos os clientes. Os acessos às contas são de cada cliente: o cliente dá acesso à Monks da forma que cada plataforma exige, o Client Manager o conecta e verifica pelo painel, e o token fica em secrets que só a conta de serviço desse cliente consegue ler.",
+    "intro": "Existem dois tipos de credenciais. As da Monks identificam a plataforma Media OS perante o Google, a Meta e o TikTok: são aprovadas uma única vez e usadas por todos os clientes. Os acessos às contas são de cada cliente: o cliente dá acesso à Monks da forma que cada plataforma exige, o Client Manager o conecta e verifica pelo painel, e o token fica em secrets que só a conta de serviço desse cliente consegue ler.",
     "table": {
       "platform": "Plataforma",
       "access": "Como o cliente dá acesso",

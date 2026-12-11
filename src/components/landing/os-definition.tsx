@@ -1,12 +1,12 @@
-import { BookOpenIcon } from "@heroicons/react/24/outline";
+import { CpuChipIcon } from "@heroicons/react/24/outline";
 import { getTranslations } from "next-intl/server";
 
-export async function LedgerDefinition() {
-  const t = await getTranslations("home.ledger");
+export async function OsDefinition() {
+  const t = await getTranslations("home.os");
   return (
     <aside className="rounded-2xl border border-foreground/10 bg-white/40 p-6 shadow-sm backdrop-blur-sm">
       <div className="flex items-center gap-2.5">
-        <BookOpenIcon className="h-5 w-5 text-brand" />
+        <CpuChipIcon className="h-5 w-5 text-brand" />
         <p className="font-heading text-xl font-semibold tracking-tight text-foreground">
           {t("title")}
         </p>

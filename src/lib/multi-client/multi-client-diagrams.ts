@@ -201,9 +201,9 @@ const architecture: FlowDiagramSpec = {
       width: 550,
       height: 340,
       title: {
-        es: "App Media Ledger · equipos",
-        en: "Media Ledger app · teams",
-        pt: "App Media Ledger · equipes",
+        es: "App Media OS · equipos",
+        en: "Media OS app · teams",
+        pt: "App Media OS · equipes",
       },
     },
     {
@@ -337,9 +337,9 @@ const architecture: FlowDiagramSpec = {
       },
       roleTone: "team",
       description: {
-        es: "Los equipos internos entran directo a la app Media Ledger, eligen el cliente para el que van a operar y solo ven sus datos. No acceden al plano de control.",
-        en: "Internal teams go straight to the Media Ledger app, pick the client they will work on and only see that client's data. They have no access to the control plane.",
-        pt: "As equipes internas entram direto no app Media Ledger, escolhem o cliente com o qual vão operar e só veem os dados dele. Não acessam o plano de controle.",
+        es: "Los equipos internos entran directo a la app Media OS, eligen el cliente para el que van a operar y solo ven sus datos. No acceden al plano de control.",
+        en: "Internal teams go straight to the Media OS app, pick the client they will work on and only see that client's data. They have no access to the control plane.",
+        pt: "As equipes internas entram direto no app Media OS, escolhem o cliente com o qual vão operar e só veem os dados dele. Não acessam o plano de controle.",
       },
     }),
     service({
@@ -600,9 +600,9 @@ const architecture: FlowDiagramSpec = {
         pt: "Briefs, campanhas, alertas",
       },
       description: {
-        es: "Base de la app Media Ledger con el estado operativo que la app lee y escribe al instante. Es compartida y separa los datos por cliente.",
-        en: "Media Ledger app database with the operational state the app reads and writes instantly. It is shared and keeps data separated by client.",
-        pt: "Banco do app Media Ledger com o estado operacional que o app lê e escreve na hora. É compartilhado e separa os dados por cliente.",
+        es: "Base de la app Media OS con el estado operativo que la app lee y escribe al instante. Es compartida y separa los datos por cliente.",
+        en: "Media OS app database with the operational state the app reads and writes instantly. It is shared and keeps data separated by client.",
+        pt: "Banco do app Media OS com o estado operacional que o app lê e escreve na hora. É compartilhado e separa os dados por cliente.",
       },
       details: {
         es: [

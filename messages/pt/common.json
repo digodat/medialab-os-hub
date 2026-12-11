@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "title": "Media Ledger Hub",
-    "description": "Hub de documentação do Media Ledger"
+    "title": "Media OS Hub",
+    "description": "Hub de documentação do Media OS"
   },
   "languageSwitcher": {
     "label": "Idioma",
@@ -18,5 +18,5 @@
     "title": "Tela estreita demais",
     "body": "Este aplicativo precisa de uma tela com pelo menos 1100px de largura. Abra em um computador ou amplie a janela do navegador."
   },
-  "sectionTitle": "{section} — Media Ledger Hub"
+  "sectionTitle": "{section} — Media OS Hub"
 }

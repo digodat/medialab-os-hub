@@ -11,11 +11,11 @@
   },
   "falabella": {
     "badge": "Versão atual · Falabella",
-    "body": "É assim que o Media Ledger roda hoje na infraestrutura da Falabella, operada pela equipe deles."
+    "body": "É assim que o Media OS roda hoje na infraestrutura da Falabella, operada pela equipe deles."
   },
   "tentative": {
     "label": "Arquitetura tentativa",
-    "title": "Media Ledger na Monks, para vários clientes",
+    "title": "Media OS na Monks, para vários clientes",
     "body": "A proposta do Design multicliente. Clique em qualquer componente para ver os detalhes.",
     "link": "Ver o design completo"
   }
