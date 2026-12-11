@@ -4,7 +4,7 @@
   "sections": {
     "startingPoint": {
       "label": "Starting point",
-      "intro": "What happens to each module of the app. Deployment to the platforms, jobs and performance are kept; what needs to be built is the input: brief, creatives and copy."
+      "intro": "What happens to each module of the app. Deployment to Google Ads, Meta and TikTok, jobs and performance are kept; DV360 and alerts are in development; what needs to be built is the input: brief, creatives and copy."
     },
     "brief": {
       "label": "General brief",
@@ -23,7 +23,8 @@
     "module": "Module",
     "today": "Today",
     "monksVersion": "Monks version",
-    "decision": "Decision"
+    "decision": "Decision",
+    "wip": "In development"
   },
   "phasesTable": {
     "phase": "Phase",
