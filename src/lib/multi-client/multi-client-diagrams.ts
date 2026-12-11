@@ -676,9 +676,9 @@ const architecture: FlowDiagramSpec = {
         pt: "Identidade do cliente",
       },
       description: {
-        es: "Identidad del cliente. Es la única que puede leer los tokens del cliente y escribir en su dataset y su bucket.",
-        en: "The client's identity. It is the only one that can read the client's tokens and write to its dataset and bucket.",
-        pt: "Identidade do cliente. É a única que pode ler os tokens do cliente e escrever no seu dataset e no seu bucket.",
+        es: "Identidad del cliente. Es la única que puede leer los tokens del cliente, escribir en su dataset y modificar o borrar archivos de su bucket.",
+        en: "The client's identity. It is the only one that can read the client's tokens, write to its dataset, and modify or delete files in its bucket.",
+        pt: "Identidade do cliente. É a única que pode ler os tokens do cliente, escrever no seu dataset e modificar ou apagar arquivos do seu bucket.",
       },
     }),
     service({
@@ -769,6 +769,26 @@ const architecture: FlowDiagramSpec = {
         es: "Bucket de Cloud Storage del cliente. Lleva la etiqueta del cliente para atribuir el costo.",
         en: "The client's Cloud Storage bucket. It carries the client label so cost can be attributed.",
         pt: "Bucket do Cloud Storage do cliente. Leva o rótulo do cliente para atribuir o custo.",
+      },
+      details: {
+        es: [
+          "Guarda los creativos y los documentos de los briefs, con todas sus versiones.",
+          "La app de operación solo puede crear y leer archivos (Storage Object Creator y Storage Object Viewer). No puede modificarlos ni borrarlos, así que el historial de cada creativo queda completo.",
+          "Cada versión de un archivo es un objeto nuevo en una ruta que no se reutiliza.",
+          "El worker lee los archivos para enviarlos a las plataformas con URLs firmadas.",
+        ],
+        en: [
+          "Stores creatives and brief documents, with all their versions.",
+          "The operations app can only create and read files (Storage Object Creator and Storage Object Viewer). It cannot modify or delete them, so each creative keeps its full history.",
+          "Each version of a file is a new object at a path that is never reused.",
+          "The worker reads the files to send them to the platforms with signed URLs.",
+        ],
+        pt: [
+          "Guarda os criativos e os documentos dos briefs, com todas as suas versões.",
+          "O app de operação só pode criar e ler arquivos (Storage Object Creator e Storage Object Viewer). Não pode modificá-los nem apagá-los, então o histórico de cada criativo fica completo.",
+          "Cada versão de um arquivo é um objeto novo em um caminho que não é reutilizado.",
+          "O worker lê os arquivos para enviá-los às plataformas com URLs assinadas.",
+        ],
       },
     }),
     service({
@@ -2312,17 +2332,31 @@ const cost: FlowDiagramSpec = {
       x: 340,
       y: 630,
       width: 230,
-      logos: [logo("bigquery")],
+      logos: [logo("cloud-sql"), logo("bigquery")],
       title: { es: "Uso por cliente", en: "Usage per client", pt: "Uso por cliente" },
       subtitle: {
-        es: "Pedidos y tiempo de proceso",
-        en: "Requests and processing time",
-        pt: "Pedidos e tempo de uso",
+        es: "Cloud SQL con réplica en BigQuery",
+        en: "Cloud SQL replicated to BigQuery",
+        pt: "Cloud SQL com réplica no BigQuery",
       },
       description: {
-        es: "La app y los modelos registran cuánto usa cada cliente. Es la medida con la que se reparte lo compartido.",
-        en: "The app and the models record how much each client uses. It is the measure used to split shared costs.",
-        pt: "O app e os modelos registram quanto cada cliente usa. É a medida usada para dividir o que é compartilhado.",
+        es: "La app y los modelos registran en Cloud SQL cuánto usa cada cliente. Es la medida con la que se reparte lo compartido.",
+        en: "The app and the models record in Cloud SQL how much each client uses. It is the measure used to split shared costs.",
+        pt: "O app e os modelos registram no Cloud SQL quanto cada cliente usa. É a medida usada para dividir o que é compartilhado.",
+      },
+      details: {
+        es: [
+          "Datastream replica la tabla de uso y el log de eventos a BigQuery de forma continua.",
+          "El job de costos y los dashboards leen de la réplica, nunca de Cloud SQL, para no cargar la base de la app.",
+        ],
+        en: [
+          "Datastream continuously replicates the usage table and the event log to BigQuery.",
+          "The cost job and the dashboards read from the replica, never from Cloud SQL, so they do not load the app's database.",
+        ],
+        pt: [
+          "O Datastream replica a tabela de uso e o log de eventos para o BigQuery de forma contínua.",
+          "O job de custos e os dashboards leem da réplica, nunca do Cloud SQL, para não sobrecarregar o banco do app.",
+        ],
       },
     }),
     service({
@@ -2481,7 +2515,7 @@ const cost: FlowDiagramSpec = {
       from: "right",
       target: "cost-job",
       to: "left-lo",
-      label: { es: "uso", en: "usage", pt: "uso" },
+      label: { es: "uso (réplica)", en: "usage (replica)", pt: "uso (réplica)" },
       stepPosition: 0.65,
     },
     { id: "job-table", source: "cost-job", from: "right", target: "cost-table", to: "left" },
